@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAS — terminal d'équipage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0d0a; --pan:#131610; --ln:#3a3220;
+  --amb:#ffb62e; --amb2:#c98a12; --dim:#8f7f5c; --txt:#f1e4c4;
+  --red:#ff4b3e; --ok:#d9f2a0;
+  --mono:"Share Tech Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --big:"VT323",var(--mono);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--mono);font-size:14px}
+body{min-height:100vh;padding:10px 10px 40px;max-width:420px;margin:0 auto;position:relative}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px)}
+header{border:1px solid var(--amb2);padding:6px 8px;display:flex;justify-content:space-between;align-items:center}
+header h1{font-family:var(--big);font-weight:normal;font-size:30px;margin:0;color:var(--amb);letter-spacing:3px;line-height:1}
+header small{color:var(--dim);font-size:11px}
+.mode{font-size:10px;color:var(--dim);text-align:right;max-width:40%}
+nav{display:flex;margin:8px 0;border-bottom:1px solid var(--amb2)}
+nav button{flex:1;background:none;border:0;color:var(--dim);font:inherit;padding:8px 0;cursor:pointer;letter-spacing:1px}
+nav button.on{color:var(--bg);background:var(--amb)}
+.row{display:flex;gap:6px;align-items:center}
+select,input,textarea{background:var(--pan);color:var(--txt);border:1px solid var(--ln);font:inherit;padding:6px;border-radius:0;width:100%}
+input:focus,select:focus,textarea:focus{outline:1px solid var(--amb)}
+.btn{background:var(--pan);color:var(--amb);border:1px solid var(--amb2);font:inherit;padding:7px 10px;cursor:pointer;letter-spacing:1px;white-space:nowrap}
+.btn:active{background:var(--amb);color:var(--bg)}
+.btn.full{width:100%}
+.btn.red{color:var(--red);border-color:var(--red)}
+.btn.red:active{background:var(--red);color:var(--bg)}
+h2{font-family:var(--big);font-weight:normal;font-size:22px;color:var(--amb);margin:14px 0 6px;letter-spacing:2px;border-bottom:1px dashed var(--ln)}
+h2 small{font-family:var(--mono);font-size:12px;color:var(--dim);letter-spacing:0}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.grid.g3{grid-template-columns:repeat(3,1fr)}
+.grid.g2{grid-template-columns:1fr 1fr}
+.cell{border:1px solid var(--ln);background:var(--pan);padding:6px 2px;text-align:center;cursor:pointer;color:var(--txt);font:inherit;display:block}
+.cell:active{border-color:var(--amb)}
+.cell .l{font-size:10px;color:var(--dim);letter-spacing:1px;text-transform:uppercase}
+.cell .v{font-family:var(--big);font-size:34px;color:var(--amb);line-height:1}
+.cell input{text-align:center;font-family:var(--big);font-size:24px;padding:2px}
+.seg{display:flex;border:1px solid var(--ln)}
+.seg button{flex:1;background:none;border:0;border-right:1px solid var(--ln);color:var(--dim);font:inherit;font-size:12px;padding:6px 0;cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--amb2);color:var(--bg)}
+.lab{font-size:10px;color:var(--dim);letter-spacing:1px;margin:10px 0 3px;text-transform:uppercase}
+.stress{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.stress .n{font-family:var(--big);font-size:50px;color:var(--amb);text-align:center;line-height:1}
+.bar{display:flex;gap:2px;margin-top:4px}
+.bar i{flex:1;height:16px;border:1px solid var(--ln)}
+.bar i.on{background:var(--amb)}
+.bar i.hot{background:var(--red);border-color:var(--red)}
+.counter{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--ln);padding:4px}
+.counter b{font-family:var(--big);font-size:22px;color:var(--amb);font-weight:normal;white-space:nowrap}
+.counter .btn{padding:2px 7px}
+.result{border:1px solid var(--amb2);margin-top:10px;padding:8px;min-height:56px}
+.result .t{font-family:var(--big);font-size:32px;letter-spacing:2px;line-height:1.1}
+.result .d{color:var(--dim);font-size:12px;line-height:1.4}
+.ok{color:var(--ok)} .ko{color:var(--red)}
+.alert{margin-top:10px;padding:4px;background:repeating-linear-gradient(45deg,var(--amb) 0 10px,var(--bg) 10px 20px)}
+.alert>div{background:var(--bg);padding:8px;text-align:center}
+.alert .t{font-family:var(--big);font-size:30px;color:var(--red);letter-spacing:3px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.35}}
+.log{list-style:none;padding:0;margin:0 0 10px}
+.log li{border-left:2px solid var(--amb2);padding:5px 8px;margin-bottom:6px;background:var(--pan)}
+.log li.ko{border-color:var(--red)}
+.log .h{font-size:10px;color:var(--dim)}
+.log .b{font-size:12px;color:var(--dim)}
+.tbl .r{display:grid;grid-template-columns:26px 1fr 54px;gap:4px;margin-bottom:4px;align-items:start}
+.tbl .r span{font-family:var(--big);font-size:22px;color:var(--amb);text-align:right;padding-top:3px}
+.tbl .hd span{font-family:var(--mono);font-size:10px;color:var(--dim);padding:0}
+.tbl textarea{min-height:36px;resize:vertical;font-size:12px}
+.chk{display:flex;gap:8px;align-items:center;margin:6px 0;font-size:13px}
+.chk input{width:auto;accent-color:var(--amb)}
+.note{font-size:11px;color:var(--dim);line-height:1.45}
+.hide{display:none!important}
+.toast{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);background:var(--amb);color:var(--bg);padding:6px 12px;font-size:12px;z-index:9;max-width:90%}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>SAS//</h1><small>terminal d'équipage · Mothership</small></div>
+  <div class="mode" id="mode"></div>
+</header>
+<nav>
+  <button data-tab="fiche" class="on">FICHE</button>
+  <button data-tab="journal">JOURNAL</button>
+  <button data-tab="table">PANIQUE</button>
+</nav>
+
+<section id="tab-fiche">
+  <div class="row"><select id="sel"></select><button class="btn" id="new">+ NOUVEAU</button></div>
+  <div id="sheet"></div>
+</section>
+
+<section id="tab-journal" class="hide">
+  <p class="note" id="journalNote"></p>
+  <ul class="log" id="log"></ul>
+  <button class="btn full" id="clearLog">EFFACER LE JOURNAL LOCAL</button>
+</section>
+
+<section id="tab-table" class="hide">
+  <h2>RÈGLES</h2>
+  <label class="chk"><input type="checkbox" id="rStat"> +1 stress sur un test de stat raté</label>
+  <label class="chk"><input type="checkbox" id="rSave"> +1 stress sur une sauvegarde ratée</label>
+  <label class="chk"><input type="checkbox" id="rCrit"> jet de panique sur échec critique</label>
+  <p class="note">Jet de panique : d20, panique si le résultat est inférieur ou égal au stress. Vérifie ces réglages avec ton livre de règles.</p>
+  <h2>TABLE DE PANIQUE <small>d20</small></h2>
+  <p class="note">Recopie les effets depuis ton livre. « Δ stress » s'applique automatiquement quand l'effet sort. Dans Miro, la table est partagée par tout le tableau.</p>
+  <div class="tbl"><div class="r hd"><span>d20</span><span>effet</span><span>Δ stress</span></div><div id="tbl"></div></div>
+  <button class="btn full" id="saveCfg">ENREGISTRER</button>
+  <h2>IMPORT / EXPORT</h2>
+  <textarea id="cfgJson" rows="4" placeholder='{"table":[{"txt":"…","dStress":0}, …], "rules":{…}}'></textarea>
+  <div class="row" style="margin-top:6px"><button class="btn full" id="expCfg">EXPORTER</button><button class="btn full" id="impCfg">IMPORTER</button></div>
+</section>
+
+<div id="toast" class="toast hide"></div>
+
+<script>
+/* =====================================================================
+   SAS// — add-on Miro pour Mothership (prototype)
+   - Hors Miro (ouvert directement) : mode aperçu, tout est stocké dans le navigateur.
+   - Dans Miro (ouvert avec ?miro=1 par index.html) : chaque personnage est une
+     « app card » sur le tableau (données en métadonnées), la table de panique
+     est stockée dans les données de l'app du tableau, et chaque jet est posté
+     dans une frame « ZONE DE JEU ».
+   ===================================================================== */
+
+const P = new URLSearchParams(location.search);
+const IN_MIRO = P.get('miro') === '1';
+const KEY = 'sas';
+
+const STATS = [['force','Force'],['vitesse','Vitesse'],['intellect','Intellect'],['combat','Combat']];
+const SAVES = [['mental','Santé m.'],['peur','Peur'],['corps','Corps']];
+const STRESS_MIN = 2, STRESS_MAX = 20;
+const DEF_RULES = { stat:false, save:true, crit:true };
+
+/* ---------- utilitaires ---------- */
+const $ = s => document.querySelector(s);
+const d = n => 1 + Math.floor(Math.random()*n);
+const d100 = () => Math.floor(Math.random()*100);          // 00 à 99
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const pad = n => String(n).padStart(2,'0');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.remove('hide'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.add('hide'),2600); }
+function loadScript(src){ return new Promise((ok,ko)=>{ const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=ko; document.head.appendChild(s); }); }
+
+const newId = () => 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+function blankChar(){
+  return { id:newId(), name:'Nouvelle recrue', cls:'',
+    stats:{force:30,vitesse:30,intellect:30,combat:30}, saves:{mental:20,peur:20,corps:20},
+    hp:10, hpMax:10, wounds:0, woundsMax:2, stress:2 };
+}
+function sampleChar(){
+  return { id:newId(), name:'Ada Okonkwo', cls:'Routière',
+    stats:{force:41,vitesse:34,intellect:29,combat:38}, saves:{mental:27,peur:22,corps:31},
+    hp:14, hpMax:14, wounds:0, woundsMax:2, stress:2 };
+}
+const defaultTable = () => Array.from({length:20}, (_,i) => ({ txt:`Effet ${i+1} — à recopier depuis le livre de règles`, dStress:0 }));
+function cleanCfg(c){
+  const ok = c && Array.isArray(c.table) && c.table.length === 20;
+  return { table: ok ? c.table : defaultTable(), rules: { ...DEF_RULES, ...(c && c.rules || {}) } };
+}
+
+/* ---------- stockage navigateur (avec repli en mémoire) ---------- */
+const mem = {};
+const ls = {
+  get(k, def){ try{ const v = localStorage.getItem(KEY+'.'+k); return v ? JSON.parse(v) : def; } catch(e){ return k in mem ? mem[k] : def; } },
+  set(k, v){ try{ localStorage.setItem(KEY+'.'+k, JSON.stringify(v)); } catch(e){ mem[k] = v; } }
+};
+
+/* ---------- adaptateur : mode aperçu ---------- */
+const Local = {
+  async listChars(){ let a = ls.get('chars', []); if(!a.length){ a = [sampleChar()]; ls.set('chars', a); } return a; },
+  async saveChar(c){ const a = ls.get('chars', []); const i = a.findIndex(x => x.id === c.id); if(i < 0) a.push(c); else a[i] = c; ls.set('chars', a); return c; },
+  async loadChar(c){ return ls.get('chars', []).find(x => x.id === c.id) || c; },
+  async getConfig(){ return cleanCfg(ls.get('config', null)); },
+  async setConfig(cfg){ ls.set('config', cfg); },
+  async post(){ /* le journal du panneau suffit */ },
+  async who(){ return 'Moi'; }
+};
+
+/* ---------- adaptateur : Miro ---------- */
+function cardFields(c){
+  return [
+    { value:`STRESS ${c.stress}`, fillColor: c.stress >= 10 ? '#ff4b3e' : '#ffb62e', textColor:'#0b0d0a' },
+    { value:`PV ${c.hp}/${c.hpMax}`, fillColor:'#1a1d16', textColor:'#f1e4c4' },
+    { value:`BLESS. ${c.wounds}/${c.woundsMax}`, fillColor:'#1a1d16', textColor:'#f1e4c4' }
+  ];
+}
+const Miro = {
+  async listChars(){
+    const cards = await miro.board.get({ type:'app_card' });
+    const out = [];
+    for(const card of cards){
+      try{ const md = await card.getMetadata(KEY); if(md && md.id){ out.push({ ...md, cardId:card.id }); } } catch(e){}
+    }
+    return out;
+  },
+  async saveChar(c){
+    let card = null;
+    if(c.cardId){ try{ card = await miro.board.getById(c.cardId); } catch(e){ card = null; } }
+    if(!card){
+      const vp = await miro.board.viewport.get();
+      card = await miro.board.createAppCard({
+        title: c.name, description: c.cls || '—', status:'connected',
+        style:{ cardTheme:'#ffb62e' }, fields: cardFields(c),
+        x: vp.x + vp.width/2, y: vp.y + vp.height/2
+      });
+    } else {
+      card.title = c.name; card.description = c.cls || '—'; card.fields = cardFields(c);
+      await card.sync();
+    }
+    const data = { ...c }; delete data.cardId;
+    await card.setMetadata(KEY, data);
+    return { ...c, cardId: card.id };
+  },
+  async loadChar(c){
+    if(!c.cardId) return c;
+    const card = await miro.board.getById(c.cardId);
+    const md = await card.getMetadata(KEY);
+    return md ? { ...md, cardId: card.id } : c;
+  },
+  async getConfig(){
+    try{ const c = await miro.board.getAppData('sasConfig'); if(c && c.table) return cleanCfg(c); } catch(e){}
+    return cleanCfg(ls.get('config', null));
+  },
+  async setConfig(cfg){
+    ls.set('config', cfg);
+    try{ await miro.board.setAppData('sasConfig', cfg); } catch(e){ toast('Table gardée en local : stockage Miro indisponible'); }
+  },
+  async post(e){
+    try{
+      const W = 380, H = 150, G = 20, COLS = 4;
+      let frame = (await miro.board.get({ type:'frame' })).find(f => (f.title || '').toUpperCase().includes('ZONE DE JEU'));
+      if(!frame){
+        const vp = await miro.board.viewport.get();
+        frame = await miro.board.createFrame({ title:'ZONE DE JEU', x: vp.x + vp.width/2, y: vp.y + vp.height/2,
+          width: COLS*(W+G)+G, height: 4*(H+G)+G, style:{ fillColor:'#0b0d0a' } });
+      }
+      const n = (frame.childrenIds || []).length;
+      const col = n % COLS, row = Math.floor(n / COLS);
+      const need = (row+1)*(H+G) + G;
+      if(need > frame.height){                       // agrandit la frame vers le bas
+        const top0 = frame.y - frame.height/2;
+        frame.height = need + 3*(H+G);
+        frame.y = top0 + frame.height/2;
+        await frame.sync();
+      }
+      const left = frame.x - frame.width/2, top = frame.y - frame.height/2;
+      const x = left + G + W/2 + col*(W+G), y = top + G + H/2 + row*(H+G);
+      const colr = e.ko ? '#ff4b3e' : '#ffb62e';
+      const style = { fillColor:'#131610', color:colr, fontFamily:'roboto_mono', fontSize:14,
+        textAlign:'left', textAlignVertical:'top', borderColor:colr, borderWidth:2 };
+      const content = `<p><strong>${esc(e.title)}</strong></p>` +
+        String(e.body).split(' · ').map(l => `<p>${esc(l)}</p>`).join('') +
+        `<p>— ${esc(e.who)}, ${esc(e.time)}</p>`;
+      let shape;
+      try{ shape = await miro.board.createShape({ shape:'rectangle', content, x, y, width:W, height:H, style }); }
+      catch(err){ delete style.fontFamily; shape = await miro.board.createShape({ shape:'rectangle', content, x, y, width:W, height:H, style }); }
+      try{ await frame.add(shape); } catch(err){}
+    } catch(err){ console.error(err); toast('Impossible de poster dans la zone de jeu'); }
+  },
+  async who(){ try{ const u = await miro.board.getUserInfo(); return u.name || 'Joueur'; } catch(e){ return 'Joueur'; } }
+};
+
+const store = IN_MIRO ? Miro : Local;
+
+/* ---------- état ---------- */
+const S = { chars:[], cur:null, edit:false, mode:0, bonus:0, last:null, panicPending:false,
+  table:defaultTable(), rules:{...DEF_RULES}, log: ls.get('log', []), who:null };
+let busy = false;
+
+async function persist(){
+  if(!S.cur) return;
+  busy = true;
+  try{
+    const saved = await store.saveChar(S.cur);
+    S.cur.cardId = saved.cardId;
+    const i = S.chars.findIndex(x => x.id === S.cur.id);
+    if(i < 0) S.chars.push(S.cur); else S.chars[i] = S.cur;
+  } catch(e){ console.error(e); toast('Sauvegarde impossible'); }
+  busy = false;
+}
+
+/* ---------- règles ---------- */
+function evalRoll(n, target){
+  const crit = Math.floor(n/10) === n%10;                 // doubles : 00, 11, 22…
+  const ok = n < target;                                  // réussite si jet < cible
+  return { n, ok, crit, rank: ok ? (crit ? 3 : 2) : (crit ? 0 : 1) };
+}
+function applyStress(delta){
+  const c = S.cur, want = c.stress + delta;
+  c.stress = clamp(want, STRESS_MIN, STRESS_MAX);
+  if(want > STRESS_MAX) return `Stress au max : réduis de ${want-STRESS_MAX} la stat ou sauvegarde la plus pertinente`;
+  return delta > 0 ? `Stress +${delta} → ${c.stress}` : `Stress ${delta} → ${c.stress}`;
+}
+
+async function roll(grp, k){
+  const c = S.cur, base = c[grp][k], target = base + S.bonus;
+  const a = evalRoll(d100(), target);
+  let r = a, b = null;
+  if(S.mode !== 0){
+    b = evalRoll(d100(), target);
+    const better = (b.rank > a.rank) || (b.rank === a.rank && b.n < a.n);
+    r = S.mode > 0 ? (better ? b : a) : (better ? a : b);
+  }
+  const lbl = (grp === 'stats' ? STATS : SAVES).find(x => x[0] === k)[1];
+  const verdict = r.ok ? (r.crit ? 'RÉUSSITE CRITIQUE' : 'RÉUSSITE') : (r.crit ? 'ÉCHEC CRITIQUE' : 'ÉCHEC');
+  const dice = b ? `${pad(a.n)} / ${pad(b.n)} → ${pad(r.n)}` : pad(r.n);
+  const parts = [`d100 ${dice} vs ${target}${S.bonus ? ` (${base}+${S.bonus})` : ''}`];
+  if(!r.ok && ((grp === 'saves' && S.rules.save) || (grp === 'stats' && S.rules.stat))) parts.push(applyStress(1));
+  if(!r.ok && r.crit && S.rules.crit){ S.panicPending = true; parts.push('Jet de panique requis'); }
+  const tag = S.mode > 0 ? ' [+]' : S.mode < 0 ? ' [–]' : '';
+  S.last = { label:`${c.name} — ${lbl}${tag}`, verdict, detail: parts.join(' · '), ko: !r.ok };
+  renderSheet();
+  await persist();
+  logEntry({ title:`${c.name} · ${lbl}${tag} : ${verdict}`, body: S.last.detail, ko: !r.ok });
+}
+
+async function panic(){
+  const c = S.cur, n = d(20), s0 = c.stress;
+  S.panicPending = false;
+  if(n > s0){
+    S.last = { label:`${c.name} — jet de panique`, verdict:'SANG-FROID', detail:`d20 ${n} > stress ${s0} · aucun effet`, ko:false };
+  } else {
+    const e = S.table[n-1] || { txt:'?', dStress:0 };
+    const parts = [`d20 ${n} ≤ stress ${s0}`, e.txt];
+    if(+e.dStress) parts.push(applyStress(+e.dStress));
+    S.last = { label:`${c.name} — jet de panique`, verdict:`PANIQUE · ${n}`, detail: parts.join(' · '), ko:true };
+  }
+  renderSheet();
+  await persist();
+  logEntry({ title:`${c.name} · ${S.last.verdict}`, body: S.last.detail, ko: S.last.ko });
+}
+
+async function logEntry(e){
+  if(!S.who) S.who = await store.who();
+  e.who = S.who;
+  e.time = new Date().toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' });
+  S.log.unshift(e); S.log = S.log.slice(0, 100); ls.set('log', S.log);
+  renderLog();
+  await store.post(e);
+}
+
+/* ---------- affichage ---------- */
+function renderSel(){
+  $('#sel').innerHTML = S.chars.length
+    ? S.chars.map(c => `<option value="${esc(c.id)}" ${S.cur && c.id === S.cur.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')
+    : '<option value="">— aucun personnage —</option>';
+}
+function resultHtml(){
+  let h = '';
+  const r = S.last;
+  if(r) h += `<div class="result"><div class="d">${esc(r.label)}</div><div class="t ${r.ko ? 'ko' : 'ok'}">${esc(r.verdict)}</div><div class="d">${esc(r.detail)}</div></div>`;
+  if(S.panicPending) h += `<div class="alert"><div><div class="t">⚠ PANIQUE ⚠</div><p class="note">Échec critique : jet de panique requis.</p><button class="btn full red" id="panicGo">LANCER LE JET DE PANIQUE</button></div></div>`;
+  return h || `<div class="result"><div class="d">En attente d'un jet…</div></div>`;
+}
+function renderSheet(){
+  const c = S.cur, el = $('#sheet');
+  if(!c){ el.innerHTML = '<p class="note" style="margin-top:14px">Aucun personnage. Crée une recrue avec « + NOUVEAU ».</p>'; return; }
+  const E = S.edit;
+  const cell = (grp,k,l) => E
+    ? `<label class="cell"><div class="l">${l}</div><input type="number" inputmode="numeric" data-grp="${grp}" data-k="${k}" value="${c[grp][k]}"></label>`
+    : `<button class="cell" data-roll="${grp}:${k}"><div class="l">${l}</div><div class="v">${c[grp][k]}</div></button>`;
+  const num = (k,l) => `<label class="cell"><div class="l">${l}</div><input type="number" inputmode="numeric" data-top="${k}" value="${c[k]}"></label>`;
+  el.innerHTML = `
+    ${E ? `<div class="lab">Nom</div><input id="fName" value="${esc(c.name)}">
+           <div class="lab">Classe</div><input id="fCls" value="${esc(c.cls)}" placeholder="Marine, Androïde, Scientifique, Routier…">`
+        : `<h2>${esc(c.name)} <small>${esc(c.cls)}</small></h2>`}
+    <div class="lab">Statistiques${E ? '' : ' — touche pour lancer le d100'}</div>
+    <div class="grid">${STATS.map(([k,l]) => cell('stats',k,l)).join('')}</div>
+    <div class="lab">Jets de sauvegarde</div>
+    <div class="grid g3">${SAVES.map(([k,l]) => cell('saves',k,l)).join('')}</div>
+    ${E ? `
+      <button class="btn full" id="rollAll" style="margin-top:8px">TIRER STATS ET SAUVEGARDES</button>
+      <p class="note">Stats 2d10+25, sauvegardes 2d10+10, PV 1d10+10, sans modificateurs de classe : la création guidée viendra à l'étape 2.</p>
+      <div class="grid">${num('hp','PV')}${num('hpMax','PV max')}${num('woundsMax','Bless. max')}${num('stress','Stress')}</div>`
+    : `
+      <div class="lab">Mode</div>
+      <div class="seg" id="segMode">${[[-1,'[–] désav.'],[0,'normal'],[1,'[+] avant.']].map(([v,l]) => `<button data-v="${v}" class="${S.mode === v ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <div class="lab">Bonus de compétence</div>
+      <div class="seg" id="segBonus">${[0,10,15,20].map(v => `<button data-v="${v}" class="${S.bonus === v ? 'on' : ''}">${v ? '+'+v : 'aucun'}</button>`).join('')}</div>
+      ${resultHtml()}
+      <div class="lab">Stress</div>
+      <div class="stress"><button class="btn" data-st="-1">−</button><div class="n">${c.stress}</div><button class="btn" data-st="1">+</button></div>
+      <div class="bar">${Array.from({length:20}, (_,i) => `<i class="${i < c.stress ? (c.stress >= 10 ? 'hot' : 'on') : ''}"></i>`).join('')}</div>
+      <button class="btn full red" id="panic" style="margin-top:8px">JET DE PANIQUE</button>
+      <div class="lab">Santé</div>
+      <div class="grid g2">
+        <div class="counter"><button class="btn" data-hp="-1">−</button><b>PV ${c.hp}/${c.hpMax}</b><button class="btn" data-hp="1">+</button></div>
+        <div class="counter"><button class="btn" data-w="-1">−</button><b>BL ${c.wounds}/${c.woundsMax}</b><button class="btn" data-w="1">+</button></div>
+      </div>`}
+    <button class="btn full" id="toggleEdit" style="margin-top:12px">${E ? '✓ TERMINER L’ÉDITION' : '✎ ÉDITER LA FICHE'}</button>`;
+}
+function renderLog(){
+  $('#log').innerHTML = S.log.length
+    ? S.log.map(e => `<li class="${e.ko ? 'ko' : ''}"><div class="h">${esc(e.time)} · ${esc(e.who)}</div><div>${esc(e.title)}</div><div class="b">${esc(e.body)}</div></li>`).join('')
+    : '<li><div class="b">Aucun jet pour l’instant.</div></li>';
+}
+function renderCfg(){
+  $('#rStat').checked = S.rules.stat; $('#rSave').checked = S.rules.save; $('#rCrit').checked = S.rules.crit;
+  $('#tbl').innerHTML = S.table.map((e,i) => `<div class="r"><span>${i+1}</span><textarea data-ti="${i}">${esc(e.txt)}</textarea><input type="number" data-ts="${i}" value="${+e.dStress || 0}"></div>`).join('');
+}
+function readCfg(){
+  const table = S.table.map((_,i) => ({ txt: $(`[data-ti="${i}"]`).value, dStress: parseInt($(`[data-ts="${i}"]`).value) || 0 }));
+  return { table, rules:{ stat:$('#rStat').checked, save:$('#rSave').checked, crit:$('#rCrit').checked } };
+}
+function showTab(t){
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  ['fiche','journal','table'].forEach(x => $('#tab-'+x).classList.toggle('hide', x !== t));
+}
+function render(){ renderSel(); renderSheet(); renderLog(); renderCfg(); }
+
+/* ---------- événements ---------- */
+document.addEventListener('click', async ev => {
+  const t = ev.target.closest('button'); if(!t) return;
+  if(t.dataset.tab) return showTab(t.dataset.tab);
+  if(t.dataset.roll){ const [g,k] = t.dataset.roll.split(':'); return roll(g,k); }
+  if(t.closest('#segMode')){ S.mode = +t.dataset.v; return renderSheet(); }
+  if(t.closest('#segBonus')){ S.bonus = +t.dataset.v; return renderSheet(); }
+  if(t.dataset.st){ applyStress(+t.dataset.st); renderSheet(); return persist(); }
+  if(t.dataset.hp){ S.cur.hp = clamp(S.cur.hp + +t.dataset.hp, 0, S.cur.hpMax); renderSheet(); return persist(); }
+  if(t.dataset.w){ S.cur.wounds = clamp(S.cur.wounds + +t.dataset.w, 0, S.cur.woundsMax); renderSheet(); return persist(); }
+  switch(t.id){
+    case 'panic': case 'panicGo': return panic();
+    case 'new': {
+      const c = blankChar(); S.chars.push(c); S.cur = c; S.edit = true; S.last = null; S.panicPending = false;
+      renderSel(); renderSheet(); return persist();
+    }
+    case 'toggleEdit': {
+      if(!S.edit){ S.edit = true; return renderSheet(); }
+      const c = S.cur;
+      c.stress = clamp(c.stress, STRESS_MIN, STRESS_MAX);
+      c.hp = clamp(c.hp, 0, c.hpMax); c.wounds = clamp(c.wounds, 0, c.woundsMax);
+      S.edit = false; renderSel(); renderSheet(); return persist();
+    }
+    case 'rollAll': {
+      const c = S.cur;
+      STATS.forEach(([k]) => c.stats[k] = d(10) + d(10) + 25);
+      SAVES.forEach(([k]) => c.saves[k] = d(10) + d(10) + 10);
+      c.hpMax = d(10) + 10; c.hp = c.hpMax;
+      return renderSheet();
+    }
+    case 'saveCfg': {
+      const cfg = readCfg(); S.table = cfg.table; S.rules = cfg.rules;
+      await store.setConfig(cfg); return toast('Table et règles enregistrées');
+    }
+    case 'expCfg': $('#cfgJson').value = JSON.stringify(readCfg(), null, 1); return toast('Copie le texte ci-dessus');
+    case 'impCfg': {
+      try{ const cfg = cleanCfg(JSON.parse($('#cfgJson').value)); S.table = cfg.table; S.rules = cfg.rules; renderCfg(); await store.setConfig(cfg); toast('Import réussi'); }
+      catch(e){ toast('JSON invalide'); }
+      return;
+    }
+    case 'clearLog': S.log = []; ls.set('log', []); return renderLog();
+  }
+});
+document.addEventListener('input', ev => {
+  const i = ev.target; if(!S.cur || !S.edit) return;
+  if(i.dataset.grp) S.cur[i.dataset.grp][i.dataset.k] = parseInt(i.value) || 0;
+  else if(i.dataset.top) S.cur[i.dataset.top] = parseInt(i.value) || 0;
+  else if(i.id === 'fName') S.cur.name = i.value || 'Sans nom';
+  else if(i.id === 'fCls') S.cur.cls = i.value;
+});
+$('#sel').addEventListener('change', e => {
+  S.cur = S.chars.find(c => c.id === e.target.value) || null;
+  S.last = null; S.panicPending = false; S.edit = false; renderSheet();
+});
+
+/* ---------- démarrage ---------- */
+async function boot(){
+  if(IN_MIRO){
+    try{ await loadScript('https://miro.com/app/static/sdk/v2/miro.js'); }
+    catch(e){ toast('SDK Miro introuvable'); }
+  }
+  $('#mode').textContent = IN_MIRO ? 'connecté au tableau Miro' : 'mode aperçu (hors Miro)';
+  $('#journalNote').textContent = IN_MIRO
+    ? 'Chaque jet est aussi posté dans la frame « ZONE DE JEU » du tableau.'
+    : 'Mode aperçu : dans Miro, chaque jet sera aussi posté dans une frame « ZONE DE JEU » du tableau.';
+  try{ S.chars = await store.listChars(); } catch(e){ S.chars = []; toast('Lecture des personnages impossible'); }
+  const want = P.get('card');
+  S.cur = S.chars.find(c => c.cardId === want) || S.chars[0] || null;
+  try{ const cfg = await store.getConfig(); S.table = cfg.table; S.rules = cfg.rules; } catch(e){}
+  render();
+
+  // Dans Miro : relit régulièrement la fiche courante pour voir les changements des autres joueurs.
+  if(IN_MIRO) setInterval(async () => {
+    if(!S.cur || S.edit || busy || document.hidden) return;
+    try{
+      const fresh = await store.loadChar(S.cur);
+      if(JSON.stringify(fresh) !== JSON.stringify(S.cur)){
+        S.cur = fresh;
+        const i = S.chars.findIndex(x => x.id === fresh.id); if(i >= 0) S.chars[i] = fresh;
+        renderSheet();
+      }
+    } catch(e){}
+  }, 5000);
+}
+boot();
+</script>
+</body>
+</html>

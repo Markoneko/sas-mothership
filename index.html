@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>SAS// — point d'entrée Miro</title>
+<script src="https://miro.com/app/static/sdk/v2/miro.js"></script>
+</head>
+<body>
+<script>
+// Page « sans interface » chargée par Miro au démarrage de l'app.
+// Elle ouvre le panneau SAS// quand on clique sur l'icône de l'app,
+// ou quand on ouvre la carte d'un personnage sur le tableau.
+async function init(){
+  miro.board.ui.on('icon:click', async () => {
+    await miro.board.ui.openPanel({ url: 'panel.html?miro=1' });
+  });
+  miro.board.ui.on('app_card:open', async (event) => {
+    const id = event.appCard && event.appCard.id;
+    await miro.board.ui.openPanel({ url: 'panel.html?miro=1' + (id ? '&card=' + encodeURIComponent(id) : '') });
+  });
+}
+init();
+</script>
+</body>
+</html>
