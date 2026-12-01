@@ -2,13 +2,13 @@
 
 ## 1. Firebase
 
-- [ ] 1.1 Ajouter le SDK `firebase`, initialisation et connexion anonyme dans `src/data/` à partir des variables `VITE_FIREBASE_*` (vérif : `npm run typecheck`, page qui se connecte en `npm run dev` avec un `.env`)
-- [ ] 1.2 Lecture, écriture et abonnement d'un personnage ; création d'une partie de test (vérif : tests Vitest sur le bornage du stress et la création de partie, avec un faux stockage)
+- [x] 1.1 Ajouter le SDK `firebase`, initialisation et connexion anonyme dans `src/data/` à partir des variables `VITE_FIREBASE_*` (vérif : `npm run typecheck`, page qui se connecte en `npm run dev` avec un `.env`)
+- [x] 1.2 Lecture, écriture et abonnement d'un personnage ; création d'une partie de test (vérif : tests Vitest sur le bornage du stress et la création de partie, avec un faux stockage)
 - [ ] 1.3 Écrire `firestore.rules` (vérif : lecture d'un chemin connu OK, liste des parties refusée, dans le simulateur de règles Firebase)
 
 ## 2. Téléphone
 
-- [ ] 2.1 Page `mobile.html` : portrait, nom, stress, états, +1/−1, « Signal perdu » si lien invalide (vérif : capture à 360 px de large)
+- [x] 2.1 Page `mobile.html` : portrait, nom, stress, états, +1/−1, « Signal perdu » si lien invalide (vérif : capture à 360 px de large)
 - [ ] 2.2 Synchronisation temps réel avec la base (vérif : deux onglets, changement visible en moins de 2 s)
 
 ## 3. Miro
@@ -20,7 +20,7 @@
 ## 4. Publication
 
 - [ ] 4.1 Passer la configuration Firebase au build via les secrets GitHub (vérif : `/dev/mobile.html` publié se connecte)
-- [ ] 4.2 Vérification complète : `npm run typecheck && npm test && npm run build`
+- [x] 4.2 Vérification complète : `npm run typecheck && npm test && npm run build`
 
 ## Workflow follow-up
 

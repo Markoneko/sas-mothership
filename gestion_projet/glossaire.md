@@ -11,6 +11,7 @@ Ajoute une ligne dès qu'un nouveau terme apparaît dans une discussion ou une s
 | MJ | Meneur de jeu ; a une vue sur tout l'équipage | `gm` |
 | Warden | synonyme dans ce jeu de Meneur de jeu ; a une vue sur tout l'équipage | `gm` |
 | Équipage | L'ensemble des PJ d'une partie | `crew` |
+| Partie | Une campagne en cours : ses personnages vivent dans la base Firebase, et elle est liée à un tableau Miro | `partie` (`parties/{id}` dans Firestore) |
 | Fiche | Toutes les données d'un PJ : stats, sauvegardes, PV, blessures, stress | `Character` |
 | Stats | Force, Vitesse, Intellect, Combat | `stats` (`force`, `vitesse`, `intellect`, `combat`) |
 | Sauvegardes | Santé mentale, Peur, Corps | `saves` (`mental`, `peur`, `corps`) |
@@ -41,6 +42,8 @@ Ajoute une ligne dès qu'un nouveau terme apparaît dans une discussion ou une s
 | Terme | Définition | Dans le code |
 | --- | --- | --- |
 | Fiche téléphone | La fiche d'un PJ ouverte sur le téléphone du joueur via un lien privé | `mobile` (`app/mobile.html`) |
+| Lien privé | Adresse de la fiche téléphone d'un PJ (`mobile.html?p=…&pj=…`), aussi affichée en QR code dans le Comlink ; qui l'a peut modifier ce PJ | `lienTelephone` |
+| Signal perdu | Message affiché quand un lien privé ne mène à aucun personnage | — |
 | Mode Comlink | Fiche synchronisée : ce qui change sur le téléphone se voit dans Miro, et inversement ; les jets peuvent apparaître dans la ZONE DE JEU (option) | `mode: 'comlink'` |
 | Mode Hors réseau | Bouton « Off grid » : la fiche vit seule sur le téléphone, sans connexion, pour jouer autour d'une table | `mode: 'offgrid'` |
 

@@ -1,0 +1,55 @@
+// Parties et personnages dans Firestore : parties/{partieId}/personnages/{persoId}.
+import {
+  addDoc, collection, doc, getDoc, onSnapshot, serverTimestamp, updateDoc, writeBatch, type Unsubscribe,
+} from 'firebase/firestore';
+import { ficheDeTest, type Fiche } from '../core/fiche';
+import type { Visage } from '../core/portraits';
+import { base } from './firebase';
+
+export interface Personnage extends Fiche { id: string }
+
+/** Crée une partie de test avec un personnage par visage. Renvoie l'identifiant de la partie. */
+export async function creerPartieTest(visages: Visage[]): Promise<string> {
+  const db = await base();
+  const partie = await addDoc(collection(db, 'parties'), { nom: 'Partie de test', creee: serverTimestamp() });
+  const lot = writeBatch(db);
+  for (const v of visages) {
+    lot.set(doc(collection(db, 'parties', partie.id, 'personnages')), { ...ficheDeTest(v), maj: serverTimestamp() });
+  }
+  await lot.commit();
+  return partie.id;
+}
+
+export async function partieExiste(partieId: string): Promise<boolean> {
+  const db = await base();
+  return (await getDoc(doc(db, 'parties', partieId))).exists();
+}
+
+/** Suit tous les personnages d'une partie. */
+export async function suivrePartie(partieId: string, rappel: (p: Personnage[]) => void): Promise<Unsubscribe> {
+  const db = await base();
+  return onSnapshot(collection(db, 'parties', partieId, 'personnages'), (snap) =>
+    rappel(snap.docs.map((d) => ({ id: d.id, ...(d.data() as Fiche) })).sort((a, b) => a.nom.localeCompare(b.nom))),
+  );
+}
+
+/** Suit un personnage ; `null` s'il n'existe pas (lien invalide). */
+export async function suivrePersonnage(
+  partieId: string, persoId: string, rappel: (p: Personnage | null) => void, erreur: (e: Error) => void,
+): Promise<Unsubscribe> {
+  const db = await base();
+  return onSnapshot(
+    doc(db, 'parties', partieId, 'personnages', persoId),
+    (d) => rappel(d.exists() ? { id: d.id, ...(d.data() as Fiche) } : null),
+    erreur,
+  );
+}
+
+export async function majPersonnage(partieId: string, persoId: string, modif: Partial<Pick<Fiche, 'etat' | 'stress'>>) {
+  const db = await base();
+  await updateDoc(doc(db, 'parties', partieId, 'personnages', persoId), { ...modif, maj: serverTimestamp() });
+}
+
+/** Lien privé vers la fiche téléphone, à côté de la page courante. */
+export const lienTelephone = (partieId: string, persoId: string, page: string = location.href): string =>
+  new URL(`mobile.html?p=${encodeURIComponent(partieId)}&pj=${encodeURIComponent(persoId)}`, page).href;
