@@ -13,13 +13,13 @@
 
 ## 3. Pions
 
-- [ ] 3.1 « Poser le pion » : image au centre de la vue, métadonnées visage + état, pas de doublon (code fait ; vérif : test manuel dans Miro SAS-dev)
-- [ ] 3.2 Mise à jour de l'image du pion au changement d'état, avec repli par recréation (code fait ; vérif : test manuel, le pion ne bouge pas)
-- [ ] 3.3 Sélection d'un pion → le Comlink affiche son visage et son état (code fait ; vérif : test manuel)
+- [x] 3.1 « Poser le pion » : image au centre de la vue, métadonnées visage + état, pas de doublon (vérifié par Marko le 1 déc. : test manuel dans Miro SAS-dev)
+- [x] 3.2 Mise à jour de l'image du pion au changement d'état, avec repli par recréation (vérifié par Marko le 1 déc. : test manuel, le pion ne bouge pas)
+- [x] 3.3 Sélection d'un pion → le Comlink affiche son visage et son état (vérifié par Marko le 1 déc. : test manuel)
 
 ## 4. Déploiement
 
-- [ ] 4.1 Workflow GitHub Pages : V0 à la racine, build dans `dev/` (workflow écrit ; vérif : le workflow passe, `/dev/panel.html` répond après le réglage Pages)
+- [x] 4.1 Workflow GitHub Pages : V0 à la racine, build dans `dev/` (vérifié le 1 déc. : le workflow passe, `/dev/panel.html` répond après le réglage Pages)
 - [x] 4.2 Vérification complète : `npm run typecheck && npm test && npm run build`
 
 ## Workflow follow-up
