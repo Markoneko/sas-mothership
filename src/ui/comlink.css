@@ -1,0 +1,14 @@
+.comlink-panel { padding: 10px; max-width: 320px; margin: 0 auto; display: grid; gap: 10px; }
+.comlink-panel header { border: 1px solid var(--amb2); padding: 6px 8px; display: flex; justify-content: space-between; align-items: baseline; }
+.comlink-panel h1 { font-family: var(--big); font-weight: normal; color: var(--amb); margin: 0; font-size: 30px; letter-spacing: 3px; line-height: 1; }
+.comlink-panel small { color: var(--dim); }
+.comlink-panel select { background: var(--pan); color: var(--txt); border: 1px solid var(--ln); font: inherit; padding: 6px; }
+.portrait-zone { display: flex; justify-content: center; }
+.etats { display: flex; border: 1px solid var(--ln); }
+.etats button { flex: 1; background: none; border: 0; border-right: 1px solid var(--ln); color: var(--dim); font: inherit; font-size: 12px; padding: 8px 0; cursor: pointer; }
+.etats button:last-child { border-right: 0; }
+.etats button.on { background: var(--amb2); color: var(--bg); }
+.etats button.on.rouge { background: var(--red); }
+.btn { background: var(--pan); color: var(--amb); border: 1px solid var(--amb2); font: inherit; padding: 8px 10px; cursor: pointer; letter-spacing: 1px; }
+.btn:disabled { opacity: .4; cursor: default; }
+.note { font-size: 11px; color: var(--dim); margin: 0; }

@@ -11,11 +11,11 @@ openspec/           specs (ce que fait l'appli) et propositions de changements
 app/                pages : index.html (Miro), panel.html (Comlink), mobile.html (fiche téléphone)
 src/core/           personnages et règles, sans Miro ni Firebase, testés
 src/data/           accès Firebase (données seulement)
-src/miro/           Comlink, point d'entrée Miro, pions (tokens/)
+src/miro/           Comlink, point d'entrée Miro, pions
 src/mobile/         fiche téléphone
 src/ui/             thème (ambre + vert comlink) et composants partagés
-assets/portraits/   planches sources (src/) et portraits générés (out/)
-tools/portraits/    script de génération des portraits
+assets/portraits/   portraits livrés (src/), voir son README pour le nommage
+tools/portraits/    génération du catalogue des portraits (vers public/, non versionné)
 tests/              tests Vitest
 ```
 
@@ -32,7 +32,7 @@ npm run build      # produit dist/
 
 ## Hébergement
 
-- Code : GitHub Pages. Données : Firebase (projet `sas-mothership`), à brancher.
+- Code : GitHub Pages, publié par GitHub Actions à chaque push sur `main` : V0 à la racine, nouvelle version dans `/dev/`. Données : Firebase (projet `sas-mothership`), à brancher.
 - Deux apps Miro : **SAS** (version publiée) et **SAS-dev** (version de test, dossier `/dev/`).
 - Installation d'une app Miro : *Your apps → Create new app*, App URL vers `index.html`, permissions `boards:read` et `boards:write`.
 
