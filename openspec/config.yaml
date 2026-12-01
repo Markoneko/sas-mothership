@@ -1,0 +1,36 @@
+schema: spec-driven
+
+context: |
+  Language: fr
+  All artifacts must be written in fr.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+  Projet : SAS//, add-on Miro + fiche téléphone pour le JDR Mothership (1re édition).
+  Vocabulaire : gestion_projet/glossaire.md fait foi ; utiliser ses termes dans les specs.
+  Stack : TypeScript, React, Vite (pages dans app/, code dans src/), tests Vitest.
+  Données : Firebase Firestore (données seulement) ; code hébergé sur GitHub Pages.
+  Deux apps Miro : SAS (version publiée) et SAS-dev (version de test, /dev/).
+  Règles de jeu : src/core, sans dépendance à Miro ni Firebase, toujours testées.
+  Contrainte : projet mené à moins d'1 ETP ; préférer la solution la plus simple.
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always state what is out of scope
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing

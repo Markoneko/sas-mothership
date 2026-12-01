@@ -1,0 +1,61 @@
+# Glossaire SAS//
+
+Les mots du projet, leur sens, et leur nom dans le code. En cas de doute, c'est ce fichier qui fait foi.
+Ajoute une ligne dès qu'un nouveau terme apparaît dans une discussion ou une spec.
+
+## Jeu
+
+| Terme | Définition | Dans le code |
+| --- | --- | --- |
+| PJ | Personnage joueur, incarné par un membre du groupe | `Character` |
+| MJ | Meneur de jeu ; a une vue sur tout l'équipage | `gm` |
+| Équipage | L'ensemble des PJ d'une partie | `crew` |
+| Fiche | Toutes les données d'un PJ : stats, sauvegardes, PV, blessures, stress | `Character` |
+| Stats | Force, Vitesse, Intellect, Combat | `stats` (`force`, `vitesse`, `intellect`, `combat`) |
+| Sauvegardes | Santé mentale, Peur, Corps | `saves` (`mental`, `peur`, `corps`) |
+| PV | Points de vie | `hp`, `hpMax` |
+| Blessures | Compteur de blessures du PJ | `wounds`, `woundsMax` |
+| Stress | Jauge de 2 à 20 qui monte sur les échecs | `stress` |
+| Jet | Un d100 contre une stat ou une sauvegarde ; réussite si le dé est strictement sous la cible | `evalRoll` |
+| Cible | Valeur de la stat ou sauvegarde, plus le bonus de compétence | `target` |
+| Critique | Un double au d100 (00, 11, 22…) : réussite critique ou échec critique | `crit` |
+| Avantage [+] / Désavantage [–] | On lance deux d100 et on garde le meilleur / le pire | `RollMode` |
+| Jet de panique | d20 ; panique si le résultat est inférieur ou égal au stress | `isPanic` |
+| Table de panique | Les 20 effets de panique, à recopier depuis le livre (usage privé) | `panicTable` |
+
+## Miro
+
+| Terme | Définition | Dans le code |
+| --- | --- | --- |
+| Tableau | Le board Miro où se joue la partie | `board` |
+| Pion | La représentation d'un PJ sur le tableau, avec son portrait, son stress et ses PV ; cliquer dessus ouvre son Comlink | `token` (`src/miro/tokens`) |
+| Comlink | Le panneau SAS// ouvert dans Miro : fiche, portrait vert, jets | `panel` (`app/panel.html`) |
+| ZONE DE JEU | Frame du tableau où chaque jet est posté, visible de toute la table | `playZone` |
+| SAS | L'app Miro de jeu, installée sur la team du groupe, branchée sur la version publiée | — |
+| SAS-dev | L'app Miro de test, branchée sur `/dev/`, pour essayer une version avant de la publier | — |
+
+## Téléphone
+
+| Terme | Définition | Dans le code |
+| --- | --- | --- |
+| Fiche téléphone | La fiche d'un PJ ouverte sur le téléphone du joueur via un lien privé | `mobile` (`app/mobile.html`) |
+| Mode Comlink | Fiche synchronisée : ce qui change sur le téléphone se voit dans Miro, et inversement ; les jets peuvent apparaître dans la ZONE DE JEU (option) | `mode: 'comlink'` |
+| Mode Hors réseau | Bouton « Off grid » : la fiche vit seule sur le téléphone, sans connexion, pour jouer autour d'une table | `mode: 'offgrid'` |
+
+## Visuels
+
+| Terme | Définition | Dans le code |
+| --- | --- | --- |
+| Planche | Image source contenant plusieurs visages en grille (cible 6×6) | `assets/portraits/src/` |
+| Portrait | Un visage extrait d'une planche, au style comlink vert/noir, 88×140 px | `portraitId` |
+| Cadre | Bord de 4 px autour du portrait : 96×148 px au total | `.comlink` |
+| Catalogue | Liste JSON des portraits disponibles (id, fichier, nom) | `assets/portraits/out/catalogue.json` |
+
+## Projet
+
+| Terme | Définition |
+| --- | --- |
+| V0 | Premier prototype Miro (nov. 2026), testé et fonctionnel ; gelé dans `versions/` et encore à la racine du repo |
+| Spec | Description de ce que fait une fonction, dans `openspec/specs/` |
+| Proposition (change) | Un changement décrit avant d'être codé, dans `openspec/changes/` ; validé par Marko avant implémentation |
+| Chantier | Un des grands blocs du projet : cœur de règles, Comlink Miro, pion, visuels, fiche téléphone |
