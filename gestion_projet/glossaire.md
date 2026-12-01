@@ -9,6 +9,7 @@ Ajoute une ligne dès qu'un nouveau terme apparaît dans une discussion ou une s
 | --- | --- | --- |
 | PJ | Personnage joueur, incarné par un membre du groupe | `Character` |
 | MJ | Meneur de jeu ; a une vue sur tout l'équipage | `gm` |
+| Warden | synonyme dans ce jeu de Meneur de jeu ; a une vue sur tout l'équipage | `gm` |
 | Équipage | L'ensemble des PJ d'une partie | `crew` |
 | Fiche | Toutes les données d'un PJ : stats, sauvegardes, PV, blessures, stress | `Character` |
 | Stats | Force, Vitesse, Intellect, Combat | `stats` (`force`, `vitesse`, `intellect`, `combat`) |
@@ -16,7 +17,8 @@ Ajoute une ligne dès qu'un nouveau terme apparaît dans une discussion ou une s
 | PV | Points de vie | `hp`, `hpMax` |
 | Blessures | Compteur de blessures du PJ | `wounds`, `woundsMax` |
 | Stress | Jauge de 2 à 20 qui monte sur les échecs | `stress` |
-| Jet | Un d100 contre une stat ou une sauvegarde ; réussite si le dé est strictement sous la cible | `evalRoll` |
+| Jetd100 | Un d100 contre une stat ou une sauvegarde ; réussite si le dé est strictement sous la cible | `evalRoll` |
+| Jetd20 | Un d20 contre le stress ; réussite si le dé est strictement sous la cible | `evalRoll` |
 | Cible | Valeur de la stat ou sauvegarde, plus le bonus de compétence | `target` |
 | Critique | Un double au d100 (00, 11, 22…) : réussite critique ou échec critique | `crit` |
 | Avantage [+] / Désavantage [–] | On lance deux d100 et on garde le meilleur / le pire | `RollMode` |
@@ -47,8 +49,8 @@ Ajoute une ligne dès qu'un nouveau terme apparaît dans une discussion ou une s
 | Terme | Définition | Dans le code |
 | --- | --- | --- |
 | Planche | Image source contenant plusieurs visages en grille (cible 6×6) | `assets/portraits/src/` |
-| Portrait | Un visage extrait d'une planche, au style comlink vert/noir, 88×140 px | `portraitId` |
-| Cadre | Bord de 4 px autour du portrait : 96×148 px au total | `.comlink` |
+| Portrait | Un visage extrait d'une planche, au style comlink vert/noir, 128×197 px | `portraitId` |
+| Cadre | Bord de 2 px autour du portrait : 130×199 px au total | `.comlink` |
 | Catalogue | Liste JSON des portraits disponibles (id, fichier, nom) | `assets/portraits/out/catalogue.json` |
 
 ## Projet
