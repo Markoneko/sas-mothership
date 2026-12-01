@@ -12,3 +12,13 @@
 .btn { background: var(--pan); color: var(--amb); border: 1px solid var(--amb2); font: inherit; padding: 8px 10px; cursor: pointer; letter-spacing: 1px; }
 .btn:disabled { opacity: .4; cursor: default; }
 .note { font-size: 11px; color: var(--dim); margin: 0; }
+.stress { display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--ln); padding: 4px; }
+.stress div { text-align: center; }
+.stress .lab { display: block; font-size: 10px; color: var(--dim); letter-spacing: 1px; }
+.stress b { font-family: var(--big); font-weight: normal; font-size: 40px; color: var(--amb); line-height: 1; }
+.stress .btn { font-size: 20px; padding: 4px 14px; }
+.lien { display: grid; gap: 6px; justify-items: center; border: 1px dashed var(--ln); padding: 8px; }
+.lien img { width: 140px; height: 140px; image-rendering: pixelated; }
+.lien input { width: 100%; background: var(--pan); color: var(--dim); border: 1px solid var(--ln); font: inherit; font-size: 11px; padding: 4px; }
+.perdu { text-align: center; padding-top: 30vh; }
+.perdu h1 { font-family: var(--big); font-weight: normal; color: var(--red); font-size: 40px; letter-spacing: 3px; margin: 0; }

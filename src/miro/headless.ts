@@ -1,13 +1,14 @@
-// Point d'entrée chargé par Miro, sans interface.
-// Ouvre le panneau Comlink au clic sur l'icône de l'app ou sur le pion d'un personnage.
+// Point d'entrée chargé par Miro, sans interface, tant que le tableau est ouvert avec l'app.
+// Ouvre le Comlink au clic sur l'icône, et fait suivre les pions quand un téléphone change un personnage.
+import { suivreTableau } from './synchro';
+
 export async function init(): Promise<void> {
   miro.board.ui.on('icon:click', async () => {
     await miro.board.ui.openPanel({ url: 'panel.html' });
   });
-  miro.board.ui.on('app_card:open', async (event) => {
-    const id = event.appCard?.id;
-    await miro.board.ui.openPanel({ url: 'panel.html' + (id ? '?pion=' + encodeURIComponent(id) : '') });
-  });
+  await suivreTableau();
+  // La partie peut être créée depuis le Comlink après le chargement : on revérifie régulièrement.
+  setInterval(() => { suivreTableau().catch(() => undefined); }, 10_000);
 }
 
 init();
