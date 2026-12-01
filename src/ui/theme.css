@@ -1,0 +1,47 @@
+/* Thème SAS// : ambre pour l'interface, vert comlink pour les portraits.
+   Tout passe par ces variables : changer de thème = changer ces lignes. */
+:root {
+  --bg: #0b0d0a;
+  --pan: #131610;
+  --ln: #3a3220;
+  --txt: #f1e4c4;
+  --dim: #8f7f5c;
+  --red: #ff4b3e;
+  --ok: #d9f2a0;
+
+  /* Interface (ambre) */
+  --amb: #ffb62e;
+  --amb2: #c98a12;
+
+  /* Comlink (vert phosphore) */
+  --com: #8fd18a;
+  --com-dim: #2f5a2c;
+  --com-bg: #050805;
+
+  --mono: 'Share Tech Mono', ui-monospace, Menlo, Consolas, monospace;
+  --big: 'VT323', var(--mono);
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--txt);
+  font-family: var(--mono);
+  font-size: 14px;
+}
+
+/* Cadre d'un portrait comlink : 128×197 + 1 px de bord de chaque côté = 130×199 */
+.comlink {
+  width: 130px;
+  height: 199px;
+  background: var(--com-bg);
+  border: 1px solid var(--com-dim);
+  image-rendering: pixelated;
+}
+.comlink img { display: block; width: 128px; height: 197px; }
+.comlink .vide {
+  width: 128px; height: 197px;
+  display: grid; place-items: center;
+  color: var(--com-dim); font-size: 11px; text-align: center;
+}
