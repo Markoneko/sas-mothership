@@ -9,7 +9,10 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "portraits": "node tools/portraits/catalogue.mjs",
+    "predev": "npm run portraits",
+    "prebuild": "npm run portraits"
   },
   "dependencies": {
     "react": "^19.3.1",

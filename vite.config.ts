@@ -7,6 +7,7 @@ import { resolve } from 'node:path';
 export default defineConfig({
   root: 'app',
   base: './', // chemins relatifs : fonctionne sur GitHub Pages, à la racine comme dans /dev/
+  publicDir: resolve(__dirname, 'public'), // portraits générés par tools/portraits/catalogue.mjs
   plugins: [react()],
   server: { port: 3000 },
   build: {

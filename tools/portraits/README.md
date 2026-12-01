@@ -1,3 +1,4 @@
-# Génération des portraits
+# Génération du catalogue de portraits
 
-Script à venir : découpe des planches, conversion au style comlink (palette verte, 128×197, cadre 1 px de chaque côté), écriture de `assets/portraits/out/` et du `catalogue.json`.
+`catalogue.mjs` lit `assets/portraits/src/`, vérifie chaque portrait et produit `public/portraits/` + `catalogue.json`.
+Lancement : `npm run portraits` (automatique avant `dev` et `build`). Règles : voir `assets/portraits/README.md`.

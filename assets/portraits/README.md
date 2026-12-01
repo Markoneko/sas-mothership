@@ -1,8 +1,21 @@
 # Portraits
 
-- `src/` : dépose ici tes planches et visages sources (PNG). Nomme-les simplement, en minuscules et sans espace :
-  `planche-01.png`, `visage-ada.png`…
-- `out/` : portraits générés au format comlink (128×197, vert/noir, cadre 130×199) et `catalogue.json`.
-  Ne pas éditer à la main : c'est le script de `tools/portraits/` qui les produit.
+Dépose ici, dans `src/`, les portraits des PJ : **128×197 px**, style comlink vert/noir, JPEG ou PNG.
 
-Pour le premier test : 3 visages dans `src/` suffisent.
+## Nommage
+
+`<classe>-<genre>-<numéro>-<état>.jpg`, en minuscules :
+
+| Partie | Valeurs |
+| --- | --- |
+| classe | `ma` marine · `sc` scientifique · `an` androïde · `ro` routier |
+| genre | `f` · `m` · `n` |
+| numéro | `01` à `99` (plusieurs visages d'une même classe et d'un même genre) |
+| état | `normal` · `action` · `panique` |
+
+Exemple : `sc-f-01-panique.jpg`. Chaque visage doit avoir ses trois états.
+
+## Catalogue
+
+`npm run portraits` vérifie les fichiers (nom, taille, états complets), les copie dans `public/portraits/` et écrit `catalogue.json`.
+Il tourne tout seul avant `npm run dev` et `npm run build`. `public/` est généré : ne pas l'éditer.

@@ -1,0 +1,45 @@
+import { describe, expect, it } from 'vitest';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+// @ts-expect-error script Node sans types
+import { buildCatalogue, imageSize, parseName } from '../tools/portraits/catalogue.mjs';
+
+const ok = { width: 128, height: 197 };
+const visage = (id: string) => ['normal', 'action', 'panique'].map((e) => ({ name: `${id}-${e}.jpg`, size: ok }));
+
+describe('parseName', () => {
+  it('reconnaît un nom conforme', () => {
+    expect(parseName('sc-f-01-panique.jpg')).toMatchObject({ id: 'sc-f-01', classe: 'sc', genre: 'f', etat: 'panique' });
+  });
+  it('refuse un nom hors convention', () => {
+    expect(parseName('F-Sc-01-1.jpg')).toBeNull();
+    expect(parseName('sc-f-00-normal.jpg')).toBeNull();
+    expect(parseName('xx-f-01-normal.jpg')).toBeNull();
+  });
+});
+
+describe('buildCatalogue', () => {
+  it('regroupe les trois états par visage', () => {
+    const c = buildCatalogue([...visage('sc-f-01'), ...visage('an-n-01')]);
+    expect(c.visages.map((v: { id: string }) => v.id)).toEqual(['an-n-01', 'sc-f-01']);
+    expect(c.visages[1].images.panique).toBe('portraits/sc-f-01-panique.jpg');
+  });
+  it('signale un nom invalide', () => {
+    expect(() => buildCatalogue([{ name: 'F-Sc-01-1.jpg', size: ok }])).toThrow(/F-Sc-01-1\.jpg/);
+  });
+  it('signale une mauvaise taille', () => {
+    expect(() => buildCatalogue([{ name: 'sc-f-01-normal.jpg', size: { width: 88, height: 140 } }])).toThrow(/88×140/);
+  });
+  it('signale un état manquant', () => {
+    expect(() => buildCatalogue(visage('sc-f-01').slice(0, 2))).toThrow(/état panique manquant/);
+  });
+});
+
+describe('portraits livrés', () => {
+  it('forment un catalogue de 4 visages complets', () => {
+    const dir = join(__dirname, '../assets/portraits/src');
+    const files = readdirSync(dir).filter((f) => !f.startsWith('.'))
+      .map((name) => ({ name, size: imageSize(readFileSync(join(dir, name))) }));
+    expect(buildCatalogue(files).visages).toHaveLength(4);
+  });
+});

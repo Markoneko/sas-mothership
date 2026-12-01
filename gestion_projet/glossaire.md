@@ -30,7 +30,7 @@ Ajoute une ligne dès qu'un nouveau terme apparaît dans une discussion ou une s
 | Terme | Définition | Dans le code |
 | --- | --- | --- |
 | Tableau | Le board Miro où se joue la partie | `board` |
-| Pion | La représentation d'un PJ sur le tableau, avec son portrait, son stress et ses PV ; cliquer dessus ouvre son Comlink | `token` (`src/miro/tokens`) |
+| Pion | La représentation d'un PJ sur le tableau par son portrait ; le sélectionner l'affiche dans le Comlink | `pion` (`src/miro/pions.ts`) |
 | Comlink | Le panneau SAS// ouvert dans Miro : fiche, portrait vert, jets | `panel` (`app/panel.html`) |
 | ZONE DE JEU | Frame du tableau où chaque jet est posté, visible de toute la table | `playZone` |
 | SAS | L'app Miro de jeu, installée sur la team du groupe, branchée sur la version publiée | — |
@@ -48,10 +48,13 @@ Ajoute une ligne dès qu'un nouveau terme apparaît dans une discussion ou une s
 
 | Terme | Définition | Dans le code |
 | --- | --- | --- |
-| Planche | Image source contenant plusieurs visages en grille (cible 6×6) | `assets/portraits/src/` |
+| Planche | Image source contenant plusieurs visages en grille (cible 6×6) | — |
+| Sources des portraits | Portraits livrés, nommés `classe-genre-numéro-état.jpg` | `assets/portraits/src/` |
 | Portrait | Un visage extrait d'une planche, au style comlink vert/noir, 128×197 px | `portraitId` |
 | Cadre | Bord de 1 px de chaque côté du portrait : 130×199 px au total | `.comlink` |
-| Catalogue | Liste JSON des portraits disponibles (id, fichier, nom) | `assets/portraits/out/catalogue.json` |
+| Visage | Un personnage dessiné, identifié par `classe-genre-numéro` (ex. `sc-f-01`), avec ses trois états | `Visage` |
+| État du portrait | Normal, Action ou Panique : l'image affichée selon la situation du PJ | `Etat` |
+| Catalogue | Liste JSON des visages disponibles, générée à partir de `assets/portraits/src/` | `public/portraits/catalogue.json` |
 
 ## Projet
 
