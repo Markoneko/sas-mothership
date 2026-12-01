@@ -1,6 +1,6 @@
 import './theme.css';
 
-/** Portrait comlink 88×140 dans son cadre. Sans source : emplacement vide. */
+/** Portrait comlink 128×197 dans son cadre. Sans source : emplacement vide. */
 export function Portrait({ src, alt }: { src?: string; alt: string }) {
   return (
     <div className="comlink">

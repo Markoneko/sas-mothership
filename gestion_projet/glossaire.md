@@ -18,7 +18,7 @@ Ajoute une ligne dès qu'un nouveau terme apparaît dans une discussion ou une s
 | Blessures | Compteur de blessures du PJ | `wounds`, `woundsMax` |
 | Stress | Jauge de 2 à 20 qui monte sur les échecs | `stress` |
 | Jetd100 | Un d100 contre une stat ou une sauvegarde ; réussite si le dé est strictement sous la cible | `evalRoll` |
-| Jetd20 | Un d20 contre le stress ; réussite si le dé est strictement sous la cible | `evalRoll` |
+| Jetd20 | Un d20 contre le stress ; réussite si le dé est strictement sous la cible | `isPanic` |
 | Cible | Valeur de la stat ou sauvegarde, plus le bonus de compétence | `target` |
 | Critique | Un double au d100 (00, 11, 22…) : réussite critique ou échec critique | `crit` |
 | Avantage [+] / Désavantage [–] | On lance deux d100 et on garde le meilleur / le pire | `RollMode` |

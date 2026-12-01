@@ -31,18 +31,17 @@ html, body {
   font-size: 14px;
 }
 
-/* Cadre d'un portrait comlink : 88×140 + 4 px de bord = 96×148 */
+/* Cadre d'un portrait comlink : 128×197 + 1 px de bord de chaque côté = 130×199 */
 .comlink {
-  width: 96px;
-  height: 148px;
-  padding: 4px;
+  width: 130px;
+  height: 199px;
   background: var(--com-bg);
   border: 1px solid var(--com-dim);
   image-rendering: pixelated;
 }
-.comlink img { display: block; width: 88px; height: 140px; }
+.comlink img { display: block; width: 128px; height: 197px; }
 .comlink .vide {
-  width: 88px; height: 140px;
+  width: 128px; height: 197px;
   display: grid; place-items: center;
   color: var(--com-dim); font-size: 11px; text-align: center;
 }
