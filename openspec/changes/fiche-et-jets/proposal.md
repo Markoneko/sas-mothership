@@ -11,7 +11,8 @@ Backlog couvert : n° 2 (jets d100), n° 5 (fiche complète, sans l'équipement)
 - La fiche d'un PJ contient : nom, classe, 4 stats, 3 sauvegardes, PV (actuels / max), blessures (actuelles / max), stress. Elle se remplit à la main, sur le téléphone ou dans le Comlink, et reste synchronisée entre les deux.
 - Depuis la fiche, un appui sur une stat ou une sauvegarde lance un jet d100, avec en option avantage [+], désavantage [–] et un bonus de compétence (+10, +15, +20).
 - Les règles de jet suivent le Player's Survival Guide (p. 18-19), y compris celles absentes de la V0 : 90-99 toujours un échec, 00 toujours une réussite critique, 99 toujours un échec critique, avantage et désavantage qui s'annulent.
-- Un jet raté ajoute 1 stress (stat comme sauvegarde, comme dans le livre). Un échec critique affiche « Jet de panique obligatoire » ; le jet lui-même viendra avec la proposition B.
+- Chaque bouton et chaque résultat de jet affichent le nom de la stat ou sauvegarde.
+- Un jet raté ajoute 1 stress (stat comme sauvegarde, comme dans le livre). Au-delà de 20, le stress ne monte plus : chaque point en trop est retiré à une stat ou sauvegarde choisie par le joueur (celle du jet est proposée). Un échec critique affiche « Jet de panique obligatoire » ; le jet lui-même viendra avec la proposition B.
 - Le dernier jet du PJ est visible sur le téléphone et dans le Comlink.
 
 Hors périmètre : jet de panique et table (proposition B), équipement, armure et crédits (proposition C), compétences enregistrées sur la fiche (n° 4), création guidée (n° 6), historique et ZONE DE JEU (n° 18, 19).

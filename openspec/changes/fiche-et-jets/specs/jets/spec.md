@@ -12,6 +12,13 @@ Le joueur SHALL pouvoir lancer un jet d100 sur une stat ou une sauvegarde depuis
 - **WHEN** le joueur appuie sur Force (40) sans option
 - **THEN** un d100 de 00 à 99 est tiré et comparé à la cible 40
 
+### Requirement: Nom du jet
+Chaque bouton de jet SHALL porter le nom de la stat ou de la sauvegarde et sa valeur, et le résultat MUST rappeler ce nom, pour que le joueur sache toujours quel jet il a fait.
+
+#### Scenario: Résultat nommé
+- **WHEN** le joueur lance un jet de Peur (34) et obtient 51
+- **THEN** le résultat affiche « Peur », 51 contre 34, et « Échec »
+
 ### Requirement: Réussite et échec
 Un jet SHALL réussir si le dé est strictement inférieur à la cible (valeur + bonus). Un résultat de 90 à 99 MUST toujours être un échec.
 
@@ -48,8 +55,19 @@ Un jet raté, sur une stat comme sur une sauvegarde, SHALL ajouter 1 au stress d
 - **WHEN** le joueur rate une sauvegarde de Peur avec un stress de 5
 - **THEN** son stress passe à 6
 
+### Requirement: Stress au-delà de 20
+Le stress ne MUST jamais dépasser 20. Chaque point de stress gagné au-delà de 20 SHALL être retiré à une stat ou une sauvegarde choisie par le joueur (livre p. 20 : « la plus pertinente ») ; la fiche propose par défaut celle du jet raté. Cette règle vaut pour tout gain de stress, y compris ceux de la panique (proposition B).
+
+#### Scenario: Peur ratée à 20 de stress
+- **WHEN** le joueur a 20 de stress et rate une sauvegarde de Peur (34)
+- **THEN** son stress reste à 20, la fiche lui demande où retirer 1 point en proposant Peur, et s'il valide, sa Peur passe à 33
+
+#### Scenario: Autre choix du joueur
+- **WHEN** dans la même situation, le joueur choisit Santé mentale au lieu de Peur
+- **THEN** sa Santé mentale baisse de 1 et sa Peur reste à 34
+
 ### Requirement: Dernier jet partagé
-Le résultat du dernier jet (stat ou sauvegarde, dé, cible, réussite ou échec, critique) SHALL s'afficher sur le téléphone et dans le Comlink du PJ, en moins de 2 secondes.
+Le résultat du dernier jet (nom de la stat ou sauvegarde, dé, cible, réussite ou échec, critique) SHALL s'afficher sur le téléphone et dans le Comlink du PJ, en moins de 2 secondes.
 
 #### Scenario: Jet depuis le téléphone
 - **WHEN** le joueur lance un jet sur son téléphone

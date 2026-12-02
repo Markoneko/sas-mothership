@@ -4,12 +4,13 @@
 
 - [ ] 1.1 Aligner `rules.ts` sur le livre : 90-99 échec, 00 et 99 critiques, annulation avantage/désavantage (vérif : un test Vitest par scénario de la spec `jets`)
 - [ ] 1.2 Fonction de jet complète : cible, mode, bonus, +1 stress sur échec, drapeau « panique obligatoire » (vérif : tests Vitest)
-- [ ] 1.3 Étendre `Fiche` aux champs de la fiche complète, bornes et valeurs par défaut ; retirer `Character` (vérif : tests Vitest sur les bornes et une ancienne fiche)
+- [ ] 1.3 Stress au-delà de 20 : points en trop retirés à la stat ou sauvegarde choisie (vérif : tests Vitest des deux scénarios)
+- [ ] 1.4 Étendre `Fiche` aux champs de la fiche complète, bornes et valeurs par défaut ; retirer `Character` (vérif : tests Vitest sur les bornes et une ancienne fiche)
 
 ## 2. Écran de fiche
 
 - [ ] 2.1 Composant de fiche commun dans `src/ui/` : affichage et saisie (vérif : capture à 360 px de large)
-- [ ] 2.2 Boutons de jet, options [+]/[–] et bonus, affichage du dernier jet (vérif : capture d'un échec critique)
+- [ ] 2.2 Boutons de jet, options [+]/[–] et bonus, affichage du dernier jet avec son nom, choix de la stat à baisser au-delà de 20 de stress (vérif : capture d'un échec critique)
 
 ## 3. Branchements
 
