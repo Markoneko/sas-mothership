@@ -5,7 +5,7 @@ Bonne taille d'une proposition : une chose testable en une séance. Le contexte 
 
 **Relu par Marko le 2 déc. 2026.** Priorités : `Indispensable`, `Ensuite`, `Plus tard` ou `Jamais`.
 
-**Numéros** : ils servent d'identifiant et ne changent plus. Une nouvelle ligne prend le prochain numéro libre, même si tu l'insères au milieu d'un bloc. Prochain numéro libre : 37.
+**Numéros** : ils servent d'identifiant et ne changent plus. Une nouvelle ligne prend le prochain numéro libre, même si tu l'insères au milieu d'un bloc. Prochain numéro libre : 40.
 
 État : ✅ fait dans la nouvelle version · ♻️ existe dans la V0, à reprendre · 🆕 nouveau
 
@@ -13,10 +13,11 @@ Bonne taille d'une proposition : une chose testable en une séance. Le contexte 
 
 | N° | Fonctionnalité | État | Priorité |
 | --- | --- | --- | --- |
-| 1 | Règles extraites du Player's Survival Guide et testées dans `src/core` (jets, critiques, stress, panique, table de panique, grande famille d'équipement avec les stats pa) | ♻️ | Indispensable |
+| 1 | Règles extraites du Player's Survival Guide et testées dans `src/core` (jets, critiques, stress, panique, table de panique) | ♻️ | Indispensable |
 | 2 | Jets d100 fluides : stats et sauvegardes, avantage/désavantage, bonus de compétence, critiques | ♻️ | Indispensable (1) |
 | 3 | Stress et panique : +1 stress sur échec, jet d20, effet tiré dans la table | ♻️ | Indispensable |
 | 4 | Compétences sur la fiche, bonus appliqué tout seul | 🆕 | Ensuite |
+| 39 | Catalogue d'équipement tiré du livre : description courte, règle d'utilisation ; pour les armes : portée, dégâts, munitions (coups), blessure, spécial | 🆕 | Ensuite (2) |
 
 ## Fiche personnage (téléphone et Comlink)
 
@@ -30,6 +31,8 @@ Bonne taille d'une proposition : une chose testable en une séance. Le contexte 
 | 10 | Utiliser son matériel, en particulier les armes (jet d'attaque, dégâts) | 🆕 | Indispensable (1) |
 | 11 | Choisir son portrait dans le catalogue | 🆕 | |
 | 12 | Retirer le personnage du catalogue disponible une fois choisi | 🆕 | |
+| 37 | Trinket et patch tirés à la création (livre p. 8-9) | 🆕 | Ensuite (2) |
+| 38 | Trinket et patch dessinés sur le portrait du PJ | 🆕 | À voir |
 | 13 | Prévoir une inscription au Hall au fame quand le personnage meurt. Le joueur peut alors laisser un message "Famus last word" qui reste dans la base + conditions de la mort.  | 🆕 | |
 
 ## Téléphone
