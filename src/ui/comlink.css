@@ -22,3 +22,31 @@
 .lien input { width: 100%; background: var(--pan); color: var(--dim); border: 1px solid var(--ln); font: inherit; font-size: 11px; padding: 4px; }
 .perdu { text-align: center; padding-top: 30vh; }
 .perdu h1 { font-family: var(--big); font-weight: normal; color: var(--red); font-size: 40px; letter-spacing: 3px; margin: 0; }
+/* Fiche complète */
+.fiche { display: grid; gap: 8px; }
+.fiche h2 { font-size: 11px; color: var(--dim); letter-spacing: 2px; margin: 4px 0 0; font-weight: normal; }
+.fiche .ligne { display: flex; gap: 8px; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+.fiche select { flex: 1; }
+.fiche .petit, .fiche .jauge { font-size: 11px; color: var(--dim); letter-spacing: 1px; }
+.fiche .jauge b, .fiche .petit b { font-family: var(--big); font-weight: normal; font-size: 26px; color: var(--amb); }
+.fiche input[type=number] { width: 4em; background: var(--pan); color: var(--txt); border: 1px solid var(--amb2); font: inherit; font-size: 16px; padding: 4px; }
+.trauma { margin: 0; font-size: 12px; border-left: 2px solid var(--amb2); padding-left: 6px; }
+.trauma span { color: var(--amb); font-size: 10px; letter-spacing: 1px; }
+.caracs { display: grid; gap: 6px; }
+.carac { display: grid; justify-items: center; gap: 2px; background: var(--pan); border: 1px solid var(--ln); color: var(--dim); font: inherit; font-size: 11px; padding: 6px 4px; cursor: pointer; }
+.carac b { font-family: var(--big); font-weight: normal; font-size: 34px; color: var(--amb); line-height: 1; }
+button.carac:active { border-color: var(--amb); }
+button.carac:disabled { opacity: .4; }
+.options { display: flex; border: 1px solid var(--ln); }
+.options button { flex: 1; background: none; border: 0; border-right: 1px solid var(--ln); color: var(--dim); font: inherit; font-size: 13px; padding: 8px 0; cursor: pointer; }
+.options button:last-child { border-right: 0; }
+.options button.on { background: var(--amb2); color: var(--bg); }
+.trop { border: 1px solid var(--red); padding: 8px; display: grid; gap: 6px; }
+.trop p { margin: 0; color: var(--red); font-size: 12px; }
+.jets { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 12px; }
+.jets li { border-left: 2px solid var(--ln); padding-left: 6px; }
+.jets li.ok { border-color: var(--ok); }
+.jets li.ko { border-color: var(--red); }
+.jets li:first-child { font-size: 14px; }
+.jets small { color: var(--dim); font-size: 10px; }
+.jets .alerte { display: block; color: var(--red); letter-spacing: 1px; }

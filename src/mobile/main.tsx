@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Portrait } from '../ui/Portrait';
 import { EtatStress } from '../ui/EtatStress';
+import { FicheComplete } from '../ui/FicheComplete';
 import { stressBorne } from '../core/fiche';
 import { chargerCatalogue, ETAT_LIBELLE, type Visage } from '../core/portraits';
 import { firebaseConfigure } from '../data/firebase';
-import { majPersonnage, suivrePersonnage, type Personnage } from '../data/partie';
+import { majPersonnage, type ModifFiche, suivrePersonnage, type Personnage } from '../data/partie';
 import '../ui/comlink.css';
 
 // Fiche téléphone (capacité « fiche-telephone ») : ouverte par le lien privé ?p=<partie>&pj=<perso>.
@@ -36,7 +37,7 @@ function Fiche() {
   if (p === undefined) return <main className="perdu"><p className="note">Connexion…</p></main>;
   if (p === null) return <SignalPerdu />;
   const v = visages.get(p.visage);
-  const changer = (modif: { etat?: typeof p.etat; stress?: number }) =>
+  const changer = (modif: ModifFiche) =>
     majPersonnage(partie, p.id, modif).catch(() => setMessage('Modification refusée'));
 
   return (
@@ -49,6 +50,7 @@ function Fiche() {
         onEtat={(etat) => changer({ etat })}
         onStress={(d) => changer({ stress: stressBorne(p.stress, d) })}
       />
+      <FicheComplete f={p} onModif={changer} />
       {message && <p className="note">{message}</p>}
     </main>
   );

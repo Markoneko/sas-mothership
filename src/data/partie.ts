@@ -2,7 +2,7 @@
 import {
   addDoc, collection, doc, getDoc, onSnapshot, serverTimestamp, updateDoc, writeBatch, type Unsubscribe,
 } from 'firebase/firestore';
-import { ficheDeTest, type Fiche } from '../core/fiche';
+import { ficheDeTest, normaliserFiche, type Fiche } from '../core/fiche';
 import type { Visage } from '../core/portraits';
 import { base } from './firebase';
 
@@ -29,7 +29,7 @@ export async function partieExiste(partieId: string): Promise<boolean> {
 export async function suivrePartie(partieId: string, rappel: (p: Personnage[]) => void): Promise<Unsubscribe> {
   const db = await base();
   return onSnapshot(collection(db, 'parties', partieId, 'personnages'), (snap) =>
-    rappel(snap.docs.map((d) => ({ id: d.id, ...(d.data() as Fiche) })).sort((a, b) => a.nom.localeCompare(b.nom))),
+    rappel(snap.docs.map((d) => ({ id: d.id, ...normaliserFiche(d.data() as Fiche) })).sort((a, b) => a.nom.localeCompare(b.nom))),
   );
 }
 
@@ -40,12 +40,15 @@ export async function suivrePersonnage(
   const db = await base();
   return onSnapshot(
     doc(db, 'parties', partieId, 'personnages', persoId),
-    (d) => rappel(d.exists() ? { id: d.id, ...(d.data() as Fiche) } : null),
+    (d) => rappel(d.exists() ? { id: d.id, ...normaliserFiche(d.data() as Fiche) } : null),
     erreur,
   );
 }
 
-export async function majPersonnage(partieId: string, persoId: string, modif: Partial<Pick<Fiche, 'etat' | 'stress'>>) {
+/** Champs de la fiche modifiables depuis le téléphone ou le Comlink (le nom et le visage restent fixes). */
+export type ModifFiche = Partial<Omit<Fiche, 'nom' | 'visage'>>;
+
+export async function majPersonnage(partieId: string, persoId: string, modif: ModifFiche) {
   const db = await base();
   await updateDoc(doc(db, 'parties', partieId, 'personnages', persoId), { ...modif, maj: serverTimestamp() });
 }

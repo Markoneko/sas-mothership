@@ -11,14 +11,20 @@ service cloud.firestore {
         allow get, list: if request.auth != null;
         allow create: if request.auth != null && valide(request.resource.data);
         allow update: if request.auth != null && valide(request.resource.data)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['etat', 'stress', 'maj']);
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['etat', 'stress', 'maj',
+            'classe', 'highScore', 'stats', 'sauvegardes', 'pv', 'pvMax', 'blessures', 'blessuresMax',
+            'jets', 'stressEnTrop', 'stressEnTropSur']);
         allow delete: if false;
       }
     }
   }
 
+  // Les champs de la fiche complète sont facultatifs : une ancienne fiche reste valide.
   function valide(d) {
     return d.stress is int && d.stress >= 2 && d.stress <= 20
-      && d.etat in ['normal', 'action', 'panique'];
+      && d.etat in ['normal', 'action', 'panique']
+      && (!('jets' in d) || (d.jets is list && d.jets.size() <= 10))
+      && (!('pv' in d) || (d.pv is int && d.pv >= 0 && d.pv <= 99))
+      && (!('blessures' in d) || (d.blessures is int && d.blessures >= 0 && d.blessures <= 9));
   }
 }

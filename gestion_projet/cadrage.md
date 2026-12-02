@@ -1,0 +1,48 @@
+# Cadrage SAS//
+
+Présentation générale du projet : acteurs, objectifs, cadre d'usage.
+Ce fichier donne le contexte de toutes les specs. Ses points clés sont recopiés dans `openspec/config.yaml` (rubrique `context`), qu'OpenSpec relit à chaque proposition.
+
+Premier jet de Claude, corrigé par Marko (les `?` sont des questions).
+
+## Objectifs
+
+- Jouer à Mothership (1re édition) sur un tableau Miro, sans fiches papier ni calculs à la main. l'option téléphone doit servir aussi de fiche personnage sans miro, pour de jeu de rôle sur table. c'est l'option Ttrpg (tabletoprpg)
+- Cette fiche permet (par odre de nécessité) de créer le personnage, en mode guidé (2) ou en mode automatique (3), à defaut de rentrer les caractéristiques à la main (1), de voir une visuel du personnage en mode normal ou équipé (1), de pouvoir faire de la facon la plus fluide qui soit les différents jets du jeu (1) de voir le matériel (1) et de pouvoir l'uliliser au besoin en particulier les armes (2).
+- Depuis la fiche, par exemple en glissant l'illustration depuis le comlink, l joueru fait apparaitre un token dans Miro qui possèdent les principales informations de santé du personnage (PV et Stress)
+- Le visuel panik n'apparait que quand les personnages passent effectivement en panik. Avant cela ils sont invisibles pour les joueurs. 
+- Que chaque joueur ait sa fiche sur son téléphone, synchronisée avec le tableau.
+- donner la possibilité aux joueurs ou au warden d'envoyer un message à un ou petit groupe de joueurs, via son comlink.
+- Donner au Warden une vue d'ensemble de l'équipage (stress, PV, panique).
+- donner au warden l'accès à des PNJs et monstre auquels seul lui a accès (lié à un scenario) et qui permettent au warden de faire les tirages,exactement comme font les joueurs avec leur perso. ces tirages doivent pouvoir être secret mais aussi lisibles par tous.
+- Dans Miro, les tirages fait par les joueurs ou ceux que le warden choisi de partager sont visible dans leur comlink avec une option d'une zone de jeu visible sur le plateau qui sert un peu d'historique de tirage.
+- Usage privé dans ton groupe uniquement, ou publication un jour (licence Tuesday Knight Games). ce développement a surtout vocation a servir de test de dev en spec que de créer une appli payante.
+
+## Acteurs
+
+| Acteur | Qui | Ce qu'il fait avec SAS// | Outil |
+| --- | --- | --- | --- |
+| Warden (MJ) | Marko en priorité, peut être d'autre à terme donc garder le nom de Warden| Prépare la partie, créé ou pas les PJ, créé des PNJ ou des monstres, les PJ, suit l'équipage, déclenche la panique, prépare les cartes pour le jeu, etc... en gros masteurise | Miro (Comlink) ou papier a l'ancienne|
+| Joueur | ? personnes | Joue son PJ : fiche, jets, stress | Téléphone et/ou Miro |
+| Invité Miro | nouveau joueur | Joueur sans compte dans la team Miro, ne peut pas utiliser l'app. Il doit faire partie du groupe des joeurs, même s'il peut etre ajouté en cours de partie et rejoindre le groupe après | Miro |
+| Développeur | Marko + Claude | Fait évoluer l'outil, tenter de le faire en 2 jours ETP | GitHub |
+
+## Cadre d'usage
+
+- **Partie en ligne** : tout le monde sur le même tableau Miro. Le groupe discute aussi en visio. {Option de dev très long terme, faire la meme chose dans une application dédiée où la visio, les principale fonctions de Miro utilées pour le Jdr et les comlink ici developpés sont tous accessibles. La fréquence des séances est de l'ordre d'une tous les 15 jours.
+- **Partie autour d'une table** : Miro à priori n'est pas utilisé, juste les téléphones comme feuilles de perso fun. Option très optionnelles : usage sans réseau avec la création de perso et les tirage qui se font sur le tel.
+- Appareils : Par défaut en mode classique le Warden et les joueurs ont un pc. ou une tablette pour le ttrpg ?
+- Connexion : on suppose Internet disponible, sauf en mode Hors réseau.
+
+## Hors périmètre
+
+- Cartes et plans de stations, créer sur demande ou à partir d'un scenario existant. (plus tard, autre sujet).
+- Dans l'idéal faire en sorte que les plans se révèlent avec le déplacement des tokens des joueurs.
+- Une option pour que les étudiants aient accès à la fiche d'un vaisseau spatial, partagé par le groupe de joueur.
+- Le Map Creator de Mothership (à définir)
+
+## Contraintes
+
+- Tenter en moins de 2 jours ETP, outillage minimal : la solution la plus simple qui marche. Mais il faut proposer les options qui seraient couteuses en temps mais bien malileur en résultat pour laisser MP choisir (oui c'est bizarre d'écrire une consigne en parlant à soi-même)
+- Code et hébergement sur GitHub (Pages), données dans Firebase.
+- Règles de jeu dans `src/core`, elles sont à extraire du fichier Mothership 1E - Player's Survival Guide donné en contexte du projet Claude, puis  testées, sans dépendance à Miro ni Firebase.

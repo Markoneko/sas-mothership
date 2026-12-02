@@ -24,6 +24,10 @@ Ajoute une ligne dès qu'un nouveau terme apparaît dans une discussion ou une s
 | Critique | Un double au d100 (00, 11, 22…) : réussite critique ou échec critique | `crit` |
 | Avantage [+] / Désavantage [–] | On lance deux d100 et on garde le meilleur / le pire | `RollMode` |
 | Jet de panique | d20 ; panique si le résultat est inférieur ou égal au stress | `isPanic` |
+| Classe | Marine, Androïde, Scientifique ou Teamster ; donne des modificateurs et une réponse au trauma | `classe` |
+| Réponse au trauma | Effet propre à chaque classe, lié au stress et à la panique (livre, création étape 6) | `traumaResponse` |
+| High Score | Nombre de séances survécues par le PJ | `highScore` |
+| Historique des jets | Les 10 derniers jets d'un PJ, avec leur heure | `jets` |
 | Table de panique | Les 20 effets de panique, à recopier depuis le livre (usage privé) | `panicTable` |
 
 ## Miro
@@ -56,7 +60,7 @@ Ajoute une ligne dès qu'un nouveau terme apparaît dans une discussion ou une s
 | Portrait | Un visage extrait d'une planche, au style comlink vert/noir, 128×197 px | `portraitId` |
 | Cadre | Bord de 1 px de chaque côté du portrait : 130×199 px au total | `.comlink` |
 | Visage | Un personnage dessiné, identifié par `classe-genre-numéro` (ex. `sc-f-01`), avec ses trois états | `Visage` |
-| État du portrait | Normal, Action ou Panique : l'image affichée selon la situation du PJ | `Etat` |
+| État du portrait | Normal, Action (= « équipé ») ou Panique : l'image affichée selon la situation du PJ. Panique ne s'affiche qu'après un jet de panique raté | `Etat` |
 | Catalogue | Liste JSON des visages disponibles, générée à partir de `assets/portraits/src/` | `public/portraits/catalogue.json` |
 
 ## Projet
@@ -66,4 +70,5 @@ Ajoute une ligne dès qu'un nouveau terme apparaît dans une discussion ou une s
 | V0 | Premier prototype Miro (nov. 2026), testé et fonctionnel ; gelé dans `versions/` et encore à la racine du repo |
 | Spec | Description de ce que fait une fonction, dans `openspec/specs/` |
 | Proposition (change) | Un changement décrit avant d'être codé, dans `openspec/changes/` ; validé par Marko avant implémentation |
+| Backlog | L'inventaire numéroté des fonctionnalités, dans `gestion_projet/fonctionnalites.md` ; chaque ligne deviendra une proposition |
 | Chantier | Un des grands blocs du projet : cœur de règles, Comlink Miro, pion, visuels, fiche téléphone |
