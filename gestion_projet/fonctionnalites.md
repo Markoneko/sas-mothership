@@ -3,8 +3,9 @@
 Le backlog du projet : chaque ligne deviendra plus tard une proposition OpenSpec (`openspec/changes/`).
 Bonne taille d'une proposition : une chose testable en une séance. Le contexte de chaque ligne est dans `cadrage.md`.
 
-**À relire par Marko** : la colonne *Priorité* est pré-remplie d'après tes (1), (2), (3) du cadrage. Corrige-la avec `Indispensable`, `Ensuite`, `Plus tard` ou `Jamais`, et ajoute des lignes en bas pour ce qui manque.
-**Relu**
+**Relu par Marko le 2 déc. 2026.** Priorités : `Indispensable`, `Ensuite`, `Plus tard` ou `Jamais`.
+
+**Numéros** : ils servent d'identifiant et ne changent plus. Une nouvelle ligne prend le prochain numéro libre, même si tu l'insères au milieu d'un bloc. Prochain numéro libre : 37.
 
 État : ✅ fait dans la nouvelle version · ♻️ existe dans la V0, à reprendre · 🆕 nouveau
 
@@ -24,7 +25,7 @@ Bonne taille d'une proposition : une chose testable en une séance. Le contexte 
 | 5 | Fiche complète saisie à la main : 4 stats, 3 sauvegardes, PV, blessures, stress, équipement | ♻️ | Indispensable (1) |
 | 6 | Création de personnage guidée : classe, modificateurs, compétences, équipement automatic, équipement supplémentaire | 🆕 | Ensuite (2) |
 | 7 | Création de personnage automatique (tirage aléatoire) | ♻️ | Plus tard (3) |
-| 8 | Visuel du personnage : normal ou équipé | 🆕 | Indispensable (1) |
+| 8 | Visuel du personnage : normal ou équipé (équipé = état Action du portrait) | 🆕 | Indispensable (1) |
 | 9 | Voir son matériel | 🆕 | Indispensable (1) |
 | 10 | Utiliser son matériel, en particulier les armes (jet d'attaque, dégâts) | 🆕 | Indispensable (1) |
 | 11 | Choisir son portrait dans le catalogue | 🆕 | |
@@ -35,52 +36,46 @@ Bonne taille d'une proposition : une chose testable en une séance. Le contexte 
 
 | N° | Fonctionnalité | État | Priorité |
 | --- | --- | --- | --- |
-| 12 | Lien privé, QR code, synchronisation avec Miro (mode Comlink) | ✅ | |
-| 13 | Mode TTRPG : la fiche téléphone sert seule, sans Miro, pour jouer autour d'une table | 🆕 | |
-| 14 | Mode Hors réseau : création et jets sans connexion | 🆕 | Plus tard (2) |
+| 14 | Lien privé, QR code, synchronisation avec Miro (mode Comlink) | ✅ | |
+| 15 | Mode TTRPG : la fiche téléphone sert seule, sans Miro, pour jouer autour d'une table | 🆕 | |
+| 16 | Mode Hors réseau : création et jets sans connexion | 🆕 | Plus tard (2) |
 
 ## Comlink et tableau Miro
 
 | N° | Fonctionnalité | État | Priorité |
 | --- | --- | --- | --- |
-| 15 | Choix du PJ, portrait vert, 3 états | ✅ | |
-| 16 | Historique des jets dans chaque Comlink (jets des joueurs et jets partagés par le Warden)  Possibilité de supprimer l'historique et d'archiver des moments clefs, le joueur peut alors un memo pour préciser les conditions du jet. | ♻️ | |
-| 17 | Option ZONE DE JEU : historique des jets visible sur le tableau | ♻️ | |
-| 18 | Pion : glisser le portrait depuis le Comlink pour le poser sur le tableau | 🆕 | |
-| 19 | Pion : PV et stress affichés dessus, effet de couleur rouge quand il panique | 🆕 | |
-| 20 | Portrait panique montré seulement quand le PJ panique vraiment (jet de panique raté) | 🆕 | |
-| 21 | Messages via le Comlink : un joueur ou le Warden écrit à un joueur ou à un petit groupe | 🆕 | |
+| 17 | Choix du PJ, portrait vert, 3 états | ✅ | |
+| 18 | Historique des jets dans chaque Comlink (jets des joueurs et jets partagés par le Warden)  Possibilité de supprimer l'historique et d'archiver des moments clefs, le joueur peut alors un memo pour préciser les conditions du jet. | ♻️ | |
+| 19 | Option ZONE DE JEU : historique des jets visible sur le tableau | ♻️ | |
+| 20 | Pion : glisser le portrait depuis le Comlink pour le poser sur le tableau | 🆕 | |
+| 21 | Pion : PV et stress affichés dessus, effet de couleur rouge quand il panique | 🆕 | |
+| 22 | Portrait panique montré seulement quand le PJ panique vraiment (jet de panique raté), jamais à la main : c'est une surprise pour le joueur | 🆕 | |
+| 23 | Messages via le Comlink : un joueur ou le Warden écrit à un joueur ou à un petit groupe | 🆕 | |
 
 ## Warden
 
 | N° | Fonctionnalité | État | Priorité |
 | --- | --- | --- | --- |
-| 22 | Vue Warden : stress, PV et panique de tout l'équipage | 🆕 | |
-| 23 | Jet de panique déclenché à distance par le Warden | 🆕 | |
-| 24 | PNJ et monstres réservés au Warden, rangés par scénario | 🆕 | |
-| 25 | Jets du Warden pour ses PNJ et monstres, comme les joueurs | 🆕 | |
-| 26 | Jets du Warden secrets ou partagés, au choix | 🆕 | |
-| 27 | Prévoir un Comlink avec plusierus PNJs ou monstre affichabe pour le Warden, dans la limite de taille. Les fiches sont simplifiées cela devrait aider. | 🆕 | |
+| 24 | Vue Warden : stress, PV et panique de tout l'équipage | 🆕 | |
+| 25 | Jet de panique déclenché à distance par le Warden | 🆕 | |
+| 26 | PNJ et monstres réservés au Warden, rangés par scénario | 🆕 | |
+| 27 | Jets du Warden pour ses PNJ et monstres, comme les joueurs | 🆕 | |
+| 28 | Jets du Warden secrets ou partagés, au choix | 🆕 | |
+| 29 | Prévoir un Comlink avec plusierus PNJs ou monstre affichabe pour le Warden, dans la limite de taille. Les fiches sont simplifiées cela devrait aider. | 🆕 | |
 
 ## Partie et groupe
 
 | N° | Fonctionnalité | État | Priorité |
 | --- | --- | --- | --- |
-| 27 | Créer une partie et ses PJ depuis le Comlink (aujourd'hui : partie de test) | 🆕 | |
-| 28 | Ajouter un nouveau joueur en cours de partie | 🆕 | |
-| 29 | Retirer la V0 quand tout est repris | 🆕 | |
+| 30 | Créer une partie et ses PJ depuis le Comlink (aujourd'hui : partie de test) | 🆕 | |
+| 31 | Ajouter un nouveau joueur en cours de partie | 🆕 | |
+| 32 | Retirer la V0 quand tout est repris | 🆕 | |
 
 ## Plus tard (hors périmètre actuel)
 
 | N° | Fonctionnalité | Priorité |
 | --- | --- | --- |
-| 30 | Cartes et plans de stations, créés sur demande ou depuis un scénario | Plus tard |
-| 31 | Plans qui se révèlent quand les pions des joueurs se déplacent | Plus tard |
-| 32 | Fiche du vaisseau, partagée par l'équipage | Plus tard |
-| 33 | Application dédiée qui regroupe visio, tableau et Comlink | Très long terme |
-
-## Ajouts de Marko
-
-| N° | Fonctionnalité | État | Priorité |
-| --- | --- | --- | --- |
-| 34 | | 🆕 | |
+| 33 | Cartes et plans de stations, créés sur demande ou depuis un scénario | Plus tard |
+| 34 | Plans qui se révèlent quand les pions des joueurs se déplacent | Plus tard |
+| 35 | Fiche du vaisseau, partagée par l'équipage | Plus tard |
+| 36 | Application dédiée qui regroupe visio, tableau et Comlink | Très long terme |

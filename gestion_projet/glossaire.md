@@ -56,7 +56,7 @@ Ajoute une ligne dès qu'un nouveau terme apparaît dans une discussion ou une s
 | Portrait | Un visage extrait d'une planche, au style comlink vert/noir, 128×197 px | `portraitId` |
 | Cadre | Bord de 1 px de chaque côté du portrait : 130×199 px au total | `.comlink` |
 | Visage | Un personnage dessiné, identifié par `classe-genre-numéro` (ex. `sc-f-01`), avec ses trois états | `Visage` |
-| État du portrait | Normal, Action ou Panique : l'image affichée selon la situation du PJ | `Etat` |
+| État du portrait | Normal, Action (= « équipé ») ou Panique : l'image affichée selon la situation du PJ. Panique ne s'affiche qu'après un jet de panique raté | `Etat` |
 | Catalogue | Liste JSON des visages disponibles, générée à partir de `assets/portraits/src/` | `public/portraits/catalogue.json` |
 
 ## Projet
@@ -66,4 +66,5 @@ Ajoute une ligne dès qu'un nouveau terme apparaît dans une discussion ou une s
 | V0 | Premier prototype Miro (nov. 2026), testé et fonctionnel ; gelé dans `versions/` et encore à la racine du repo |
 | Spec | Description de ce que fait une fonction, dans `openspec/specs/` |
 | Proposition (change) | Un changement décrit avant d'être codé, dans `openspec/changes/` ; validé par Marko avant implémentation |
+| Backlog | L'inventaire numéroté des fonctionnalités, dans `gestion_projet/fonctionnalites.md` ; chaque ligne deviendra une proposition |
 | Chantier | Un des grands blocs du projet : cœur de règles, Comlink Miro, pion, visuels, fiche téléphone |
