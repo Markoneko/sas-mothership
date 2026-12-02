@@ -3,10 +3,11 @@ import { createRoot } from 'react-dom/client';
 import QRCode from 'qrcode';
 import { Portrait } from '../ui/Portrait';
 import { EtatStress } from '../ui/EtatStress';
+import { FicheComplete } from '../ui/FicheComplete';
 import { stressBorne } from '../core/fiche';
-import { chargerCatalogue, ETAT_LIBELLE, type Etat, type Visage } from '../core/portraits';
+import { chargerCatalogue, ETAT_LIBELLE, type Visage } from '../core/portraits';
 import { firebaseConfigure } from '../data/firebase';
-import { creerPartieTest, lienTelephone, majPersonnage, suivrePartie, type Personnage } from '../data/partie';
+import { creerPartieTest, lienTelephone, majPersonnage, suivrePartie, type ModifFiche, type Personnage } from '../data/partie';
 import { dansMiro, lierPartie, partieDuTableau, poserPion, surSelectionPion } from './pions';
 import { suivreTableau } from './synchro';
 import '../ui/comlink.css';
@@ -62,7 +63,7 @@ function Comlink() {
     }
   }
 
-  const changer = (modif: { etat?: Etat; stress?: number }) =>
+  const changer = (modif: ModifFiche) =>
     partie && p && majPersonnage(partie, p.id, modif).catch(() => setMessage('Modification refusée'));
 
   async function poser() {
@@ -96,6 +97,7 @@ function Comlink() {
             onEtat={(etat) => changer({ etat })}
             onStress={(d) => changer({ stress: stressBorne(p.stress, d) })}
           />
+          <FicheComplete f={p} onModif={changer} />
           <button className="btn" onClick={poser}>POSER LE PION</button>
           <div className="lien">
             <span className="note">Fiche téléphone de {p.nom}</span>

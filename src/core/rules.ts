@@ -1,5 +1,6 @@
-// Règles de jet, reprises de la V0 (1re édition, de mémoire : à confronter au livre).
-import { STRESS_MAX, STRESS_MIN } from './character';
+// Règles de jet (capacité « jets »), d'après le Player's Survival Guide 1E, p. 18-20.
+import { d100 } from './dice';
+import { estStat, HISTORIQUE_MAX, libelleCarac, STRESS_MAX, STRESS_MIN, type CaracCle, type Fiche } from './fiche';
 
 export interface RollResult {
   /** Valeur du d100, de 0 à 99. */
@@ -12,11 +13,15 @@ export interface RollResult {
 }
 
 export type RollMode = 'normal' | 'avantage' | 'desavantage';
+export const BONUS = [0, 10, 15, 20] as const;
 
-/** Réussite si le d100 est strictement inférieur à la cible ; critique sur un double. */
+/**
+ * Réussite si le d100 est strictement sous la cible ; 90-99 toujours un échec.
+ * Double = critique ; 00 toujours réussite critique, 99 toujours échec critique.
+ */
 export function evalRoll(n: number, target: number): RollResult {
   const crit = Math.floor(n / 10) === n % 10;
-  const ok = n < target;
+  const ok = n === 0 || (n < 90 && n < target);
   const rank = ok ? (crit ? 3 : 2) : crit ? 0 : 1;
   return { n, ok, crit, rank };
 }
@@ -29,6 +34,10 @@ export function pick(a: RollResult, b: RollResult, mode: RollMode): RollResult {
   return bBetter ? a : b;
 }
 
+/** Avantage et désavantage cochés ensemble s'annulent. */
+export const modeDuJet = (avantage: boolean, desavantage: boolean): RollMode =>
+  avantage === desavantage ? 'normal' : avantage ? 'avantage' : 'desavantage';
+
 /** Applique un delta de stress, borné entre 2 et 20. `overflow` = ce qui dépasse 20. */
 export function applyStress(stress: number, delta: number): { stress: number; overflow: number } {
   const want = stress + delta;
@@ -40,3 +49,44 @@ export function applyStress(stress: number, delta: number): { stress: number; ov
 
 /** Jet de panique : d20, panique si le résultat est inférieur ou égal au stress. */
 export const isPanic = (d20: number, stress: number): boolean => d20 <= stress;
+
+/** Un jet de l'historique. */
+export interface Jet {
+  cle: CaracCle;
+  /** Nom affiché : « Force », « Peur »… */
+  nom: string;
+  valeur: number;
+  bonus: number;
+  cible: number;
+  mode: RollMode;
+  /** Dés tirés (deux avec avantage ou désavantage). */
+  des: number[];
+  /** Dé retenu. */
+  n: number;
+  ok: boolean;
+  crit: boolean;
+  /** Échec critique : jet de panique obligatoire. */
+  panique: boolean;
+  /** Heure du jet (ms depuis 1970). */
+  heure: number;
+}
+
+/** Lance un jet sur une stat ou une sauvegarde et renvoie les champs de la fiche à mettre à jour. */
+export function lancerJet(
+  f: Fiche, cle: CaracCle, opts: { mode: RollMode; bonus: number },
+  tirer: () => number = d100, maintenant: number = Date.now(),
+): Pick<Fiche, 'jets' | 'stress' | 'stressEnTrop'> & { stressEnTropSur?: CaracCle } {
+  const valeur = estStat(cle) ? f.stats[cle as keyof Fiche['stats']] : f.sauvegardes[cle as keyof Fiche['sauvegardes']];
+  const cible = valeur + opts.bonus;
+  const des = opts.mode === 'normal' ? [tirer()] : [tirer(), tirer()];
+  const r = des.map((n) => evalRoll(n, cible)).reduce((a, b) => pick(a, b, opts.mode));
+  const jet: Jet = {
+    cle, nom: libelleCarac(cle), valeur, bonus: opts.bonus, cible, mode: opts.mode,
+    des, n: r.n, ok: r.ok, crit: r.crit, panique: !r.ok && r.crit, heure: maintenant,
+  };
+  const jets = [jet, ...f.jets].slice(0, HISTORIQUE_MAX);
+  if (r.ok) return { jets, stress: f.stress, stressEnTrop: f.stressEnTrop };
+  const s = applyStress(f.stress, 1);
+  const stressEnTrop = f.stressEnTrop + s.overflow;
+  return { jets, stress: s.stress, stressEnTrop, ...(s.overflow ? { stressEnTropSur: cle } : {}) };
+}
