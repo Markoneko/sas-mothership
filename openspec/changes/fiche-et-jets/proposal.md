@@ -18,9 +18,12 @@ Hors périmètre : jet de panique et table (proposition B), équipement, armure 
 
 ## Questions pour Marko
 
-1. **+1 stress sur une stat ratée** : le livre le dit, la V0 ne le faisait pas par défaut. Je propose de suivre le livre. D'accord ?
-2. **Dernier jet seulement** : je propose de n'afficher que le dernier jet (l'historique est le n° 18). Ça te suffit pour une séance ?
-3. **Champs en plus** : la fiche du livre a aussi « High Score » et la réponse au trauma de la classe. Je les laisse pour plus tard, sauf avis contraire.
+1. **+1 stress sur une stat ratée** : le livre le dit, la V0 ne le faisait pas par défaut. Je propose de suivre le livre.
+   Oui je propose même que l'on se fiche de la V0. C'était super pour voir le potentiel, mais on a rien à garder, on repart au propre comme on le fait avec le sas-dev
+3. **Dernier jet seulement** : je propose de n'afficher que le dernier jet (l'historique est le n° 18). Ça te suffit pour une séance ?
+   Je crois qu'il est préférable de mettre en petit l'heure et de garder un petit historique des jets tout de même. J'avais proposé il me semble même de pouvoir en archiver, mais passons pour l'instant.
+5. **Champs en plus** : la fiche du livre a aussi « High Score » et la réponse au trauma de la classe. Je les laisse pour plus tard, sauf avis contraire.
+Non on les mets, cela ne coute rien, et c'est important de connaitre les spécificités de la classe pour jouer.
 
 ## Capabilities
 
