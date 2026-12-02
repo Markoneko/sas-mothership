@@ -66,9 +66,13 @@ Le stress ne MUST jamais dépasser 20. Chaque point de stress gagné au-delà de
 - **WHEN** dans la même situation, le joueur choisit Santé mentale au lieu de Peur
 - **THEN** sa Santé mentale baisse de 1 et sa Peur reste à 34
 
-### Requirement: Dernier jet partagé
-Le résultat du dernier jet (nom de la stat ou sauvegarde, dé, cible, réussite ou échec, critique) SHALL s'afficher sur le téléphone et dans le Comlink du PJ, en moins de 2 secondes.
+### Requirement: Historique des jets
+Les 10 derniers jets du PJ SHALL s'afficher, du plus récent au plus ancien, sur le téléphone et dans le Comlink, chacun avec son heure en petit, le nom de la stat ou sauvegarde, le dé, la cible, réussite ou échec et critique. Un nouveau jet MUST apparaître sur l'autre écran en moins de 2 secondes.
 
 #### Scenario: Jet depuis le téléphone
 - **WHEN** le joueur lance un jet sur son téléphone
-- **THEN** le Comlink ouvert sur ce PJ affiche le même résultat en moins de 2 secondes
+- **THEN** le Comlink ouvert sur ce PJ affiche ce jet en tête de l'historique en moins de 2 secondes
+
+#### Scenario: Onzième jet
+- **WHEN** le PJ a déjà 10 jets dans son historique et en lance un nouveau
+- **THEN** le plus ancien disparaît et l'historique compte toujours 10 jets

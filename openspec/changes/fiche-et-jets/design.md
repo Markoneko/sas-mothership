@@ -15,9 +15,10 @@
 
 ## Decisions
 
-- **Une seule fiche partagée** : on étend le type `Fiche` (champs `classe`, `stats`, `sauvegardes`, `pv`, `pvMax`, `blessures`, `blessuresMax`, `dernierJet`) au lieu de garder deux modèles (`Character` de la V0 et `Fiche`). `Character` est retiré une fois la fiche migrée.
-- **Le jet est tiré sur l'appareil qui le lance**, puis le résultat est écrit dans `dernierJet` ; l'autre écran le voit par la synchronisation existante. Pas de serveur.
+- **Une seule fiche partagée** : on étend le type `Fiche` (champs `classe`, `stats`, `sauvegardes`, `pv`, `pvMax`, `blessures`, `blessuresMax`, `highScore`, `jets` : les 10 derniers) au lieu de garder deux modèles (`Character` de la V0 et `Fiche`). `Character` est retiré une fois la fiche migrée.
+- **Le jet est tiré sur l'appareil qui le lance**, puis le résultat est ajouté en tête de `jets` (10 au plus, avec l'heure) ; l'autre écran le voit par la synchronisation existante. Pas de serveur.
 - **Valeurs par défaut** : une fiche sans les nouveaux champs reçoit des valeurs neutres à la lecture (stats 0, PV 0), pour que les parties de test existantes s'ouvrent encore.
+- **Classes et réponses au trauma** : une table fixe dans `src/core` (4 classes du livre). La V0 ne sert plus de référence : seul le livre fait foi.
 - **Un composant de fiche commun** (`src/ui/`) utilisé par le téléphone et le Comlink, pour ne pas écrire l'écran deux fois.
 
 ## Risks / Trade-offs

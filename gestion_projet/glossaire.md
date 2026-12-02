@@ -24,6 +24,10 @@ Ajoute une ligne dès qu'un nouveau terme apparaît dans une discussion ou une s
 | Critique | Un double au d100 (00, 11, 22…) : réussite critique ou échec critique | `crit` |
 | Avantage [+] / Désavantage [–] | On lance deux d100 et on garde le meilleur / le pire | `RollMode` |
 | Jet de panique | d20 ; panique si le résultat est inférieur ou égal au stress | `isPanic` |
+| Classe | Marine, Androïde, Scientifique ou Teamster ; donne des modificateurs et une réponse au trauma | `classe` |
+| Réponse au trauma | Effet propre à chaque classe, lié au stress et à la panique (livre, création étape 6) | `traumaResponse` |
+| High Score | Nombre de séances survécues par le PJ | `highScore` |
+| Historique des jets | Les 10 derniers jets d'un PJ, avec leur heure | `jets` |
 | Table de panique | Les 20 effets de panique, à recopier depuis le livre (usage privé) | `panicTable` |
 
 ## Miro
