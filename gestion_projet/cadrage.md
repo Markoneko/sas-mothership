@@ -8,6 +8,9 @@ Premier jet de Claude, corrigé par Marko (les `?` sont des questions).
 ## Objectifs
 
 - Jouer à Mothership (1re édition) sur un tableau Miro, sans fiches papier ni calculs à la main. l'option téléphone doit servir aussi de fiche personnage sans miro, pour de jeu de rôle sur table. c'est l'option Ttrpg (tabletoprpg)
+- Cette fiche permet (par odre de nécessité) de créer le personnage, en mode guidé (2) ou en mode automatique (3), à defaut de rentrer les caractéristiques à la main (1), de voir une visuel du personnage en mode normal ou équipé (1), de pouvoir faire de la facon la plus fluide qui soit les différents jets du jeu (1) de voir le matériel (1) et de pouvoir l'uliliser au besoin en particulier les armes (2).
+- Depuis la fiche, par exemple en glissant l'illustration depuis le comlink, l joueru fait apparaitre un token dans Miro qui possèdent les principales informations de santé du personnage (PV et Stress)
+- Le visuel panik n'apparait que quand les personnages passent effectivement en panik. Avant cela ils sont invisibles pour les joueurs. 
 - Que chaque joueur ait sa fiche sur son téléphone, synchronisée avec le tableau.
 - donner la possibilité aux joueurs ou au warden d'envoyer un message à un ou petit groupe de joueurs, via son comlink.
 - Donner au Warden une vue d'ensemble de l'équipage (stress, PV, panique).
@@ -26,19 +29,20 @@ Premier jet de Claude, corrigé par Marko (les `?` sont des questions).
 
 ## Cadre d'usage
 
-- **Partie en ligne** : tout le monde sur le même tableau Miro. Le groupe discute aussi en visio. {Option de dev très long terme, faire la meme chose dans une application dédiée ou la visio, les principale fonction de Miro utile pour le Jdr et les comlink ici developpé sont tous accessibles. La fréquence des séances est de l'ordre d'une tous les 15 jours.
-- **Partie autour d'une table** : Miro à priori n'est pas utilisé, juste les téléphones comme feuilles de perso fun. Option très optionnelles : usage sans réseau ou la création de perso et les tirage se font sur le tel.
+- **Partie en ligne** : tout le monde sur le même tableau Miro. Le groupe discute aussi en visio. {Option de dev très long terme, faire la meme chose dans une application dédiée où la visio, les principale fonctions de Miro utilées pour le Jdr et les comlink ici developpés sont tous accessibles. La fréquence des séances est de l'ordre d'une tous les 15 jours.
+- **Partie autour d'une table** : Miro à priori n'est pas utilisé, juste les téléphones comme feuilles de perso fun. Option très optionnelles : usage sans réseau avec la création de perso et les tirage qui se font sur le tel.
 - Appareils : Par défaut en mode classique le Warden et les joueurs ont un pc. ou une tablette pour le ttrpg ?
 - Connexion : on suppose Internet disponible, sauf en mode Hors réseau.
 
 ## Hors périmètre
 
-- Cartes et plans de stations (plus tard, autre sujet).
-- Le Map Creator de Mothership.
-- ?
+- Cartes et plans de stations, créer sur demande ou à partir d'un scenario existant. (plus tard, autre sujet).
+- Dans l'idéal faire en sorte que les plans se révèlent avec le déplacement des tokens des joueurs.
+- Une option pour que les étudiants aient accès à la fiche d'un vaisseau spatial, partagé par le groupe de joueur.
+- Le Map Creator de Mothership (à définir)
 
 ## Contraintes
 
-- Moins d'1 ETP, outillage minimal : la solution la plus simple qui marche.
+- Tenter en moins de 2 jours ETP, outillage minimal : la solution la plus simple qui marche. Mais il faut proposer les options qui seraient couteuses en temps mais bien malileur en résultat pour laisser MP choisir (oui c'est bizarre d'écrire une consigne en parlant à soi-même)
 - Code et hébergement sur GitHub (Pages), données dans Firebase.
-- Règles de jeu dans `src/core`, testées, sans dépendance à Miro ni Firebase.
+- Règles de jeu dans `src/core`, elles sont à extraire du fichier Mothership 1E - Player's Survival Guide donné en contexte du projet Claude, puis  testées, sans dépendance à Miro ni Firebase.
