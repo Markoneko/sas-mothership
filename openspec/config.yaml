@@ -11,7 +11,19 @@ context: |
   Données : Firebase Firestore (données seulement) ; code hébergé sur GitHub Pages.
   Deux apps Miro : SAS (version publiée) et SAS-dev (version de test, /dev/).
   Règles de jeu : src/core, sans dépendance à Miro ni Firebase, toujours testées.
-  Contrainte : projet mené à moins d'1 ETP ; préférer la solution la plus simple.
+  Contrainte : projet mené en moins de 2 jours ETP ; préférer la solution la plus simple,
+  mais signaler les options plus coûteuses et nettement meilleures pour que Marko choisisse.
+  Cadrage complet : gestion_projet/cadrage.md ; backlog : gestion_projet/fonctionnalites.md.
+
+  Acteurs : le Warden (MJ, Marko d'abord, d'autres plus tard) prépare et mène la partie,
+  gère PNJ et monstres liés à un scénario, peut garder ses jets secrets ou les partager.
+  Les joueurs (membres de la team Miro, un nouveau peut rejoindre en cours de partie)
+  jouent leur PJ depuis le téléphone et/ou le Comlink dans Miro.
+  Usages : partie en ligne (Miro + visio, une séance tous les 15 jours, PC par défaut) ;
+  mode TTRPG autour d'une table (téléphone seul comme fiche, sans Miro) ;
+  mode Hors réseau très optionnel.
+  Règles : extraites du Mothership 1E Player's Survival Guide (usage privé).
+  But du projet : apprendre le développement piloté par les specs, pas vendre une app.
 
 # Per-artifact rules (optional)
 # Add custom rules for specific artifacts.
