@@ -46,3 +46,12 @@ Premier jet de Claude, corrigé par Marko (les `?` sont des questions).
 - Tenter en moins de 2 jours ETP, outillage minimal : la solution la plus simple qui marche. Mais il faut proposer les options qui seraient couteuses en temps mais bien malileur en résultat pour laisser MP choisir (oui c'est bizarre d'écrire une consigne en parlant à soi-même)
 - Code et hébergement sur GitHub (Pages), données dans Firebase.
 - Règles de jeu dans `src/core`, elles sont à extraire du fichier Mothership 1E - Player's Survival Guide donné en contexte du projet Claude, puis  testées, sans dépendance à Miro ni Firebase.
+
+## Partie, équipage, campagne (premières idées de Marko, 3 déc. 2026)
+
+À préciser dans la proposition « Partie et équipage » (backlog n° 27, 28, 41, 43).
+
+- Le point d'entrée est l'**équipage** (team) : les joueurs rejoignent un équipage.
+- Rejoindre un équipage, c'est rejoindre une **partie**, qui peut devenir un **scénario** complet, puis une **campagne**.
+- La table de panique s'importe pour l'équipage.
+- Si l'équipage meurt, la campagne meurt avec lui.
