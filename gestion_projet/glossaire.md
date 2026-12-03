@@ -10,7 +10,9 @@ Ajoute une ligne dès qu'un nouveau terme apparaît dans une discussion ou une s
 | PJ | Personnage joueur, incarné par un membre du groupe | `Character` |
 | MJ | Meneur de jeu ; a une vue sur tout l'équipage | `gm` |
 | Warden | synonyme dans ce jeu de Meneur de jeu ; a une vue sur tout l'équipage | `gm` |
-| Équipage | L'ensemble des PJ d'une partie | `crew` |
+| Équipage | Groupe de PJ qui jouent ensemble ; point d'entrée du jeu, peut devenir partie, scénario puis campagne. Créé par un joueur ou le Warden, rejoint par son code | `equipage` (`equipages/{id}`) |
+| Code d'équipage | 6 lettres à donner aux joueurs pour rejoindre un équipage | `code` |
+| Initiale du joueur | Lettre affichée après le nom du PJ dans la liste des membres | `joueur` |
 | Partie | Une campagne en cours : ses personnages vivent dans la base Firebase, et elle est liée à un tableau Miro | `partie` (`parties/{id}` dans Firestore) |
 | Fiche | Toutes les données d'un PJ : stats, sauvegardes, PV, blessures, stress | `Character` |
 | Stats | Force, Vitesse, Intellect, Combat | `stats` (`force`, `vitesse`, `intellect`, `combat`) |
