@@ -20,6 +20,10 @@ Hors périmètre : choix du portrait par le joueur (n° 11), visage retiré une 
 1. **Automatique ou bouton ?** Proposé : automatique à l'ouverture du Comlink, sans bouton. Option : un bouton « Ajouter les visages manquants » pour garder la main.
 2. **Seulement le Comlink**, pas la fiche téléphone : c'est le Warden qui ouvre le Comlink, et le téléphone ne voit qu'un PJ.
 
+## Décision de Marko (3 déc. 2026)
+
+Automatique à l'ouverture du Comlink, sans bouton.
+
 ## Capabilities
 
 ### Modified Capabilities

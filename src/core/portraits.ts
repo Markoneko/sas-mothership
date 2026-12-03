@@ -26,6 +26,12 @@ export function libelle(v: Visage): string {
   return `${v.classe.charAt(0).toUpperCase()}${v.classe.slice(1)} ${v.genre.toUpperCase()} ${num}`;
 }
 
+/** Visages du catalogue qui n'ont encore aucun personnage dans la partie, dans l'ordre du catalogue. */
+export function visagesManquants(catalogue: Visage[], personnages: { visage: string }[]): Visage[] {
+  const pris = new Set(personnages.map((p) => p.visage));
+  return catalogue.filter((v) => !pris.has(v.id));
+}
+
 export async function chargerCatalogue(base: string = location.href): Promise<Catalogue> {
   const r = await fetch(new URL('portraits/catalogue.json', base));
   if (!r.ok) throw new Error(`Catalogue introuvable (${r.status})`);
