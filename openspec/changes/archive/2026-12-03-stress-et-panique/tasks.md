@@ -23,4 +23,8 @@
 
 - [x] 4.1 `npm run typecheck && npm test && npm run build`
 - [x] 4.3 Corrections de recette : croix du mot de sécurité plus lisible, bouton « Voir » à la saisie du mot (vérif : typecheck, tests, build)
-- [ ] 4.2 Recette de Marko sur SAS-dev et téléphone (`gestion_projet/recette/stress-et-panique.md`)
+- [x] 4.2 Recette de Marko sur SAS-dev et téléphone (`gestion_projet/recette/stress-et-panique.md`)
+
+## Suivi
+
+- Recette faite par Marko le 3 déc. 2026 sur SAS-dev et téléphone : 15 OK, R12 reformulé puis validé ; 2 anomalies corrigées (PR #11). Détail : gestion_projet/recette/stress-et-panique.md.

@@ -1,6 +1,6 @@
 // Fiche d'un PJ (capacité « fiche-personnage »). Sans Miro ni Firebase.
 // Vocabulaire : gestion_projet/glossaire.md. Règles : Player's Survival Guide 1E.
-import { libelle, type Etat, type Visage } from './portraits';
+import type { Etat } from './portraits';
 import type { Jet } from './rules';
 
 export const STRESS_MIN = 2;
@@ -36,6 +36,10 @@ export type ClasseCle = keyof typeof CLASSES;
 
 export interface Fiche {
   nom: string;
+  /** Initiale du joueur qui tient ce PJ (« M »). */
+  initiale: string;
+  /** Identifiant de l'équipage, '' si le PJ n'en a pas. */
+  equipage: string;
   /** Identifiant du visage dans le catalogue, par ex. `sc-f-01`. */
   visage: string;
   etat: Etat;
@@ -82,6 +86,8 @@ export function normaliserFiche(d: Partial<Fiche> & Pick<Fiche, 'nom' | 'visage'
   const stressMin = borner(d.stressMin ?? STRESS_MIN, STRESS_MIN, STRESS_MAX);
   return {
     nom: d.nom,
+    initiale: typeof d.initiale === 'string' ? d.initiale : '',
+    equipage: typeof d.equipage === 'string' ? d.equipage : '',
     visage: d.visage,
     etat: d.etat ?? 'normal',
     stress: borner(d.stress ?? stressMin, stressMin, STRESS_MAX),
@@ -102,8 +108,9 @@ export function normaliserFiche(d: Partial<Fiche> & Pick<Fiche, 'nom' | 'visage'
   };
 }
 
-/** Fiche de départ d'une partie de test : un personnage par visage. */
-export const ficheDeTest = (v: Visage): Fiche => normaliserFiche({ nom: libelle(v), visage: v.id });
+/** Fiche d'un nouveau PJ, à la fin de la création. */
+export const nouvelleFiche = (c: Pick<Fiche, 'nom' | 'initiale' | 'visage' | 'motSecurite' | 'equipage'>): Fiche =>
+  normaliserFiche(c);
 
 /** Nouveau stress après une variation, borné entre le stress minimum (2 par défaut) et 20. */
 export const stressBorne = (stress: number, delta: number, min: number = STRESS_MIN): number =>

@@ -1,0 +1,84 @@
+# Spec Delta
+
+## Purpose
+Réunir les PJ en équipages (point d'entrée du jeu) et permettre à chaque joueur de créer ses PJ.
+
+## ADDED Requirements
+
+### Requirement: Nouveau PJ
+Un joueur SHALL pouvoir créer un PJ, sur le téléphone ou dans le Comlink, en donnant le nom du PJ, son initiale de joueur, un portrait du catalogue à jour et un mot de sécurité, puis en choisissant : créer un équipage, rejoindre un équipage ou rester sans équipage.
+
+#### Scenario: Création complète
+- **WHEN** le joueur M. crée « Cpl. Davis » avec le portrait `ma-m-01`, le mot « Ypsilon », et crée l'équipage « Nostromo »
+- **THEN** le PJ existe, l'équipage « Nostromo » existe, et la fiche de Cpl. Davis s'ouvre
+
+#### Scenario: Sans équipage
+- **WHEN** le joueur choisit « rester sans équipage »
+- **THEN** le PJ est créé et la barre du haut affiche « SAS// — sans équipage »
+
+#### Scenario: Plusieurs PJ
+- **WHEN** le joueur M. crée un deuxième PJ dans le même équipage
+- **THEN** l'équipage compte deux PJ de M.
+
+### Requirement: Portrait réservé
+Un visage choisi par un joueur MUST NOT être proposé aux autres joueurs, quel que soit leur équipage, dès qu'il est choisi pendant la création et tant que le PJ est vivant. Une création abandonnée SHALL libérer le visage tout de suite, ou au plus tard 1 minute après la fermeture de la page. Les visages ajoutés au catalogue SHALL être proposés sans autre action.
+
+#### Scenario: Visage pris
+- **WHEN** Cpl. Davis a le visage `ma-m-01`
+- **THEN** aucun autre joueur ne peut choisir `ma-m-01`, dans aucun équipage
+
+#### Scenario: Pendant la création
+- **WHEN** un joueur vient de choisir `sc-f-01` et n'a pas fini de créer son PJ
+- **THEN** `sc-f-01` n'est déjà plus proposé aux autres joueurs
+
+#### Scenario: Création annulée
+- **WHEN** un joueur a choisi `sc-f-01` puis annule la création ou choisit un autre visage
+- **THEN** `sc-f-01` est aussitôt de nouveau proposé
+
+#### Scenario: Page fermée
+- **WHEN** un joueur a choisi `sc-f-01` puis ferme la page sans finir
+- **THEN** `sc-f-01` est de nouveau proposé, au plus tard 1 minute après
+
+#### Scenario: Nouveau visage
+- **WHEN** un visage est ajouté au catalogue
+- **THEN** il est proposé à la création suivante
+
+### Requirement: Barre d'équipage
+La barre du haut SHALL afficher `SAS//` suivi du nom de l'équipage du PJ. Un clic MUST ouvrir un menu : nouvel équipage, rejoindre un équipage, renommer l'équipage, avec en dessous les membres (nom du PJ + initiale du joueur) et le code de l'équipage. Le menu SHALL se refermer une fois l'action faite.
+
+#### Scenario: Membres
+- **WHEN** le joueur ouvre le menu de l'équipage « Nostromo »
+- **THEN** il voit « Cpl. Davis (M.) », « Dr Lane (A.) » et le code de l'équipage
+
+#### Scenario: Renommer
+- **WHEN** le joueur renomme « Nostromo » en « Prométhée »
+- **THEN** la barre de tous les membres affiche « SAS// Prométhée » en moins de 2 secondes
+
+### Requirement: Rejoindre un équipage
+Un PJ SHALL pouvoir rejoindre un équipage en tapant son code, sans tenir compte des majuscules. Dans Miro, les équipages du tableau SHALL aussi être proposés en liste. Un PJ qui rejoint un équipage quitte le précédent ; son lien téléphone reste valable.
+
+#### Scenario: Code valide
+- **WHEN** le joueur tape le code de « Nostromo » en minuscules
+- **THEN** son PJ rejoint « Nostromo » et apparaît dans la liste des membres
+
+#### Scenario: Code inconnu
+- **WHEN** le joueur tape un code qui n'existe pas
+- **THEN** le menu affiche « Équipage introuvable » et le PJ ne change pas d'équipage
+
+### Requirement: Plusieurs équipages par tableau
+Un tableau Miro SHALL pouvoir accueillir plusieurs équipages. Le Comlink MUST lister les PJ regroupés par équipage.
+
+#### Scenario: Deux équipages
+- **WHEN** deux équipages jouent sur le même tableau
+- **THEN** le Comlink affiche les PJ sous le nom de leur équipage, et chaque pion suit son PJ
+
+### Requirement: Fin d'un équipage
+Le Warden SHALL pouvoir déclarer un équipage mort depuis le menu, en confirmant par le nom de l'équipage. L'équipage MUST alors être archivé : ses PJ restent consultables mais ne sont plus modifiables, et il ne peut plus être rejoint.
+
+#### Scenario: Équipage archivé
+- **WHEN** le Warden déclare « Nostromo » mort et tape « Nostromo » pour confirmer
+- **THEN** les fiches de ses PJ s'affichent en lecture seule avec la mention « ÉQUIPAGE PERDU »
+
+#### Scenario: Confirmation erronée
+- **WHEN** le Warden tape un autre nom
+- **THEN** l'équipage reste actif

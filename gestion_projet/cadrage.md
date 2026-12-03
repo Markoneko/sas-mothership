@@ -55,3 +55,11 @@ Premier jet de Claude, corrigé par Marko (les `?` sont des questions).
 - Rejoindre un équipage, c'est rejoindre une **partie**, qui peut devenir un **scénario** complet, puis une **campagne**.
 - La table de panique s'importe pour l'équipage.
 - Si l'équipage meurt, la campagne meurt avec lui.
+
+Réponses de Marko au mini-cadrage (3 déc. 2026, soir) :
+
+1. **Qui crée un équipage** : le Warden comme les joueurs. À la création d'un PJ, le joueur choisit : créer un équipage, rejoindre un équipage, ou rester sans équipage.
+2. **Barre du haut** : `SAS//` suivi du nom de l'équipage (et non du nom du joueur, comme envisagé au n° 41). Un clic ouvre : nouvel équipage, rejoindre un équipage, renommer l'équipage. En dessous, les autres membres : nom du PJ + initiale du joueur. Le menu se referme une fois l'action faite. Les joueurs voient ainsi les autres PJ.
+3. **Plusieurs PJ par joueur** dans un même équipage : oui, c'est même conseillé (forte mortalité dans Mothership).
+4. **Mort de l'équipage** : déclarée par le Warden. La campagne est archivée, les PJ gardés (rien ne disparaît).
+5. **Tableau Miro** : plusieurs équipages possibles sur un même tableau, par exemple le temps qu'un joueur rejoigne un équipage.

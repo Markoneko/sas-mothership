@@ -21,7 +21,7 @@ Chaque ligne vient d'un « Scenario » de `openspec/changes/stress-et-panique/sp
 | R9 | Bon mot | « Reprendre ses esprits », tape ton mot (essaie sans majuscule) → retour au calme partout | OK | Pour mettre le mot au départ, on ne le vois pas s'afficher, risque de rentrer un mot dont on se trompe sur l'orthographe |
 | R10 | Mauvais mot | Tape un autre mot → « ACCÈS REFUSÉ », toujours en panique | ok | |
 | R11 | Mot oublié | Petite croix en haut à droite de la fenêtre → retour au calme | ok | on en voit pas la croix, il faudrai l afaire un tout petit peu plus lisible |
-| R12 | Pas de panique à la main | Reformulé : à côté du portrait, il n'y a plus que NORMAL et ACTION (plus de bouton PANIQUE), et à côté du stress il n'y a plus de boutons + et −. Vérifie-le sur le téléphone et dans le Comlink | | je ne comprends pas ce test à reformuler|
+| R12 | Pas de panique à la main | Reformulé : à côté du portrait, il n'y a plus que NORMAL et ACTION (plus de bouton PANIQUE), et à côté du stress il n'y a plus de boutons + et −. Vérifie-le sur le téléphone et dans le Comlink | ok | nickel|
 | R13 | Stress et minimum | La fiche affiche « STRESS / MIN », par ex. 7 / 3 | OK | |
 | R14 | Stress sous le minimum | « Modifier la fiche », minimum à 3, stress à 2 → le stress reste à 3 | OK | bien vu l'artiste (c'est toi l'artiste)|
 | R15 | Repos | Bouton « REPOS » : jet sur la pire sauvegarde ; réussi, le stress baisse du chiffre des unités ; raté, +1 | OK | |
