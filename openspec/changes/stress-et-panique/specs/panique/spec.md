@@ -53,7 +53,7 @@ Le portrait du PJ SHALL passer en état « panique » seulement quand il panique
 - **THEN** le portrait du téléphone, du Comlink et du pion passe en « panique » en moins de 2 secondes
 
 ### Requirement: Mot de sécurité
-« Reprendre ses esprits » SHALL ouvrir une fenêtre « WHAT IS THE SAFE WORD? » où le joueur tape le mot de sécurité de son PJ, sans tenir compte des majuscules ni des accents. Le bon mot MUST remettre le portrait en état normal ; un mauvais mot laisse le PJ en panique. Une petite croix discrète en haut à droite de la fenêtre SHALL permettre de passer outre. Si le PJ n'a pas de mot de sécurité, le bouton remet directement l'état normal.
+« Reprendre ses esprits » SHALL ouvrir une fenêtre « WHAT IS THE SAFE WORD? » où le joueur tape le mot de sécurité de son PJ, sans tenir compte des majuscules ni des accents. Le bon mot MUST remettre le portrait en état normal ; un mauvais mot laisse le PJ en panique. Une petite croix discrète mais lisible en haut à droite de la fenêtre SHALL permettre de passer outre. Si le PJ n'a pas de mot de sécurité, le bouton remet directement l'état normal.
 
 #### Scenario: Bon mot
 - **WHEN** le mot de sécurité du PJ est « Ypsilon » et le joueur tape « ypsilon »
