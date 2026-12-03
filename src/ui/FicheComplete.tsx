@@ -38,6 +38,7 @@ export function FicheComplete({ f, table, onModif }: {
   const [desavantage, setDesavantage] = useState(false);
   const [bonus, setBonus] = useState(0);
   const [choixTrop, setChoixTrop] = useState<CaracCle | ''>('');
+  const [voirMot, setVoirMot] = useState(false);
 
   const mode = modeDuJet(avantage, desavantage);
   const raz = () => { setAvantage(false); setDesavantage(false); setBonus(0); };
@@ -91,8 +92,9 @@ export function FicheComplete({ f, table, onModif }: {
       {edition && (
         <div className="ligne">
           <label className="jauge">STRESS {nombre(f.stress, 20, (n) => onModif({ stress: Math.max(f.stressMin, n) }), 'Stress')} / MIN {nombre(f.stressMin, 20, (n) => onModif({ stressMin: Math.max(2, n), stress: Math.max(f.stress, Math.max(2, n)) }), 'Stress minimum')}</label>
-          <label className="jauge">MOT DE SÉCURITÉ <input type="password" value={f.motSecurite} autoComplete="off" aria-label="Mot de sécurité"
-            onChange={(e) => onModif({ motSecurite: e.target.value })} /></label>
+          <label className="jauge">MOT DE SÉCURITÉ <input type={voirMot ? 'text' : 'password'} value={f.motSecurite} autoComplete="off" aria-label="Mot de sécurité"
+            onChange={(e) => onModif({ motSecurite: e.target.value })} />
+            <button type="button" className="voir" onClick={() => setVoirMot(!voirMot)}>{voirMot ? 'CACHER' : 'VOIR'}</button></label>
         </div>
       )}
 

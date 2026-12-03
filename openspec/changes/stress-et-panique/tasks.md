@@ -22,4 +22,5 @@
 ## 4. Vérification
 
 - [x] 4.1 `npm run typecheck && npm test && npm run build`
+- [x] 4.3 Corrections de recette : croix du mot de sécurité plus lisible, bouton « Voir » à la saisie du mot (vérif : typecheck, tests, build)
 - [ ] 4.2 Recette de Marko sur SAS-dev et téléphone (`gestion_projet/recette/stress-et-panique.md`)

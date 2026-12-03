@@ -1,6 +1,6 @@
 # Recette : stress et panique (proposition B)
 
-Chaque ligne vient d'un « Scenario » de `openspec/changes/stress-et-panique/specs/`. Testé sur : SAS-dev + téléphone, le … (date).
+Chaque ligne vient d'un « Scenario » de `openspec/changes/stress-et-panique/specs/`. Testé par Marko sur SAS-dev + téléphone, le 3 déc. 2026. Résultat : 15 OK, 1 à reformuler (R12).
 
 **Avant de commencer** : republier `firestore.rules` dans la console Firebase, puis, dans le Comlink, « importer un fichier » avec `table-panique.json` (fichiers du projet Claude, dossier `sas-mothership`). Dans « Modifier la fiche », choisis un mot de sécurité pour ton PJ.
 
@@ -21,7 +21,7 @@ Chaque ligne vient d'un « Scenario » de `openspec/changes/stress-et-panique/sp
 | R9 | Bon mot | « Reprendre ses esprits », tape ton mot (essaie sans majuscule) → retour au calme partout | OK | Pour mettre le mot au départ, on ne le vois pas s'afficher, risque de rentrer un mot dont on se trompe sur l'orthographe |
 | R10 | Mauvais mot | Tape un autre mot → « ACCÈS REFUSÉ », toujours en panique | ok | |
 | R11 | Mot oublié | Petite croix en haut à droite de la fenêtre → retour au calme | ok | on en voit pas la croix, il faudrai l afaire un tout petit peu plus lisible |
-| R12 | Pas de panique à la main | Ni bouton Panique ni +1 / −1 de stress, sur le téléphone comme dans le Comlink | | je ne comprends pas ce test à reformuler|
+| R12 | Pas de panique à la main | Reformulé : à côté du portrait, il n'y a plus que NORMAL et ACTION (plus de bouton PANIQUE), et à côté du stress il n'y a plus de boutons + et −. Vérifie-le sur le téléphone et dans le Comlink | | je ne comprends pas ce test à reformuler|
 | R13 | Stress et minimum | La fiche affiche « STRESS / MIN », par ex. 7 / 3 | OK | |
 | R14 | Stress sous le minimum | « Modifier la fiche », minimum à 3, stress à 2 → le stress reste à 3 | OK | bien vu l'artiste (c'est toi l'artiste)|
 | R15 | Repos | Bouton « REPOS » : jet sur la pire sauvegarde ; réussi, le stress baisse du chiffre des unités ; raté, +1 | OK | |
@@ -33,8 +33,28 @@ Chaque ligne vient d'un « Scenario » de `openspec/changes/stress-et-panique/sp
 
 ## 3. Remarques libres
 
-J'ai mis les principales dans les R...X là RAS. Merci
+Remarques de Marko (notées dans les lignes R), classées par Claude.
+**Anomalie** : ne respecte pas la spec ou la rend inutilisable, corrigée avant l'archivage. **Évolution** : idée nouvelle, ajoutée au backlog.
 
-| N° | Ce que j'ai vu | Où (téléphone / Comlink) | Gêne (bloquant / gênant / détail) | Classement (Claude) |
-| --- | --- | --- | --- | --- |
-| M1 | | | | |
+| N° | Ce que Marko a vu | Classement | Suite |
+| --- | --- | --- | --- |
+| M1 | La croix « passer outre » est invisible (R11) | **Anomalie** (la spec la veut discrète, pas introuvable) | Corrigée : plus grande et plus lisible |
+| M2 | À la saisie, le mot de sécurité est caché : risque de faute de frappe (R9) | **Anomalie** de confort, corrigée dans B | Bouton « VOIR / CACHER » à côté du champ, spec précisée |
+| M3 | Import de la table réservé au Warden, dans un Comlink Warden protégé par mot de passe (R1) | Évolution | Backlog n° 48, avec la vue Warden (n° 24) et l'équipage |
+| M4 | Message « Tu gardes ton sang-froid » une seconde sur le portrait (R5) | Évolution | Ajouté au n° 47 (mise en scène du tirage) |
+| M5 | Effets et conditions regroupés sous la zone de trauma de la classe (R6) | Évolution | Ajouté au n° 42 (mise en page) |
+| M6 | Liste de ce qui est appliqué ou non (R7) | Réponse ci-dessous ; le reste des effets « fiche » devient le n° 49 | Backlog n° 49 |
+
+### Effets de la table : appliqués ou non (réponse à R7)
+
+| Effet | Appliqué ? |
+| --- | --- |
+| Stress gagné ou perdu (n° 2, 3, 1, 15) | Oui, dés compris (-1d5, -1d10) |
+| Stress minimum +1 / +2 (n° 4, 14, 18, 19) | Oui |
+| Nouvelle condition (n° 5 à 10, 12, 17) | Oui, ajoutée à la liste |
+| « Tire deux fois » (n° 18) | Oui |
+| Stress des **autres** membres d'équipage (n° 3, 16) | Non : pas encore d'équipage (proposition « Partie et équipage ») |
+| [+] ou [-] à tous les jets pendant une durée (n° 1, 4, 19) | Non : texte seulement → n° 49 |
+| Blessures max -1 (n° 19) | Non → n° 49 |
+| Durées (« 2d10 minutes ») | Non : texte seulement → n° 46 (jet générique) |
+| Retraite (n° 20) | Non : texte seulement |

@@ -69,5 +69,6 @@ body.panneau-miro #root { height: 100%; overflow-y: auto; -webkit-overflow-scrol
 .safeword .question { margin: 0; font-family: var(--big); font-size: 26px; color: var(--com); letter-spacing: 2px; text-align: center; }
 .safeword input { background: var(--bg); color: var(--com); border: 1px solid var(--com-dim); font: inherit; font-size: 18px; padding: 6px; text-align: center; }
 .safeword .refus { margin: 0; color: var(--red); text-align: center; letter-spacing: 2px; }
-.safeword .passer { position: absolute; top: 2px; right: 6px; background: none; border: 0; color: var(--com-dim); opacity: .35; font-size: 14px; cursor: pointer; }
+.safeword .passer { position: absolute; top: 2px; right: 6px; background: none; border: 0; color: var(--com); opacity: .55; font-size: 18px; padding: 2px 6px; cursor: pointer; }
+.fiche .voir { background: none; border: 1px solid var(--ln); color: var(--dim); font: inherit; font-size: 10px; padding: 4px 6px; margin-left: 4px; cursor: pointer; }
 .import { cursor: pointer; } .lienimport { color: var(--amb); text-decoration: underline; }
