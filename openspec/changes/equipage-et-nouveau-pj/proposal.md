@@ -9,7 +9,7 @@ Backlog couvert : n° 11 (choisir son portrait), 12 (portrait retiré une fois c
 ## What Changes
 
 - **Nouveau PJ** (téléphone et Comlink) : nom du PJ, initiale du joueur, portrait choisi dans le catalogue à jour, mot de sécurité, puis choix : créer un équipage, en rejoindre un, ou rester sans équipage. Un joueur peut avoir plusieurs PJ dans le même équipage.
-- **Portrait réservé** : quand un visage est pris par un PJ même en cours de création, il n'est plus proposé aux autres joueurs.
+- **Portrait réservé** : dès qu'un joueur choisit un visage, même en cours de création, ce visage n'est plus proposé aux autres joueurs, quel que soit leur équipage.
 - **Barre du haut** : `SAS//` + nom de l'équipage. Un clic ouvre : nouvel équipage, rejoindre un équipage, renommer l'équipage ; en dessous, les membres (nom du PJ + initiale du joueur). Le menu se referme une fois l'action faite.
 - **Rejoindre** : avec le code de l'équipage (6 lettres, affiché dans le menu) ; dans Miro, les équipages du tableau sont aussi proposés en liste.
 - **Plusieurs équipages par tableau Miro** : le Comlink liste les PJ par équipage.
@@ -19,13 +19,12 @@ Backlog couvert : n° 11 (choisir son portrait), 12 (portrait retiré une fois c
 
 Hors périmètre : création guidée des stats (n° 6), Comlink Warden protégé (n° 48), Hall of Fame (n° 13), mort d'un PJ, scénarios et campagnes au-delà de l'équipage.
 
-## Questions pour Marko
+## Décisions de Marko (3 déc. 2026)
 
-1. **Rejoindre par code** : chaque équipage a un code de 6 lettres (ex. `NOSTRO`), affiché dans le menu, à donner aux autres joueurs. Dans Miro, une liste des équipages du tableau s'ajoute. D'accord ?
-R : ok essayons.
-3. **Qui déclare la mort de l'équipage**, tant que le Comlink Warden protégé (n° 48) n'existe pas ? Je propose un bouton dans le menu, avec une confirmation où l'on tape le nom de l'équipage, pour éviter les erreurs.
-R : ok on le supprimera ensuite.
-5. **Anciens PJ de test** : pour faire simple, la nouvelle version repart de zéro et les PJ de la partie de test ne sont pas repris. Leurs liens téléphone afficheront « Signal perdu ». Ok, je OK, je suis le seul à tester de toute façon.
+1. **Rejoindre par code** de 6 lettres, avec la liste des équipages du tableau dans Miro : « ok, essayons ».
+2. **Mort de l'équipage** : bouton dans le menu, confirmé par le nom de l'équipage ; il sera retiré quand le Comlink Warden (n° 48) existera.
+3. **Données de test abandonnées** : on repart de zéro.
+4. **Portrait réservé pour tous** : un visage choisi, même pendant la création, n'est plus proposé aux autres joueurs, quel que soit leur équipage.
 
 ## Capabilities
 

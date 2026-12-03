@@ -2,11 +2,11 @@
 
 ## 1. Règles (src/core)
 
-- [ ] 1.1 `equipage.ts` : code d'équipage, visages libres d'un équipage, libellé des membres (vérif : tests Vitest « Visage pris », « Nouveau visage », code insensible à la casse)
+- [ ] 1.1 `equipage.ts` : code d'équipage, visages libres (réservations, délai de 30 min), libellé des membres (vérif : tests Vitest « Visage pris », « Pendant la création », « Création abandonnée », « Nouveau visage », code insensible à la casse)
 
 ## 2. Données
 
-- [ ] 2.1 Nouvelle organisation Firestore : `equipages`, `personnages`, `codes` ; créer, rejoindre, renommer, archiver (vérif : typecheck, tests avec un faux stockage)
+- [ ] 2.1 Nouvelle organisation Firestore : `equipages`, `personnages`, `codes`, `visages` (réservation en transaction) ; créer, rejoindre, renommer, archiver (vérif : typecheck, tests avec un faux stockage)
 - [ ] 2.2 `firestore.rules` : PJ d'un équipage archivé non modifiables, pas de liste des équipages (vérif : relecture, test réel par Marko)
 
 ## 3. Écrans

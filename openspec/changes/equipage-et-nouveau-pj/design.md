@@ -20,7 +20,7 @@ Les PJ vivent dans `parties/{partieId}/personnages/{persoId}` ; une partie de te
 - **Code d'équipage** : 6 lettres majuscules sans voyelles ambiguës, tiré au hasard ; `codes/{CODE}` → `{ equipage }` pour retrouver l'équipage sans pouvoir lister tous les équipages.
 - **Tableau Miro** : `setAppData('sasEquipages', [ids])` ; le Comlink écoute les PJ de chacun de ces équipages.
 - **Membres** : requête `personnages` où `equipage == id`. Les règles Firestore autorisent cette requête à tout utilisateur connecté (sécurité de table d'amis, comme pour les liens privés).
-- **Portraits libres** : visages du catalogue à jour, moins ceux des PJ de l'équipage qui ne sont pas morts (`statut` du PJ, `vivant` par défaut ; la mort d'un PJ viendra avec le Hall of Fame).
+- **Portraits réservés pour tous** : `visages/{visageId}` → `{ personnage, reserve }`. Choisir un portrait écrit ce document dans une transaction (refusée s'il est déjà pris par un PJ vivant ou par une création de moins de 30 minutes). Le PJ est créé en `statut: 'creation'` dès ce choix, puis `vivant` à la fin. Visages libres = catalogue à jour moins les visages réservés. La mort d'un PJ (Hall of Fame) libérera son visage plus tard.
 - **Archivage** : `statut: 'archive'` ; les règles refusent toute modification des PJ d'un équipage archivé.
 
 ## Risks / Trade-offs
