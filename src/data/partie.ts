@@ -1,6 +1,6 @@
 // Parties et personnages dans Firestore : parties/{partieId}/personnages/{persoId}.
 import {
-  addDoc, collection, doc, getDoc, onSnapshot, serverTimestamp, updateDoc, writeBatch, type Unsubscribe,
+  addDoc, collection, doc, getDoc, onSnapshot, serverTimestamp, setDoc, updateDoc, writeBatch, type Unsubscribe,
 } from 'firebase/firestore';
 import { ficheDeTest, normaliserFiche, type Fiche } from '../core/fiche';
 import type { Visage } from '../core/portraits';
@@ -19,6 +19,17 @@ export async function creerPartieTest(visages: Visage[]): Promise<string> {
   }
   await lot.commit();
   return partie.id;
+}
+
+/**
+ * Ajoute un personnage de test par visage donné, sans toucher aux autres.
+ * Identifiant fixe `pj-<visage>` : si deux Comlinks complètent la partie en même temps,
+ * ils écrivent le même document, donc pas de doublon.
+ */
+export async function ajouterPersonnages(partieId: string, visages: Visage[]): Promise<void> {
+  const db = await base();
+  await Promise.allSettled(visages.map((v) =>
+    setDoc(doc(db, 'parties', partieId, 'personnages', `pj-${v.id}`), { ...ficheDeTest(v), maj: serverTimestamp() })));
 }
 
 export async function partieExiste(partieId: string): Promise<boolean> {
