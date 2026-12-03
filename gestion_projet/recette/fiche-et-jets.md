@@ -1,7 +1,7 @@
 # Recette : fiche et jets (proposition A)
 
 La recette vérifie que ce qui est livré fait ce que la spec promet. Chaque ligne vient d'un « Scenario » de
-`openspec/changes/fiche-et-jets/specs/`. Testé sur : SAS-dev + téléphone, le … (date).
+`openspec/changes/fiche-et-jets/specs/`. Testé par Marko sur SAS-dev + téléphone, le 2-3 déc. 2026. Résultat : 13 OK, 1 à confirmer (R6), 1 non testé (R8).
 
 **Comment remplir** : dans *Résultat*, écris `OK` ou `KO`. Pour un KO, décris ce que tu as vu dans *Remarque*.
 Tout ce qui te gêne mais n'est pas un scénario va dans la partie *Remarques libres* en bas.
@@ -33,13 +33,15 @@ Réussite strictement sous la cible · 90-99 toujours un échec · 00 toujours u
 
 ## 3. Remarques libres
 
-Une ligne par souci. Claude classera chaque ligne : **Anomalie** (ne respecte pas la spec : corrigée avant l'archivage) ou **Évolution** (idée nouvelle : ajoutée au backlog).
-interface : Il faut a la création pouvoir mettre un nom qui apparaître en haut a côté de sas 
-interface : on ne peut pas encore faire defiled la fiches sous miro, le qrcode n'est pas accessible par exemple
-interface. la classe le high-school et le nom de la team devrait apparaître a droite du visage. cela done ratée de la place
-team : Il faut créer une notion de team qui permet ainsi de suivre pour cette team l,evolution des person ( lesvisages choisis comme person pour une team ne deviennent plus accessibles.)
-interface : le stress ne doit pas être changeable si facilement. par contre il faudrait voir le stress / stress minimal, pareil pour les PV  / vie et les blessures
+Remarques de Marko (y compris celles notées dans les lignes R), classées par Claude.
+**Anomalie** : ne respecte pas une spec, corrigée avant l'archivage. **Évolution** : idée nouvelle, ajoutée au backlog (`fonctionnalites.md`).
 
-| N° | Ce que j'ai vu | Où (téléphone / Comlink) | Gêne (bloquant / gênant / détail) | Classement (Claude) |
+| N° | Ce que Marko a vu | Où | Classement | Suite |
 | --- | --- | --- | --- | --- |
-| M1 | | | | |
+| M1 | Le Comlink ne défile pas dans Miro : le QR code est inaccessible | Comlink | **Anomalie** (spec `fiche-telephone` : le Comlink affiche le QR code) | Corrigée : le contenu du panneau défile |
+| M2 | Toucher une stat lance le jet tout de suite ; il faudrait une fenêtre de jet avec [+], [–] et le choix de la compétence, sinon les joueurs oublient les options (R7, R9) | Les deux | Évolution | Backlog n° 40, lié au n° 4 (compétences) |
+| M3 | Le jet de panique devrait apparaître automatiquement (R11) | Les deux | Évolution | Proposition B (n° 3) |
+| M4 | Pouvoir donner un nom au PJ à la création, affiché en haut à côté de SAS// ; les PJ de test sans nom sont « mi en création, mi faits » (R6) | Les deux | Évolution | Backlog n° 41, lié au n° 27 |
+| M5 | Classe, High Score et nom de l'équipage à droite du portrait, pour gagner de la place | Les deux | Évolution | Backlog n° 42 |
+| M6 | Notion d'équipage (team) : suivre l'évolution de ses PJ ; un visage choisi n'est plus disponible | Comlink | Évolution | Backlog n° 43, lié aux n° 12 et 27 |
+| M7 | Le stress ne doit pas se changer si facilement ; afficher stress / stress minimum, PV / max, blessures / max | Les deux | Évolution (modifie la spec `fiche-telephone`, qui prévoit +1/−1) | Backlog n° 44, à traiter avec la proposition B |

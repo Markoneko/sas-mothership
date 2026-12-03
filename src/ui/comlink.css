@@ -50,3 +50,7 @@ button.carac:disabled { opacity: .4; }
 .jets li:first-child { font-size: 14px; }
 .jets small { color: var(--dim); font-size: 10px; }
 .jets .alerte { display: block; color: var(--red); letter-spacing: 1px; }
+/* Panneau Miro : la page ne défile pas toute seule dans l'iframe du panneau,
+   on fait défiler un conteneur de la hauteur du panneau (anomalie de recette M2). */
+html:has(body.panneau-miro), body.panneau-miro { height: 100%; overflow: hidden; }
+body.panneau-miro #root { height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; }
