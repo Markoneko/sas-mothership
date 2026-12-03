@@ -46,15 +46,26 @@ Quand le PJ panique, la fiche SHALL afficher l'effet de la table de panique corr
 - **THEN** la fiche affiche « Table de panique vide : demande au Warden de l'importer »
 
 ### Requirement: Portrait panique
-Le portrait du PJ SHALL passer en état « panique » seulement quand il panique sur un jet de panique, et MUST revenir en état normal par le bouton « Reprendre ses esprits ».
+Le portrait du PJ SHALL passer en état « panique » seulement quand il panique sur un jet de panique. Il MUST revenir en état normal par le bouton « Reprendre ses esprits ».
 
 #### Scenario: Panique visible partout
 - **WHEN** le PJ panique depuis le téléphone
 - **THEN** le portrait du téléphone, du Comlink et du pion passe en « panique » en moins de 2 secondes
 
-#### Scenario: Retour au calme
-- **WHEN** le joueur appuie sur « Reprendre ses esprits »
+### Requirement: Mot de sécurité
+« Reprendre ses esprits » SHALL ouvrir une fenêtre « WHAT IS THE SAFE WORD? » où le joueur tape le mot de sécurité de son PJ, sans tenir compte des majuscules ni des accents. Le bon mot MUST remettre le portrait en état normal ; un mauvais mot laisse le PJ en panique. Une petite croix discrète en haut à droite de la fenêtre SHALL permettre de passer outre. Si le PJ n'a pas de mot de sécurité, le bouton remet directement l'état normal.
+
+#### Scenario: Bon mot
+- **WHEN** le mot de sécurité du PJ est « Ypsilon » et le joueur tape « ypsilon »
 - **THEN** le portrait revient en état normal partout
+
+#### Scenario: Mauvais mot
+- **WHEN** le joueur tape « Nostromo » alors que le mot est « Ypsilon »
+- **THEN** la fenêtre affiche « Accès refusé » et le PJ reste en panique
+
+#### Scenario: Mot oublié
+- **WHEN** le joueur touche la petite croix en haut à droite de la fenêtre
+- **THEN** le portrait revient en état normal
 
 ### Requirement: Table de panique de la partie
 Le Warden SHALL pouvoir importer la table de panique d'une partie depuis un fichier JSON dans le Comlink. L'import MUST refuser un fichier qui n'a pas exactement 20 entrées valides.

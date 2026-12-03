@@ -3,7 +3,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Contenu de la fiche
-La fiche d'un PJ SHALL contenir son nom, sa classe, sa réponse au trauma, son High Score, ses 4 stats (Force, Vitesse, Intellect, Combat), ses 3 sauvegardes (Santé mentale, Peur, Corps), ses PV actuels et max, ses blessures actuelles et max, son stress et son stress minimum, et ses conditions. Le stress MUST s'afficher sous la forme « stress / minimum », les PV « PV / max » et les blessures « blessures / max ».
+La fiche d'un PJ SHALL contenir son nom, sa classe, sa réponse au trauma, son High Score, ses 4 stats (Force, Vitesse, Intellect, Combat), ses 3 sauvegardes (Santé mentale, Peur, Corps), ses PV actuels et max, ses blessures actuelles et max, son stress et son stress minimum, ses conditions et son mot de sécurité (caché, modifiable seulement en mode « Modifier la fiche »). Le stress MUST s'afficher sous la forme « stress / minimum », les PV « PV / max » et les blessures « blessures / max ».
 
 #### Scenario: Fiche affichée
 - **WHEN** le joueur ouvre la fiche de son PJ sur le téléphone ou dans le Comlink
