@@ -36,10 +36,11 @@ describe('buildCatalogue', () => {
 });
 
 describe('portraits livrés', () => {
-  it('forment un catalogue de 4 visages complets', () => {
+  // Chaque nouveau pack ajoute des visages : 3 images par visage, aucun fichier orphelin.
+  it('forment un catalogue de visages complets', () => {
     const dir = join(__dirname, '../assets/portraits/src');
     const files = readdirSync(dir).filter((f) => !f.startsWith('.'))
       .map((name) => ({ name, size: imageSize(readFileSync(join(dir, name))) }));
-    expect(buildCatalogue(files).visages).toHaveLength(4);
+    expect(buildCatalogue(files).visages).toHaveLength(files.length / 3);
   });
 });
