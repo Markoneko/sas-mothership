@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Portrait } from '../ui/Portrait';
-import { EtatStress } from '../ui/EtatStress';
+import { EtatPortrait } from '../ui/EtatPortrait';
+import type { TablePanique } from '../core/panique';
 import { FicheComplete } from '../ui/FicheComplete';
-import { stressBorne } from '../core/fiche';
 import { chargerCatalogue, ETAT_LIBELLE, type Visage } from '../core/portraits';
 import { firebaseConfigure } from '../data/firebase';
-import { majPersonnage, type ModifFiche, suivrePersonnage, type Personnage } from '../data/partie';
+import { majPersonnage, type ModifFiche, suivrePersonnage, suivreTablePanique, type Personnage } from '../data/partie';
 import '../ui/comlink.css';
 
 // Fiche téléphone (capacité « fiche-telephone ») : ouverte par le lien privé ?p=<partie>&pj=<perso>.
@@ -22,15 +22,18 @@ function Fiche() {
   const [p, setP] = useState<Personnage | null | undefined>(undefined);
   const [visages, setVisages] = useState<Map<string, Visage>>(new Map());
   const [message, setMessage] = useState('');
+  const [table, setTable] = useState<TablePanique | null>(null);
 
   useEffect(() => {
     chargerCatalogue().then((c) => setVisages(new Map(c.visages.map((v) => [v.id, v])))).catch(() => undefined);
     if (!partie || !persoId) { setP(null); return; }
     let stop: (() => void) | undefined;
+    let stopTable: (() => void) | undefined;
     suivrePersonnage(partie, persoId, setP, () => setP(null))
       .then((u) => { stop = u; })
       .catch(() => setP(null));
-    return () => stop?.();
+    suivreTablePanique(partie, setTable).then((u) => { stopTable = u; }).catch(() => undefined);
+    return () => { stop?.(); stopTable?.(); };
   }, []);
 
   if (!firebaseConfigure()) return <main className="perdu"><p className="note">Base de données non configurée.</p></main>;
@@ -44,13 +47,14 @@ function Fiche() {
     <main className="comlink-panel">
       <header><h1>SAS//</h1><small>{p.nom}</small></header>
       <div className="portrait-zone"><Portrait src={v?.images[p.etat]} alt={`${p.nom}, ${ETAT_LIBELLE[p.etat]}`} /></div>
-      <EtatStress
+      <EtatPortrait
         etat={p.etat}
         stress={p.stress}
+        stressMin={p.stressMin}
+        motSecurite={p.motSecurite}
         onEtat={(etat) => changer({ etat })}
-        onStress={(d) => changer({ stress: stressBorne(p.stress, d) })}
       />
-      <FicheComplete f={p} onModif={changer} />
+      <FicheComplete f={p} table={table} onModif={changer} />
       {message && <p className="note">{message}</p>}
     </main>
   );

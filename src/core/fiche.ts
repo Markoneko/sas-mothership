@@ -40,6 +40,12 @@ export interface Fiche {
   visage: string;
   etat: Etat;
   stress: number;
+  /** Plancher du stress : 2 au départ, monte avec certains effets de panique. */
+  stressMin: number;
+  /** Séquelles données par la table de panique, retirées une fois soignées. */
+  conditions: string[];
+  /** Mot de sécurité choisi par le joueur : le taper sort le PJ de la panique. */
+  motSecurite: string;
   /** '' tant que la classe n'est pas choisie. */
   classe: ClasseCle | '';
   highScore: number;
@@ -73,11 +79,15 @@ export function normaliserFiche(d: Partial<Fiche> & Pick<Fiche, 'nom' | 'visage'
   const sauv = d.sauvegardes ?? ({} as Partial<Record<SauvegardeCle, number>>);
   const pvMax = borner(d.pvMax ?? 0, 0, 99);
   const blessuresMax = borner(d.blessuresMax ?? 2, 0, 9);
+  const stressMin = borner(d.stressMin ?? STRESS_MIN, STRESS_MIN, STRESS_MAX);
   return {
     nom: d.nom,
     visage: d.visage,
     etat: d.etat ?? 'normal',
-    stress: borner(d.stress ?? STRESS_MIN, STRESS_MIN, STRESS_MAX),
+    stress: borner(d.stress ?? stressMin, stressMin, STRESS_MAX),
+    stressMin,
+    conditions: Array.isArray(d.conditions) ? d.conditions.filter((c) => typeof c === 'string') : [],
+    motSecurite: typeof d.motSecurite === 'string' ? d.motSecurite : '',
     classe: d.classe && d.classe in CLASSES ? d.classe : '',
     highScore: borner(d.highScore ?? 0, 0, 999),
     stats: Object.fromEntries(STATS.map(([k]) => [k, borner(stats[k] ?? 0, 0, 99)])) as Fiche['stats'],
@@ -95,9 +105,15 @@ export function normaliserFiche(d: Partial<Fiche> & Pick<Fiche, 'nom' | 'visage'
 /** Fiche de départ d'une partie de test : un personnage par visage. */
 export const ficheDeTest = (v: Visage): Fiche => normaliserFiche({ nom: libelle(v), visage: v.id });
 
-/** Nouveau stress après +1 / −1, borné entre 2 et 20. */
-export const stressBorne = (stress: number, delta: number): number =>
-  Math.max(STRESS_MIN, Math.min(STRESS_MAX, stress + delta));
+/** Nouveau stress après une variation, borné entre le stress minimum (2 par défaut) et 20. */
+export const stressBorne = (stress: number, delta: number, min: number = STRESS_MIN): number =>
+  Math.max(min, Math.min(STRESS_MAX, stress + delta));
+
+/** Le mot tapé correspond-il au mot de sécurité ? Sans tenir compte des majuscules, accents ni espaces autour. */
+export const motSecuriteOk = (saisi: string, mot: string): boolean => {
+  const n = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+  return n(saisi) === n(mot);
+};
 
 /** Retire les points de stress en trop à la stat ou sauvegarde choisie par le joueur. */
 export function retirerStressEnTrop(f: Fiche, cle: CaracCle): Pick<Fiche, 'stats' | 'sauvegardes' | 'stressEnTrop'> {

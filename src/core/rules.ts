@@ -2,6 +2,9 @@
 import { d100 } from './dice';
 import { estStat, HISTORIQUE_MAX, libelleCarac, STRESS_MAX, STRESS_MIN, type CaracCle, type Fiche } from './fiche';
 
+/** Un jet de panique est à faire si le dernier jet est un échec critique. */
+export const paniqueAFaire = (f: Fiche): boolean => f.jets[0]?.panique === true;
+
 export interface RollResult {
   /** Valeur du d100, de 0 à 99. */
   n: number;
@@ -38,11 +41,11 @@ export function pick(a: RollResult, b: RollResult, mode: RollMode): RollResult {
 export const modeDuJet = (avantage: boolean, desavantage: boolean): RollMode =>
   avantage === desavantage ? 'normal' : avantage ? 'avantage' : 'desavantage';
 
-/** Applique un delta de stress, borné entre 2 et 20. `overflow` = ce qui dépasse 20. */
-export function applyStress(stress: number, delta: number): { stress: number; overflow: number } {
+/** Applique un delta de stress, borné entre le minimum (2 par défaut) et 20. `overflow` = ce qui dépasse 20. */
+export function applyStress(stress: number, delta: number, min: number = STRESS_MIN): { stress: number; overflow: number } {
   const want = stress + delta;
   return {
-    stress: Math.max(STRESS_MIN, Math.min(STRESS_MAX, want)),
+    stress: Math.max(min, Math.min(STRESS_MAX, want)),
     overflow: Math.max(0, want - STRESS_MAX),
   };
 }
@@ -50,9 +53,12 @@ export function applyStress(stress: number, delta: number): { stress: number; ov
 /** Jet de panique : d20, panique si le résultat est inférieur ou égal au stress. */
 export const isPanic = (d20: number, stress: number): boolean => d20 <= stress;
 
-/** Un jet de l'historique. */
+/** Un jet de l'historique : stat ou sauvegarde, panique (d20) ou repos. */
 export interface Jet {
-  cle: CaracCle;
+  /** Absent sur les jets enregistrés avant la proposition B : 'carac'. */
+  type?: 'carac' | 'panique' | 'repos';
+  /** Stat ou sauvegarde du jet (pire sauvegarde pour le repos) ; absent pour la panique. */
+  cle?: CaracCle;
   /** Nom affiché : « Force », « Peur »… */
   nom: string;
   valeur: number;
@@ -67,6 +73,8 @@ export interface Jet {
   crit: boolean;
   /** Échec critique : jet de panique obligatoire. */
   panique: boolean;
+  /** Effets de panique tirés (jet de panique raté). */
+  effets?: string[];
   /** Heure du jet (ms depuis 1970). */
   heure: number;
 }
@@ -81,12 +89,12 @@ export function lancerJet(
   const des = opts.mode === 'normal' ? [tirer()] : [tirer(), tirer()];
   const r = des.map((n) => evalRoll(n, cible)).reduce((a, b) => pick(a, b, opts.mode));
   const jet: Jet = {
-    cle, nom: libelleCarac(cle), valeur, bonus: opts.bonus, cible, mode: opts.mode,
+    type: 'carac', cle, nom: libelleCarac(cle), valeur, bonus: opts.bonus, cible, mode: opts.mode,
     des, n: r.n, ok: r.ok, crit: r.crit, panique: !r.ok && r.crit, heure: maintenant,
   };
   const jets = [jet, ...f.jets].slice(0, HISTORIQUE_MAX);
   if (r.ok) return { jets, stress: f.stress, stressEnTrop: f.stressEnTrop };
-  const s = applyStress(f.stress, 1);
+  const s = applyStress(f.stress, 1, f.stressMin);
   const stressEnTrop = f.stressEnTrop + s.overflow;
   return { jets, stress: s.stress, stressEnTrop, ...(s.overflow ? { stressEnTropSur: cle } : {}) };
 }

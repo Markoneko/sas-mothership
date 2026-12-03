@@ -24,7 +24,7 @@ Bonne taille d'une proposition : une chose testable en une séance. Le contexte 
 | N° | Fonctionnalité | État | Priorité |
 | --- | --- | --- | --- |
 | 5 | Fiche complète saisie à la main : 4 stats, 3 sauvegardes, PV, blessures, stress, équipement | ♻️ | Indispensable (1) |
-| 6 | Création de personnage guidée : classe, modificateurs, compétences, équipement automatic, équipement supplémentaire | 🆕 | Ensuite (2) |
+| 6 | Création de personnage guidée : classe, modificateurs, compétences, équipement automatic, équipement supplémentaire, mot de sécurité (ancre le lien joueur-PJ) | 🆕 | Ensuite (2) |
 | 7 | Création de personnage automatique (tirage aléatoire) | ♻️ | Plus tard (3) |
 | 8 | Visuel du personnage : normal ou équipé (équipé = état Action du portrait) | 🆕 | Indispensable (1) |
 | 9 | Voir son matériel | 🆕 | Indispensable (1) |
