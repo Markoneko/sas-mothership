@@ -11,4 +11,4 @@
 
 ## 3. Recette
 
-- [ ] 3.1 Marko ouvre le Comlink sur son tableau existant : les 9 visages apparaissent
+- [x] 3.1 Marko ouvre le Comlink sur son tableau existant : les 9 visages apparaissent
