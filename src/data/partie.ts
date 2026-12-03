@@ -4,6 +4,7 @@ import {
 } from 'firebase/firestore';
 import { ficheDeTest, normaliserFiche, type Fiche } from '../core/fiche';
 import type { Visage } from '../core/portraits';
+import { validerTable, type TablePanique } from '../core/panique';
 import { base } from './firebase';
 
 export interface Personnage extends Fiche { id: string }
@@ -51,6 +52,21 @@ export type ModifFiche = Partial<Omit<Fiche, 'nom' | 'visage'>>;
 export async function majPersonnage(partieId: string, persoId: string, modif: ModifFiche) {
   const db = await base();
   await updateDoc(doc(db, 'parties', partieId, 'personnages', persoId), { ...modif, maj: serverTimestamp() });
+}
+
+/** Suit la table de panique de la partie ; `null` tant qu'aucune table valide n'a été importée. */
+export async function suivreTablePanique(partieId: string, rappel: (t: TablePanique | null) => void): Promise<Unsubscribe> {
+  const db = await base();
+  return onSnapshot(doc(db, 'parties', partieId), (d) => {
+    const t = validerTable(d.data()?.tablePanique);
+    rappel(typeof t === 'string' ? null : t);
+  }, () => rappel(null));
+}
+
+/** Enregistre la table de panique de la partie (déjà validée par `validerTable`). */
+export async function majTablePanique(partieId: string, table: TablePanique) {
+  const db = await base();
+  await updateDoc(doc(db, 'parties', partieId), { tablePanique: table });
 }
 
 /** Lien privé vers la fiche téléphone, à côté de la page courante. */

@@ -28,6 +28,9 @@ Ajoute une ligne dès qu'un nouveau terme apparaît dans une discussion ou une s
 | Réponse au trauma | Effet propre à chaque classe, lié au stress et à la panique (livre, création étape 6) | `traumaResponse` |
 | High Score | Nombre de séances survécues par le PJ | `highScore` |
 | Historique des jets | Les 10 derniers jets d'un PJ, avec leur heure | `jets` |
+| Mot de sécurité | Mot choisi par le joueur pour son PJ ; le taper dans « WHAT IS THE SAFE WORD? » sort le PJ de la panique | `motSecurite` |
+| Stress minimum | Plancher du stress, 2 au départ, augmenté par certains effets de panique | `stressMin` |
+| Condition | Séquelle durable donnée par la table de panique, jusqu'à ce qu'elle soit soignée | `conditions` |
 | Table de panique | Les 20 effets de panique, à recopier depuis le livre (usage privé) | `panicTable` |
 
 ## Miro

@@ -2,12 +2,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import QRCode from 'qrcode';
 import { Portrait } from '../ui/Portrait';
-import { EtatStress } from '../ui/EtatStress';
+import { EtatPortrait } from '../ui/EtatPortrait';
+import type { TablePanique } from '../core/panique';
 import { FicheComplete } from '../ui/FicheComplete';
-import { stressBorne } from '../core/fiche';
 import { chargerCatalogue, ETAT_LIBELLE, type Visage } from '../core/portraits';
 import { firebaseConfigure } from '../data/firebase';
-import { creerPartieTest, lienTelephone, majPersonnage, suivrePartie, type ModifFiche, type Personnage } from '../data/partie';
+import { creerPartieTest, lienTelephone, majPersonnage, majTablePanique, suivrePartie, suivreTablePanique, type ModifFiche, type Personnage } from '../data/partie';
+import { validerTable } from '../core/panique';
 import { dansMiro, lierPartie, partieDuTableau, poserPion, surSelectionPion } from './pions';
 import { suivreTableau } from './synchro';
 import '../ui/comlink.css';
@@ -20,6 +21,7 @@ function Comlink() {
   const [id, setId] = useState('');
   const [qr, setQr] = useState('');
   const [message, setMessage] = useState('');
+  const [table, setTable] = useState<TablePanique | null>(null);
   const miroOk = dansMiro();
   const fbOk = firebaseConfigure();
 
@@ -38,8 +40,10 @@ function Comlink() {
       setPersos(ps);
       setId((cur) => cur || ps[0]?.id || '');
     }).then((u) => { stop = u; }).catch(() => setMessage('Connexion à la base impossible'));
+    let stopTable: (() => void) | undefined;
+    suivreTablePanique(partie, setTable).then((u) => { stopTable = u; }).catch(() => undefined);
     if (miroOk) suivreTableau().catch(() => undefined);
-    return () => stop?.();
+    return () => { stop?.(); stopTable?.(); };
   }, [partie, fbOk, miroOk]);
 
   const p = persos.find((x) => x.id === id);
@@ -66,6 +70,19 @@ function Comlink() {
   const changer = (modif: ModifFiche) =>
     partie && p && majPersonnage(partie, p.id, modif).catch(() => setMessage('Modification refusée'));
 
+  /** Import de la table de panique depuis un fichier JSON (Warden). */
+  async function importerTable(fichier: File | undefined) {
+    if (!fichier || !partie) return;
+    try {
+      const t = validerTable(JSON.parse(await fichier.text()));
+      if (typeof t === 'string') { setMessage(`Import refusé : ${t}`); return; }
+      await majTablePanique(partie, t);
+      setMessage('Table de panique importée');
+    } catch {
+      setMessage('Import refusé : fichier illisible');
+    }
+  }
+
   async function poser() {
     if (!partie || !p || !v) return;
     try {
@@ -91,14 +108,19 @@ function Comlink() {
           <div className="portrait-zone">
             <Portrait src={v?.images[p.etat]} alt={`${p.nom}, ${ETAT_LIBELLE[p.etat]}`} />
           </div>
-          <EtatStress
+          <EtatPortrait
             etat={p.etat}
             stress={p.stress}
+            stressMin={p.stressMin}
+            motSecurite={p.motSecurite}
             onEtat={(etat) => changer({ etat })}
-            onStress={(d) => changer({ stress: stressBorne(p.stress, d) })}
           />
-          <FicheComplete f={p} onModif={changer} />
+          <FicheComplete f={p} table={table} onModif={changer} />
           <button className="btn" onClick={poser}>POSER LE PION</button>
+          <label className="import note">
+            TABLE DE PANIQUE : {table ? '20 entrées' : 'vide'} · <span className="lienimport">importer un fichier</span>
+            <input type="file" accept="application/json,.json" hidden onChange={(e) => { importerTable(e.target.files?.[0]); e.target.value = ''; }} />
+          </label>
           <div className="lien">
             <span className="note">Fiche téléphone de {p.nom}</span>
             {qr && <img src={qr} alt={`QR code de la fiche de ${p.nom}`} />}

@@ -5,7 +5,7 @@ Bonne taille d'une proposition : une chose testable en une séance. Le contexte 
 
 **Relu par Marko le 2 déc. 2026.** Priorités : `Indispensable`, `Ensuite`, `Plus tard` ou `Jamais`.
 
-**Numéros** : ils servent d'identifiant et ne changent plus. Une nouvelle ligne prend le prochain numéro libre, même si tu l'insères au milieu d'un bloc. Prochain numéro libre : 45.
+**Numéros** : ils servent d'identifiant et ne changent plus. Une nouvelle ligne prend le prochain numéro libre, même si tu l'insères au milieu d'un bloc. Prochain numéro libre : 46.
 
 État : ✅ fait dans la nouvelle version · ♻️ existe dans la V0, à reprendre · 🆕 nouveau
 
@@ -24,7 +24,7 @@ Bonne taille d'une proposition : une chose testable en une séance. Le contexte 
 | N° | Fonctionnalité | État | Priorité |
 | --- | --- | --- | --- |
 | 5 | Fiche complète saisie à la main : 4 stats, 3 sauvegardes, PV, blessures, stress, équipement | ♻️ | Indispensable (1) |
-| 6 | Création de personnage guidée : classe, modificateurs, compétences, équipement automatic, équipement supplémentaire | 🆕 | Ensuite (2) |
+| 6 | Création de personnage guidée : classe, modificateurs, compétences, équipement automatic, équipement supplémentaire, mot de sécurité (ancre le lien joueur-PJ) | 🆕 | Ensuite (2) |
 | 7 | Création de personnage automatique (tirage aléatoire) | ♻️ | Plus tard (3) |
 | 8 | Visuel du personnage : normal ou équipé (équipé = état Action du portrait) | 🆕 | Indispensable (1) |
 | 9 | Voir son matériel | 🆕 | Indispensable (1) |
@@ -82,6 +82,7 @@ Bonne taille d'une proposition : une chose testable en une séance. Le contexte 
 | 41 | Nom du PJ saisi à la création, affiché en haut à côté de SAS// | 🆕 | |
 | 42 | Mise en page : classe, High Score et nom de l'équipage à droite du portrait | 🆕 | |
 | 43 | Équipage (team) : suivre l'évolution de ses PJ ; un visage choisi n'est plus disponible | 🆕 | |
+| 45 | Bouton « Fin de session » : repos, matériel et crédits trouvés, High Score +1, autres règles de fin de session du livre | 🆕 | |
 | 44 | Stress, PV et blessures affichés avec leur minimum ou maximum ; le stress ne se change plus d'un simple clic | 🆕 | |
 
 ## Plus tard (hors périmètre actuel)
