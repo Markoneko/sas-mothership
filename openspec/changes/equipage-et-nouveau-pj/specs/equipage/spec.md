@@ -21,7 +21,7 @@ Un joueur SHALL pouvoir créer un PJ, sur le téléphone ou dans le Comlink, en 
 - **THEN** l'équipage compte deux PJ de M.
 
 ### Requirement: Portrait réservé
-Un visage choisi par un joueur MUST NOT être proposé aux autres joueurs, quel que soit leur équipage, dès qu'il est choisi pendant la création et tant que le PJ est vivant. Une création abandonnée SHALL libérer le visage au bout de 30 minutes. Les visages ajoutés au catalogue SHALL être proposés sans autre action.
+Un visage choisi par un joueur MUST NOT être proposé aux autres joueurs, quel que soit leur équipage, dès qu'il est choisi pendant la création et tant que le PJ est vivant. Une création abandonnée SHALL libérer le visage tout de suite, ou au plus tard 1 minute après la fermeture de la page. Les visages ajoutés au catalogue SHALL être proposés sans autre action.
 
 #### Scenario: Visage pris
 - **WHEN** Cpl. Davis a le visage `ma-m-01`
@@ -31,9 +31,13 @@ Un visage choisi par un joueur MUST NOT être proposé aux autres joueurs, quel 
 - **WHEN** un joueur vient de choisir `sc-f-01` et n'a pas fini de créer son PJ
 - **THEN** `sc-f-01` n'est déjà plus proposé aux autres joueurs
 
-#### Scenario: Création abandonnée
-- **WHEN** un joueur a choisi `sc-f-01` puis a fermé la page sans finir, il y a plus de 30 minutes
-- **THEN** `sc-f-01` est de nouveau proposé
+#### Scenario: Création annulée
+- **WHEN** un joueur a choisi `sc-f-01` puis annule la création ou choisit un autre visage
+- **THEN** `sc-f-01` est aussitôt de nouveau proposé
+
+#### Scenario: Page fermée
+- **WHEN** un joueur a choisi `sc-f-01` puis ferme la page sans finir
+- **THEN** `sc-f-01` est de nouveau proposé, au plus tard 1 minute après
 
 #### Scenario: Nouveau visage
 - **WHEN** un visage est ajouté au catalogue

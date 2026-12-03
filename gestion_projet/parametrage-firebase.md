@@ -27,7 +27,7 @@ En local, les mêmes valeurs vont dans un fichier `.env` (modèle : `.env.exampl
 
 ## 3. Vérifier
 
-Miro SAS-dev → « CRÉER UNE PARTIE DE TEST » → poser un pion → scanner le QR code → changer l'état sur le téléphone : le pion change en 1 à 2 s.
+Miro SAS-dev → « + PJ » → créer un PJ et son équipage → poser un pion → scanner le QR code → changer l'état sur le téléphone : le pion change en 1 à 2 s.
 
 - « Base de données non configurée » : un secret manque ou le workflow n'a pas été relancé.
 - « SIGNAL PERDU » : lien invalide, ou règles non publiées.

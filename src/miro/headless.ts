@@ -7,7 +7,7 @@ export async function init(): Promise<void> {
     await miro.board.ui.openPanel({ url: 'panel.html' });
   });
   await suivreTableau();
-  // La partie peut être créée depuis le Comlink après le chargement : on revérifie régulièrement.
+  // Un équipage peut être ajouté au tableau depuis le Comlink après le chargement : on revérifie régulièrement.
   setInterval(() => { suivreTableau().catch(() => undefined); }, 10_000);
 }
 

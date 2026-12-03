@@ -5,7 +5,7 @@ import {
 } from '../core/fiche';
 import { lancerPanique, lancerRepos, type TablePanique } from '../core/panique';
 import { BONUS, lancerJet, modeDuJet, paniqueAFaire, type Jet } from '../core/rules';
-import type { ModifFiche } from '../data/partie';
+import type { ModifFiche } from '../data/equipage';
 
 const heure = (ms: number) => new Date(ms).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
 

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { CLASSES, ficheDeTest, normaliserFiche, stressBorne } from '../src/core/fiche';
-import { lienTelephone } from '../src/data/partie';
+import { CLASSES, normaliserFiche, nouvelleFiche, stressBorne } from '../src/core/fiche';
+import { lienTelephone } from '../src/core/equipage';
 
-describe('fiche de test', () => {
+describe('nouveau PJ', () => {
   it('part en état normal avec un stress de 2 et un historique vide', () => {
-    const v = { id: 'sc-f-01', classe: 'scientifique', genre: 'f' as const, images: { normal: '', action: '', panique: '' } };
-    expect(ficheDeTest(v)).toMatchObject({ nom: 'Scientifique F 01', visage: 'sc-f-01', etat: 'normal', stress: 2, jets: [] });
+    const f = nouvelleFiche({ nom: 'Cpl. Davis', initiale: 'M', visage: 'ma-m-01', motSecurite: 'Ypsilon', equipage: 'E1' });
+    expect(f).toMatchObject({ nom: 'Cpl. Davis', initiale: 'M', equipage: 'E1', visage: 'ma-m-01', etat: 'normal', stress: 2, jets: [] });
   });
 });
 
@@ -43,6 +43,6 @@ describe('classe', () => {
 
 describe('lien téléphone', () => {
   it('pointe vers mobile.html dans le même dossier', () => {
-    expect(lienTelephone('P1', 'J2', 'https://x.github.io/sas/dev/panel.html')).toBe('https://x.github.io/sas/dev/mobile.html?p=P1&pj=J2');
+    expect(lienTelephone('J2', 'https://x.github.io/sas/dev/panel.html')).toBe('https://x.github.io/sas/dev/mobile.html?pj=J2');
   });
 });

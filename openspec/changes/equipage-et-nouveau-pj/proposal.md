@@ -25,6 +25,7 @@ Hors périmètre : création guidée des stats (n° 6), Comlink Warden protégé
 2. **Mort de l'équipage** : bouton dans le menu, confirmé par le nom de l'équipage ; il sera retiré quand le Comlink Warden (n° 48) existera.
 3. **Données de test abandonnées** : on repart de zéro.
 4. **Portrait réservé pour tous** : un visage choisi, même pendant la création, n'est plus proposé aux autres joueurs, quel que soit leur équipage.
+5. **Création abandonnée** : le visage redevient libre tout de suite (« 30 minutes c'est trop long, un perso se fait très vite à Mothership »).
 
 ## Capabilities
 
