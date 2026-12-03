@@ -5,7 +5,7 @@ Bonne taille d'une proposition : une chose testable en une séance. Le contexte 
 
 **Relu par Marko le 2 déc. 2026.** Priorités : `Indispensable`, `Ensuite`, `Plus tard` ou `Jamais`.
 
-**Numéros** : ils servent d'identifiant et ne changent plus. Une nouvelle ligne prend le prochain numéro libre, même si tu l'insères au milieu d'un bloc. Prochain numéro libre : 50.
+**Numéros** : ils servent d'identifiant et ne changent plus. Une nouvelle ligne prend le prochain numéro libre, même si tu l'insères au milieu d'un bloc. Prochain numéro libre : 53.
 
 État : ✅ fait dans la nouvelle version · ♻️ existe dans la V0, à reprendre · 🆕 nouveau
 
@@ -88,6 +88,14 @@ Bonne taille d'une proposition : une chose testable en une séance. Le contexte 
 | 46 | Jet générique : lancer n'importe quels dés (1d10, 2d10, 1d5…), par ex. pour les durées des effets de panique ou les dégâts | 🆕 | |
 | 47 | Mise en scène du tirage : un hasard visible, à l'allure SF, qui « tourne » avant de révéler le résultat (le plaisir de voir le dé rouler), avec un message bref sur le portrait (« Tu gardes ton sang-froid ») ; à trancher avec la fenêtre de jet (n° 40) | 🆕 | |
 | 44 | Stress, PV et blessures affichés avec leur minimum ou maximum ; le stress ne se change plus d'un simple clic | 🆕 | |
+
+## Images (cadrage du 3 déc. 2026 : PJ d'abord, images dans le dépôt, seul le Warden en ajoute)
+
+| N° | Fonctionnalité | État | Priorité |
+| --- | --- | --- | --- |
+| 50 | Ajout d'un pack de portraits : le Warden dépose les images, Claude propose les noms (classe, genre, numéro, état) avec une planche de vignettes, le Warden valide, puis catalogue et PR | 🆕 | |
+| 51 | Alléger les portraits si le dépôt grossit (palette réduite ou WebP) | 🆕 | Plus tard |
+| 52 | Le Warden dépose une image (PNJ, monstre, lieu) sur le tableau depuis son Comlink | 🆕 | |
 
 ## Plus tard (hors périmètre actuel)
 
