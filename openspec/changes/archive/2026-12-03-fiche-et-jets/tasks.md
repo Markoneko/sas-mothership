@@ -14,8 +14,8 @@
 
 ## 3. Branchements
 
-- [ ] 3.1 Téléphone : utiliser le composant de fiche, enregistrer dans Firestore (vérif : deux onglets, modification visible en moins de 2 s)
-- [ ] 3.2 Comlink : utiliser le composant de fiche (vérif : test manuel SAS-dev, jet sur le téléphone visible dans le Comlink)
+- [x] 3.1 Téléphone : utiliser le composant de fiche, enregistrer dans Firestore (vérif : deux onglets, modification visible en moins de 2 s)
+- [x] 3.2 Comlink : utiliser le composant de fiche (vérif : test manuel SAS-dev, jet sur le téléphone visible dans le Comlink)
 
 ## 4. Publication
 
@@ -23,5 +23,5 @@
 
 ## Suivi
 
-- 3.1 et 3.2 : code fait, à cocher après le test de Marko sur SAS-dev et le téléphone.
+- Recette faite par Marko les 2 et 3 déc. 2026 sur SAS-dev et téléphone : 13 scénarios OK, anomalie de défilement du Comlink corrigée (PR #8). Détail : gestion_projet/recette/fiche-et-jets.md.
 - Avant ce test, Marko republie `firestore.rules` dans la console Firebase (Firestore → Règles) : les anciennes règles n'autorisent que l'état et le stress.
