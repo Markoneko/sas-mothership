@@ -1,0 +1,24 @@
+# Tasks
+
+## 1. Règles (src/core)
+
+- [ ] 1.1 Stress minimum : champ `stressMin`, bornes du stress mises à jour (vérif : tests Vitest « Stress sous le minimum »)
+- [ ] 1.2 Jet de panique : d20, avantage/désavantage, historique (vérif : tests « Réussi » et « Égalité »)
+- [ ] 1.3 Table de panique : structure, validation à l'import, application des effets (stress, minimum, condition, relance) (vérif : tests des scénarios de « Effet de panique » et « Fichier invalide »)
+- [ ] 1.4 Sauvegarde de repos (vérif : tests « Repos réussi » et « Repos raté »)
+
+## 2. Écrans
+
+- [ ] 2.1 Fiche : jet de panique proposé d'office après échec critique, bouton à la demande, effet affiché, conditions, repos (vérif : capture à 360 px d'une panique)
+- [ ] 2.2 Remplacer `EtatStress` : Normal / Action, « Reprendre ses esprits », stress / min affiché sans +1 / −1 (vérif : capture)
+- [ ] 2.3 Comlink : import de la table de panique depuis un fichier JSON (vérif : import d'un fichier de démonstration)
+
+## 3. Données
+
+- [ ] 3.1 `tablePanique` dans la partie, `stressMin` et `conditions` dans le personnage ; `firestore.rules` à jour (vérif : tests Vitest de normalisation)
+- [ ] 3.2 Fichier de la table de panique pour Marko, dans les fichiers privés du projet (pas dans le dépôt)
+
+## 4. Vérification
+
+- [ ] 4.1 `npm run typecheck && npm test && npm run build`
+- [ ] 4.2 Recette de Marko sur SAS-dev et téléphone (`gestion_projet/recette/stress-et-panique.md`)
