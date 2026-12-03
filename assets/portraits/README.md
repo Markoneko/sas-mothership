@@ -19,3 +19,7 @@ Exemple : `sc-f-01-panique.jpg`. Chaque visage doit avoir ses trois états.
 
 `npm run portraits` vérifie les fichiers (nom, taille, états complets), les copie dans `public/portraits/` et écrit `catalogue.json`.
 Il tourne tout seul avant `npm run dev` et `npm run build`. `public/` est généré : ne pas l'éditer.
+
+## Bordure
+
+Chaque portrait porte une bordure sombre de 2 px (couleur `#040e06`) dessinée dans l'image, comme les premiers portraits. Les images reçues sans bordure la reçoivent à l'ajout du pack.
