@@ -5,7 +5,7 @@ Bonne taille d'une proposition : une chose testable en une séance. Le contexte 
 
 **Relu par Marko le 2 déc. 2026.** Priorités : `Indispensable`, `Ensuite`, `Plus tard` ou `Jamais`.
 
-**Numéros** : ils servent d'identifiant et ne changent plus. Une nouvelle ligne prend le prochain numéro libre, même si tu l'insères au milieu d'un bloc. Prochain numéro libre : 40.
+**Numéros** : ils servent d'identifiant et ne changent plus. Une nouvelle ligne prend le prochain numéro libre, même si tu l'insères au milieu d'un bloc. Prochain numéro libre : 45.
 
 État : ✅ fait dans la nouvelle version · ♻️ existe dans la V0, à reprendre · 🆕 nouveau
 
@@ -73,6 +73,16 @@ Bonne taille d'une proposition : une chose testable en une séance. Le contexte 
 | 30 | Créer une partie et ses PJ depuis le Comlink (aujourd'hui : partie de test) | 🆕 | |
 | 31 | Ajouter un nouveau joueur en cours de partie | 🆕 | |
 | 32 | Retirer la V0 quand tout est repris | 🆕 | |
+
+## Issues de la recette de la proposition A (3 déc. 2026)
+
+| N° | Fonctionnalité | État | Priorité |
+| --- | --- | --- | --- |
+| 40 | Fenêtre de jet : toucher une stat ou sauvegarde ouvre une fenêtre avec [+], [–] et le choix de la compétence | 🆕 | |
+| 41 | Nom du PJ saisi à la création, affiché en haut à côté de SAS// | 🆕 | |
+| 42 | Mise en page : classe, High Score et nom de l'équipage à droite du portrait | 🆕 | |
+| 43 | Équipage (team) : suivre l'évolution de ses PJ ; un visage choisi n'est plus disponible | 🆕 | |
+| 44 | Stress, PV et blessures affichés avec leur minimum ou maximum ; le stress ne se change plus d'un simple clic | 🆕 | |
 
 ## Plus tard (hors périmètre actuel)
 
