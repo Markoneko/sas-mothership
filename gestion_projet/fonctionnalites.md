@@ -5,7 +5,7 @@ Bonne taille d'une proposition : une chose testable en une séance. Le contexte 
 
 **Relu par Marko le 2 déc. 2026.** Priorités : `Indispensable`, `Ensuite`, `Plus tard` ou `Jamais`.
 
-**Numéros** : ils servent d'identifiant et ne changent plus. Une nouvelle ligne prend le prochain numéro libre, même si tu l'insères au milieu d'un bloc. Prochain numéro libre : 46.
+**Numéros** : ils servent d'identifiant et ne changent plus. Une nouvelle ligne prend le prochain numéro libre, même si tu l'insères au milieu d'un bloc. Prochain numéro libre : 48.
 
 État : ✅ fait dans la nouvelle version · ♻️ existe dans la V0, à reprendre · 🆕 nouveau
 
@@ -83,6 +83,8 @@ Bonne taille d'une proposition : une chose testable en une séance. Le contexte 
 | 42 | Mise en page : classe, High Score et nom de l'équipage à droite du portrait | 🆕 | |
 | 43 | Équipage (team) : suivre l'évolution de ses PJ ; un visage choisi n'est plus disponible | 🆕 | |
 | 45 | Bouton « Fin de session » : repos, matériel et crédits trouvés, High Score +1, autres règles de fin de session du livre | 🆕 | |
+| 46 | Jet générique : lancer n'importe quels dés (1d10, 2d10, 1d5…), par ex. pour les durées des effets de panique ou les dégâts | 🆕 | |
+| 47 | Mise en scène du tirage : un hasard visible, à l'allure SF, qui « tourne » avant de révéler le résultat (le plaisir de voir le dé rouler) ; à trancher avec la fenêtre de jet (n° 40) | 🆕 | |
 | 44 | Stress, PV et blessures affichés avec leur minimum ou maximum ; le stress ne se change plus d'un simple clic | 🆕 | |
 
 ## Plus tard (hors périmètre actuel)
