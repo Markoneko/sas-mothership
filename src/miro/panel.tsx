@@ -1,13 +1,13 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import QRCode from 'qrcode';
 import { Portrait } from '../ui/Portrait';
 import { EtatPortrait } from '../ui/EtatPortrait';
 import type { TablePanique } from '../core/panique';
 import { FicheComplete } from '../ui/FicheComplete';
-import { chargerCatalogue, ETAT_LIBELLE, type Visage } from '../core/portraits';
+import { chargerCatalogue, ETAT_LIBELLE, visagesManquants, type Visage } from '../core/portraits';
 import { firebaseConfigure } from '../data/firebase';
-import { creerPartieTest, lienTelephone, majPersonnage, majTablePanique, suivrePartie, suivreTablePanique, type ModifFiche, type Personnage } from '../data/partie';
+import { ajouterPersonnages, creerPartieTest, lienTelephone, majPersonnage, majTablePanique, suivrePartie, suivreTablePanique, type ModifFiche, type Personnage } from '../data/partie';
 import { validerTable } from '../core/panique';
 import { dansMiro, lierPartie, partieDuTableau, poserPion, surSelectionPion } from './pions';
 import { suivreTableau } from './synchro';
@@ -22,6 +22,8 @@ function Comlink() {
   const [qr, setQr] = useState('');
   const [message, setMessage] = useState('');
   const [table, setTable] = useState<TablePanique | null>(null);
+  const [persosCharges, setPersosCharges] = useState(false);
+  const partieCompletee = useRef<string | null>(null);
   const miroOk = dansMiro();
   const fbOk = firebaseConfigure();
 
@@ -38,6 +40,7 @@ function Comlink() {
     let stop: (() => void) | undefined;
     suivrePartie(partie, (ps) => {
       setPersos(ps);
+      setPersosCharges(true);
       setId((cur) => cur || ps[0]?.id || '');
     }).then((u) => { stop = u; }).catch(() => setMessage('Connexion à la base impossible'));
     let stopTable: (() => void) | undefined;
@@ -45,6 +48,17 @@ function Comlink() {
     if (miroOk) suivreTableau().catch(() => undefined);
     return () => { stop?.(); stopTable?.(); };
   }, [partie, fbOk, miroOk]);
+
+  // À l'ouverture : un personnage de test pour chaque visage ajouté au catalogue depuis la création de la partie.
+  useEffect(() => {
+    if (!partie || !persosCharges || !visages.size || partieCompletee.current === partie) return;
+    partieCompletee.current = partie;
+    const manquants = visagesManquants([...visages.values()], persos);
+    if (!manquants.length) return;
+    ajouterPersonnages(partie, manquants)
+      .then(() => setMessage(`${manquants.length} visage${manquants.length > 1 ? 's' : ''} ajouté${manquants.length > 1 ? 's' : ''} à la partie`))
+      .catch(() => setMessage('Impossible d’ajouter les nouveaux visages'));
+  }, [partie, persosCharges, visages, persos]);
 
   const p = persos.find((x) => x.id === id);
   const v = p ? visages.get(p.visage) : undefined;

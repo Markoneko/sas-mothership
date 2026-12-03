@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { visagesManquants, type Visage } from '../src/core/portraits';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 // @ts-expect-error script Node sans types
@@ -36,10 +37,24 @@ describe('buildCatalogue', () => {
 });
 
 describe('portraits livrés', () => {
-  it('forment un catalogue de 4 visages complets', () => {
+  // Chaque nouveau pack ajoute des visages : 3 images par visage, aucun fichier orphelin.
+  it('forment un catalogue de visages complets', () => {
     const dir = join(__dirname, '../assets/portraits/src');
     const files = readdirSync(dir).filter((f) => !f.startsWith('.'))
       .map((name) => ({ name, size: imageSize(readFileSync(join(dir, name))) }));
-    expect(buildCatalogue(files).visages).toHaveLength(4);
+    expect(buildCatalogue(files).visages).toHaveLength(files.length / 3);
+  });
+});
+
+describe('visagesManquants', () => {
+  const v = (id: string): Visage => ({ id, classe: 'sc', genre: 'f', images: { normal: '', action: '', panique: '' } });
+  const catalogue = ['an-n-01', 'ma-m-01', 'ro-f-01', 'sc-f-01', 'sc-f-02', 'ro-m-01', 'ma-f-01', 'an-f-01', 'ma-f-02'].map(v);
+
+  it('Nouveaux visages au catalogue : 4 personnages, 9 visages, 5 manquants', () => {
+    const persos = ['an-n-01', 'ma-m-01', 'ro-f-01', 'sc-f-01'].map((visage) => ({ visage }));
+    expect(visagesManquants(catalogue, persos).map((x) => x.id)).toEqual(['sc-f-02', 'ro-m-01', 'ma-f-01', 'an-f-01', 'ma-f-02']);
+  });
+  it('Rien à ajouter quand chaque visage a son personnage', () => {
+    expect(visagesManquants(catalogue, catalogue.map((x) => ({ visage: x.id })))).toEqual([]);
   });
 });
