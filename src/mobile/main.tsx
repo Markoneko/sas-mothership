@@ -5,6 +5,7 @@ import { EtatPortrait } from '../ui/EtatPortrait';
 import { FicheComplete } from '../ui/FicheComplete';
 import { BarreEquipage } from '../ui/BarreEquipage';
 import { NouveauPJ } from '../ui/NouveauPJ';
+import { ChoixPJ } from '../ui/ChoixPJ';
 import { usePJ } from '../ui/usePJ';
 import { chargerCatalogue, ETAT_LIBELLE, type Visage } from '../core/portraits';
 import { firebaseConfigure } from '../data/firebase';
@@ -22,6 +23,14 @@ function mesPJ(): MonPJ[] {
 function retenirPJ(pj: MonPJ) {
   try { localStorage.setItem(CLE_MES_PJ, JSON.stringify([pj, ...mesPJ().filter((x) => x.id !== pj.id)].slice(0, 10))); } catch { /* navigation privée */ }
 }
+
+const ouvrirPJ = (id: string) => { location.href = `mobile.html?pj=${encodeURIComponent(id)}`; };
+const nouveauPJ = () => { location.href = 'mobile.html?nouveau=1'; };
+
+/** Même navigation que dans Miro : liste des PJ (ceux créés sur ce téléphone) et « + PJ ». */
+const NavPJ = ({ choisi }: { choisi: string }) => (
+  <ChoixPJ groupes={[{ pjs: mesPJ() }]} choisi={choisi} onChoisir={ouvrirPJ} onNouveau={nouveauPJ} />
+);
 
 function SignalPerdu() {
   return <main className="perdu"><h1>SIGNAL PERDU</h1><p className="note">Ce lien ne mène à aucun personnage.</p><a className="note" href="mobile.html">Créer un PJ</a></main>;
@@ -42,34 +51,26 @@ function Fiche({ persoId, visages }: { persoId: string; visages: Map<string, Vis
   return (
     <main className="comlink-panel">
       <BarreEquipage p={p} equipage={equipage} membres={membres} sousTitre={p.nom} />
+      <NavPJ choisi={p.id} />
       <div className="portrait-zone"><Portrait src={v?.images[p.etat]} alt={`${p.nom}, ${ETAT_LIBELLE[p.etat]}`} /></div>
       <fieldset className="lecture" disabled={archive}>
         <EtatPortrait etat={p.etat} stress={p.stress} stressMin={p.stressMin} motSecurite={p.motSecurite} onEtat={(etat) => changer({ etat })} />
         <FicheComplete f={p} table={table} onModif={changer} />
       </fieldset>
       {message && <p className="note">{message}</p>}
-      <a className="note" href="mobile.html">Autre PJ</a>
     </main>
   );
 }
 
+/** Sans PJ dans l'adresse : création (ou choix d'un PJ déjà créé sur ce téléphone). */
 function Accueil({ catalogue }: { catalogue: Visage[] }) {
-  const [creation, setCreation] = useState(false);
   const deja = mesPJ();
-  const ouvrir = (id: string) => { location.href = `mobile.html?pj=${encodeURIComponent(id)}`; };
-
+  const creation = deja.length === 0 || new URLSearchParams(location.search).has('nouveau');
   return (
     <main className="comlink-panel">
       <header><h1>SAS//</h1><small>— sans équipage</small></header>
-      {!creation && deja.length > 0 && (
-        <div className="actions">
-          <p className="note">TES PJ SUR CE TÉLÉPHONE</p>
-          {deja.map((x) => <button type="button" key={x.id} onClick={() => ouvrir(x.id)}>{x.nom}</button>)}
-        </div>
-      )}
-      {creation || deja.length === 0
-        ? <NouveauPJ catalogue={catalogue} onCree={ouvrir} onAnnuler={deja.length ? () => setCreation(false) : undefined} />
-        : <button className="btn" onClick={() => setCreation(true)}>NOUVEAU PJ</button>}
+      {deja.length > 0 && <NavPJ choisi="" />}
+      {creation && <NouveauPJ catalogue={catalogue} onCree={ouvrirPJ} onAnnuler={deja.length ? () => ouvrirPJ(deja[0].id) : undefined} />}
     </main>
   );
 }

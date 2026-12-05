@@ -71,7 +71,7 @@ export function NouveauPJ({ catalogue, equipagesTableau = [], onCree, onAnnuler 
 
   async function equipageChoisi(): Promise<string | null> {
     if (choix === 'sans') return '';
-    if (choix === 'creer') return creerEquipage(nettoyerNom(nomEquipage) || 'Équipage');
+    if (choix === 'creer') return creerEquipage(nettoyerNom(nomEquipage));
     if (equipageListe && !code.trim()) return equipageListe;
     const e = await trouverParCode(code);
     if (!e) { setMessage('Équipage introuvable'); return null; }
@@ -79,7 +79,7 @@ export function NouveauPJ({ catalogue, equipagesTableau = [], onCree, onAnnuler 
   }
 
   async function creer() {
-    const manques = manquesCreation({ nom, initiale, visage, motSecurite: mot });
+    const manques = manquesCreation({ nom, initiale, visage, motSecurite: mot, ...(choix === 'creer' ? { nomEquipage } : {}) });
     if (manques.length) { setMessage(`Il manque : ${manques.join(', ')}`); return; }
     setEnCours(true);
     setMessage('');
@@ -110,7 +110,7 @@ export function NouveauPJ({ catalogue, equipagesTableau = [], onCree, onAnnuler 
     <form className="nouveau-pj" onSubmit={(e) => { e.preventDefault(); creer(); }}>
       <h2>NOUVEAU PJ</h2>
       <label>Nom du PJ<input value={nom} maxLength={40} onChange={(e) => setNom(e.target.value)} placeholder="Cpl. Davis" /></label>
-      <label>Ton initiale<input value={initiale} maxLength={2} onChange={(e) => setInitiale(e.target.value)} placeholder="M" className="court" /></label>
+      <label>Tes initiales<input value={initiale} maxLength={5} onChange={(e) => setInitiale(e.target.value)} placeholder="MP" className="court" /></label>
       <label>Mot de sécurité<input value={mot} maxLength={40} onChange={(e) => setMot(e.target.value)} autoComplete="off" /></label>
       <p className="note">Le mot de sécurité te sortira de la panique. Garde-le pour toi.</p>
 

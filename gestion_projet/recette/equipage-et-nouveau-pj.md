@@ -38,3 +38,18 @@ Chaque ligne vient d'un « Scenario » de `openspec/changes/equipage-et-nouveau-
 ## 3. Remarques libres
 Les persos créé sur le tel ne sont pas visible depuis le Miro, les imitiales  se limite à une majsucule + un point ex : MP => M.  c'est embettant, il faudrait que cela deviennent MP ou M.P.
 Attention, on a plus accès à un équipage une fois qu'il est vide. On ne peut donc pas le supprimer.
+
+Classement par Claude (5 déc. 2026). **Anomalie** : corrigée avant l'archivage. **Évolution** : ajoutée au backlog.
+
+| N° | Ce que Marko a vu | Classement | Suite |
+| --- | --- | --- | --- |
+| M1 | R2 : la barre affiche « SAS// Équipage » au lieu de « sans équipage » | Anomalie | Le bouton CRÉER était choisi par défaut et, sans nom, l'appli créait un équipage appelé « Équipage ». Maintenant le nom de l'équipage est obligatoire avec CRÉER ; pour rester seul, il faut choisir SANS. |
+| M2 | R3 : changer de PJ sur le téléphone se fait en bas de page, pas comme dans Miro | Anomalie | Même navigation partout : liste des PJ et bouton « + PJ » sous la barre du haut (sur le téléphone : les PJ créés sur ce téléphone). Le lien « Autre PJ » disparaît. |
+| M3 | Initiales limitées à une lettre (MP → M.) | Anomalie | Jusqu'à 3 lettres, affichées « M.P. ». |
+| M4 | R16 : impossible de réactiver un équipage déclaré mort | Anomalie | Menu d'un équipage perdu : « Réactiver l'équipage (Warden) ». `firestore.rules` à republier. |
+| M5 | R16 : déclarer mort devrait être réservé au Comlink Warden | Évolution | Déjà prévu au n° 48 (complété : mort et réactivation). Le bouton reste en attendant, comme décidé. |
+| M6 | R16 : un équipage mort bloque des PJ peut-être encore vivants | Question | Question posée à Marko dans le fil. |
+| M7 | PJ créés sur le téléphone invisibles dans Miro | Fonctionnement normal | Le Comlink ne voit que les équipages du tableau. Un équipage créé sur le téléphone s'ajoute avec « AJOUTER L'ÉQUIPAGE AU TABLEAU » + son code (ou en rejoignant depuis le téléphone un équipage déjà sur le tableau). Un PJ sans équipage n'apparaît pas dans Miro. |
+| M8 | Un équipage vide n'est plus accessible, impossible de le supprimer | Évolution | Backlog n° 53. |
+| M9 | R8 pas clair | Précision | R8 parlait des portraits : depuis la PR #17, les 12 nouveaux visages sont proposés à la création sans rien faire. À revérifier en passant. |
+
