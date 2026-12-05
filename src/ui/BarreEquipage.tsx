@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { confirmationMort, libelleMembre, type Equipage } from '../core/equipage';
 import {
-  archiverEquipage, creerEquipage, rejoindreEquipage, renommerEquipage, trouverParCode, type Personnage,
+  archiverEquipage, creerEquipage, reactiverEquipage, rejoindreEquipage, renommerEquipage, trouverParCode, type Personnage,
 } from '../data/equipage';
 
 type Action = 'nouvel' | 'rejoindre' | 'renommer' | 'mort' | null;
@@ -91,6 +91,13 @@ export function BarreEquipage({ p, equipage, membres, equipagesTableau = [], sou
               <button type="button" onClick={() => ouvrir('rejoindre')}>Rejoindre un équipage</button>
               {equipage && <button type="button" onClick={() => ouvrir('renommer')}>Renommer l’équipage</button>}
               {equipage && <button type="button" className="rouge" onClick={() => ouvrir('mort')}>Déclarer l’équipage mort (Warden)</button>}
+            </div>
+          )}
+          {p && archive && (
+            <div className="actions">
+              <button type="button" onClick={() => reactiverEquipage(equipage!.id).then(fermer).catch(() => setMessage('Action refusée'))}>
+                Réactiver l’équipage (Warden)
+              </button>
             </div>
           )}
           {action === 'rejoindre' && autres.length > 0 && (
