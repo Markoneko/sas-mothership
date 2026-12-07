@@ -1,33 +1,30 @@
 rules_version = '2';
 // Règles Firestore de SAS//. À publier depuis la console Firebase (Firestore → Règles).
-// Accès par lien privé : il faut être connecté (anonymement) ET connaître l'identifiant.
+// Accès par lien privé : il faut être connecté (anonymement) ET connaître l'identifiant
+// (badge du joueur, lien du PJ). Table d'amis : pas de mot de passe.
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Équipages : impossible de les lister ; on les retrouve par code ou par le tableau Miro.
-    match /equipages/{equipageId} {
+    // Joueurs : impossible de les lister ; le badge est l'identifiant.
+    match /joueurs/{joueurId} {
       allow get: if request.auth != null;
       allow create: if request.auth != null && nomOk(request.resource.data.nom)
-        && request.resource.data.statut == 'actif' && request.resource.data.code is string;
-      // Un équipage archivé (mort) ne change plus, sauf pour être réactivé.
-      allow update: if request.auth != null && resource.data.statut == 'archive'
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['statut'])
-        && request.resource.data.statut == 'actif';
-      // Équipage actif : seuls le nom, le statut et la table de panique bougent.
-      allow update: if request.auth != null && resource.data.statut == 'actif'
+        && request.resource.data.initiales is string && request.resource.data.initiales.size() <= 3;
+      allow list, update, delete: if false;
+    }
+
+    // Équipages : la liste des équipages actifs sert à embarquer (décision de Marko, 7 déc. 2026).
+    match /equipages/{equipageId} {
+      allow get: if request.auth != null;
+      allow list: if request.auth != null && resource.data.statut == 'actif';
+      allow create: if request.auth != null && nomOk(request.resource.data.nom) && request.resource.data.statut == 'actif';
+      allow update: if request.auth != null
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nom', 'statut', 'tablePanique'])
         && nomOk(request.resource.data.nom)
         && request.resource.data.statut in ['actif', 'archive']
         && (!('tablePanique' in request.resource.data)
             || (request.resource.data.tablePanique is list && request.resource.data.tablePanique.size() == 20));
-      allow list, delete: if false;
-    }
-
-    // Code d'équipage → équipage. Un code ne change jamais d'équipage.
-    match /codes/{code} {
-      allow get: if request.auth != null;
-      allow create: if request.auth != null && request.resource.data.equipage is string;
-      allow list, update, delete: if false;
+      allow delete: if false;
     }
 
     // Réservation des portraits : lisible par tous pour ne proposer que les visages libres.
@@ -40,20 +37,27 @@ service cloud.firestore {
     }
 
     match /personnages/{persoId} {
-      // La liste sert aux membres d'un équipage (requête par équipage).
+      // La liste sert aux membres d'un équipage et aux PJ d'un joueur.
       allow get, list: if request.auth != null;
-      allow create: if request.auth != null && valide(request.resource.data) && equipageOuvert(request.resource.data.equipage);
+      allow create: if request.auth != null && valide(request.resource.data)
+        && equipageOuvert(request.resource.data.equipage);
       allow update: if request.auth != null && valide(request.resource.data)
-        && equipageOuvert(resource.data.get('equipage', ''))
-        && equipageOuvert(request.resource.data.get('equipage', ''))
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['etat', 'stress', 'maj', 'equipage',
+        // Embarquer seulement dans un équipage actif ; quitter (vers '') toujours possible.
+        && (request.resource.data.equipage == resource.data.get('equipage', '')
+            || equipageOuvert(request.resource.data.equipage))
+        // Le joueur ne se fixe qu'une fois (rattachement d'un PJ créé sans badge).
+        && (request.resource.data.joueur == resource.data.get('joueur', '') || resource.data.get('joueur', '') == '')
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['etat', 'stress', 'maj', 'equipage', 'joueur',
           'classe', 'highScore', 'stats', 'sauvegardes', 'pv', 'pvMax', 'blessures', 'blessuresMax',
           'jets', 'stressEnTrop', 'stressEnTropSur', 'stressMin', 'conditions', 'motSecurite']);
       allow delete: if false;
     }
 
-    // Anciennes parties de test : abandonnées.
+    // Anciennes données (parties de test, codes d'équipage) : abandonnées.
     match /parties/{document=**} {
+      allow read, write: if false;
+    }
+    match /codes/{code} {
       allow read, write: if false;
     }
 
@@ -61,7 +65,7 @@ service cloud.firestore {
       return n is string && n.size() > 0 && n.size() <= 40;
     }
 
-    // Sans équipage, ou dans un équipage qui existe et n'est pas archivé.
+    // Libre, ou un équipage qui existe et n'a pas disparu.
     function equipageOuvert(id) {
       return id == '' || (exists(/databases/$(database)/documents/equipages/$(id))
         && get(/databases/$(database)/documents/equipages/$(id)).data.statut == 'actif');
@@ -75,7 +79,8 @@ service cloud.firestore {
         && (!('jets' in d) || (d.jets is list && d.jets.size() <= 10))
         && (!('pv' in d) || (d.pv is int && d.pv >= 0 && d.pv <= 99))
         && (!('blessures' in d) || (d.blessures is int && d.blessures >= 0 && d.blessures <= 9))
-        && d.equipage is string && d.nom is string && d.nom.size() > 0 && d.nom.size() <= 40;
+        && d.equipage is string && d.get('joueur', '') is string
+        && d.nom is string && d.nom.size() > 0 && d.nom.size() <= 40;
     }
   }
 }

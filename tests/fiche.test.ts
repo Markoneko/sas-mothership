@@ -4,7 +4,7 @@ import { lienTelephone } from '../src/core/equipage';
 
 describe('nouveau PJ', () => {
   it('part en état normal avec un stress de 2 et un historique vide', () => {
-    const f = nouvelleFiche({ nom: 'Cpl. Davis', initiale: 'M', visage: 'ma-m-01', motSecurite: 'Ypsilon', equipage: 'E1' });
+    const f = nouvelleFiche({ nom: 'Cpl. Davis', initiale: 'M', visage: 'ma-m-01', motSecurite: 'Ypsilon', equipage: 'E1', joueur: 'J1' });
     expect(f).toMatchObject({ nom: 'Cpl. Davis', initiale: 'M', equipage: 'E1', visage: 'ma-m-01', etat: 'normal', stress: 2, jets: [] });
   });
 });

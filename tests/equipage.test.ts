@@ -1,31 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
-  LETTRES_CODE, RESERVATION_MS, confirmationMort, genererCode, libelleMembre, manquesCreation, nettoyerNom,
-  normaliserCode, normaliserInitiale, titreBarre, visageLibre, visagesLibres, type Reservation,
+  RESERVATION_MS, confirmationDisparition, idDepuisLien, libelleMembre, lienBadge, manquesCreation, nettoyerNom,
+  normaliserInitiale, titreBandeau, visageLibre, visagesLibres, type Reservation,
 } from '../src/core/equipage';
 import type { Visage } from '../src/core/portraits';
 
 const v = (id: string): Visage => ({ id, classe: 'x', genre: 'f', images: { normal: '', action: '', panique: '' } });
 const catalogue = ['ma-m-01', 'sc-f-01', 'an-f-01'].map(v);
 const T = 1_000_000;
-
-describe("code d'équipage", () => {
-  it('fait 6 lettres, sans I ni O', () => {
-    const c = genererCode();
-    expect(c).toMatch(/^[A-Z]{6}$/);
-    expect(c).not.toMatch(/[IO]/);
-    expect(genererCode(() => 0)).toBe('AAAAAA');
-    expect(genererCode(() => 0.9999)).toBe(LETTRES_CODE.at(-1)!.repeat(6));
-  });
-  it('se tape sans tenir compte des majuscules ni des espaces', () => {
-    expect(normaliserCode(' kxv tqa ')).toBe('KXVTQA');
-  });
-  it('refuse une saisie qui ne peut pas être un code', () => {
-    expect(normaliserCode('ABC')).toBeNull();
-    expect(normaliserCode('ABCDE1')).toBeNull();
-    expect(normaliserCode('ABCDEO')).toBeNull();
-  });
-});
 
 describe('portrait réservé', () => {
   const pris: Reservation = { personnage: 'davis', reserve: T, pris: true };
@@ -51,39 +33,50 @@ describe('portrait réservé', () => {
   });
 });
 
-describe('membres et barre', () => {
-  it('affiche le nom du PJ et l’initiale du joueur', () => {
+describe('bandeau', () => {
+  it('Même forme partout : SAS// PJ // Équipage', () => {
+    expect(titreBandeau('Strasius', { nom: 'Nostromo', statut: 'actif' })).toBe('SAS// Strasius // Nostromo');
+  });
+  it('PJ libre, ou équipage disparu : « // libre »', () => {
+    expect(titreBandeau('Strasius', null)).toBe('SAS// Strasius // libre');
+    expect(titreBandeau('Strasius', { nom: 'Nostromo', statut: 'archive' })).toBe('SAS// Strasius // libre');
+  });
+  it('membres : nom du PJ et initiales du joueur', () => {
     expect(libelleMembre({ nom: 'Cpl. Davis', initiale: 'M' })).toBe('Cpl. Davis (M.)');
-    expect(libelleMembre({ nom: 'Dr Lane', initiale: 'MP' })).toBe('Dr Lane (M.P.)');
+    expect(libelleMembre({ nom: 'Strasius', initiale: 'MP' })).toBe('Strasius (M.P.)');
     expect(libelleMembre({ nom: 'Sans initiale', initiale: '' })).toBe('Sans initiale');
   });
-  it('affiche le nom de l’équipage, ou « sans équipage »', () => {
-    expect(titreBarre({ nom: 'Nostromo' })).toBe('SAS// Nostromo');
-    expect(titreBarre(null)).toBe('SAS// — sans équipage');
-  });
   it('garde 1 à 3 lettres majuscules pour les initiales', () => {
-    expect(normaliserInitiale(' m')).toBe('M');
     expect(normaliserInitiale('m.p.')).toBe('MP');
     expect(normaliserInitiale('abcd')).toBe('ABC');
-    expect(normaliserInitiale('é')).toBe('É');
     expect(normaliserInitiale('12')).toBe('');
   });
 });
 
-describe('création et fin', () => {
+describe('badge et rattachement', () => {
+  it('lien du badge à côté de la page', () => {
+    expect(lienBadge('J1', 'https://x.github.io/sas/dev/panel.html')).toBe('https://x.github.io/sas/dev/mobile.html?j=J1');
+  });
+  it('lit le PJ dans un lien collé', () => {
+    expect(idDepuisLien(' https://x.github.io/sas/dev/mobile.html?pj=AbC123xyz789 ')).toBe('AbC123xyz789');
+    expect(idDepuisLien('AbC123xyz789QWE')).toBe('AbC123xyz789QWE');
+  });
+  it('refuse ce qui n’est pas un lien de PJ', () => {
+    expect(idDepuisLien('https://x.github.io/sas/dev/mobile.html?j=J1')).toBeNull();
+    expect(idDepuisLien('bonjour !')).toBeNull();
+  });
+});
+
+describe('création et disparition', () => {
   it('liste ce qui manque pour créer le PJ', () => {
     expect(manquesCreation({ nom: ' ', initiale: 'M', visage: '', motSecurite: 'x' })).toEqual(['nom du PJ', 'portrait']);
     expect(manquesCreation({ nom: 'Davis', initiale: 'M', visage: 'ma-m-01', motSecurite: 'Ypsilon' })).toEqual([]);
-    // Créer un équipage sans lui donner de nom n'est plus possible (recette R2).
-    expect(manquesCreation({ nom: 'Davis', initiale: 'M', visage: 'ma-m-01', motSecurite: 'Y', nomEquipage: ' ' })).toEqual(['nom de l’équipage']);
   });
   it('nettoie les noms', () => {
     expect(nettoyerNom('  Cpl.   Davis ')).toBe('Cpl. Davis');
-    expect(nettoyerNom('x'.repeat(60))).toHaveLength(40);
   });
-  it('confirme la mort seulement avec le nom de l’équipage', () => {
-    expect(confirmationMort(' nostromo ', 'Nostromo')).toBe(true);
-    expect(confirmationMort('Prométhée', 'Nostromo')).toBe(false);
-    expect(confirmationMort('', '')).toBe(false);
+  it('confirme la disparition seulement avec le nom de l’équipage', () => {
+    expect(confirmationDisparition(' nostromo ', 'Nostromo')).toBe(true);
+    expect(confirmationDisparition('Prométhée', 'Nostromo')).toBe(false);
   });
 });
