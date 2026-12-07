@@ -13,16 +13,16 @@ Chaque ligne vient d'un « Scenario » de `openspec/changes/joueur-et-equipage/s
 
 | N° | Scénario | Comment tester | Résultat | Remarque |
 | --- | --- | --- | --- | --- |
-| R1 | Tableau sans équipage | Comlink sur un tableau neuf → « + NOUVEAU PJ », et en bas « ÉQUIPAGE DU TABLEAU : AUCUN » (facultatif) ; crée un PJ libre → il reste dans la liste ; puis crée « Nostromo » | | |
-| R2 | Création du badge | Téléphone `…/dev/mobile.html` → CRÉER MON BADGE (Marko, MP) → la page affiche ton lien et son QR code | | |
-| R3 | Création complète | Depuis le badge : nouveau PJ « Strasius », portrait, mot de sécurité, équipage Nostromo → la fiche s'ouvre, bandeau « SAS// Strasius // Nostromo » | | |
-| R4 | Sans équipage | Nouveau PJ en laissant « Libre » → bandeau « SAS// … // libre » | | |
-| R5 | Plusieurs PJ / Liste | Menu du bandeau : tes 2 PJ, avec « Nostromo » / « libre » | | |
-| R6 | Autre appareil | Ouvre ton badge sur un autre appareil → mêmes PJ | | |
-| R7 | PJ embarqué depuis le téléphone | Le PJ embarqué apparaît dans le Comlink sans rien faire | | |
-| R8 | Même forme partout | Même PJ sur le téléphone et dans le Comlink → même bandeau | | |
-| R9 | Embarquer | PJ libre → menu → EMBARQUER Nostromo → il apparaît dans les membres et dans Miro | | |
-| R10 | Quitter | Menu → Quitter l'équipage → « // libre », disparaît des membres | | |
+| R1 | Tableau sans équipage | Comlink sur un tableau neuf → « + NOUVEAU PJ », et en bas « ÉQUIPAGE DU TABLEAU : AUCUN » (facultatif) ; crée un PJ libre → il reste dans la liste ; puis crée « Nostromo » | OK | Ce serait bien que par défaut à la création, le PJ sans défini sans équipage. Il en rejoint un après au besoin mais un ne fait plus ce choix à la création |
+| R2 | Création du badge | Téléphone `…/dev/mobile.html` → CRÉER MON BADGE (Marko, MP) → la page affiche ton lien et son QR code | OK| |
+| R3 | Création complète | Depuis le badge : nouveau PJ « Strasius », portrait, mot de sécurité, équipage Nostromo → la fiche s'ouvre, bandeau « SAS// Strasius // Nostromo » | OK | |
+| R4 | Sans équipage | Nouveau PJ en laissant « Libre » → bandeau « SAS// … // libre » | OK | |
+| R5 | Plusieurs PJ / Liste | Menu du bandeau : tes 2 PJ, avec « Nostromo » / « libre » | OK| |
+| R6 | Autre appareil | Ouvre ton badge sur un autre appareil → mêmes PJ | je ne peux pas tester mais je te fais confiance | |
+| R7 | PJ embarqué depuis le téléphone | Le PJ embarqué apparaît dans le Comlink sans rien faire | OK | |
+| R8 | Même forme partout | Même PJ sur le téléphone et dans le Comlink → même bandeau | ok | |
+| R9 | Embarquer | PJ libre → menu → EMBARQUER Nostromo → il apparaît dans les membres et dans Miro | ok | |
+| R10 | Quitter | Menu → Quitter l'équipage → « // libre », disparaît des membres | ok | |
 | R11 | Rattachement | Accueil → PJ SANS BADGE → crée-le ; copie son lien ; ouvre ton badge → menu → RATTACHER UN PJ → colle → il rejoint tes PJ | | |
 | R12 | PJ déjà rattaché | Rattache depuis un autre badge un PJ qui a déjà un joueur → « Ce PJ a déjà un joueur » | | |
 | R13 | Badge perdu | Comlink → « BADGES DES JOUEURS » → le lien et le QR du badge de chaque joueur | | |
