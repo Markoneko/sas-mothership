@@ -25,6 +25,24 @@ export async function equipageDuTableau(): Promise<string | null> {
 }
 export const lierEquipage = (equipageId: string) => miro.board.setAppData(CLE_EQUIPAGE, equipageId);
 
+/** PJ créés ou ouverts depuis ce Comlink : le tableau les garde même libres (sans équipage). */
+const CLE_PJS = 'sasPJs';
+export async function pjsDuTableau(): Promise<string[]> {
+  try {
+    const l = await miro.board.getAppData(CLE_PJS);
+    return Array.isArray(l) ? l.filter((x): x is string => typeof x === 'string' && !!x) : [];
+  } catch {
+    return [];
+  }
+}
+export async function ajouterPJTableau(persoId: string): Promise<string[]> {
+  const l = await pjsDuTableau();
+  if (l.includes(persoId)) return l;
+  const n = [...l, persoId].slice(-50);
+  await miro.board.setAppData(CLE_PJS, n);
+  return n;
+}
+
 /** Métadonnées SAS// d'un élément du tableau, ou null si ce n'est pas un pion. */
 export async function lirePion(item: Item): Promise<MetaPion | null> {
   if (item.type !== 'image') return null;

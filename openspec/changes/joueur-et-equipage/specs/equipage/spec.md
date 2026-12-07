@@ -49,11 +49,15 @@ Le haut de chaque écran SHALL afficher le bandeau `SAS// <nom du PJ> // <équip
 - **THEN** le bandeau de tous les membres affiche « Prométhée » en moins de 2 secondes
 
 ### Requirement: Un équipage par tableau
-Un tableau Miro SHALL avoir au plus un équipage de PJ, créé depuis le Comlink. Le Comlink MUST afficher le nom de cet équipage, la liste de ses PJ et, pour le Warden, le badge (lien et QR code) de chaque joueur de l'équipage.
+Un tableau Miro SHALL avoir au plus un équipage de PJ, créé depuis le Comlink ; il est facultatif. Le Comlink MUST aussi garder les PJ créés depuis ce tableau, même libres. Le Comlink MUST afficher le nom de cet équipage, la liste de ses PJ et, pour le Warden, le badge (lien et QR code) de chaque joueur de l'équipage.
 
 #### Scenario: Tableau sans équipage
 - **WHEN** le Comlink s'ouvre sur un tableau sans équipage
-- **THEN** il propose seulement « CRÉER L'ÉQUIPAGE DU TABLEAU »
+- **THEN** il propose « + NOUVEAU PJ » et, en option, de créer l'équipage du tableau
+
+#### Scenario: PJ libre dans Miro
+- **WHEN** le Warden crée un PJ libre depuis le Comlink
+- **THEN** le PJ reste dans la liste du Comlink, avec sa fiche et son pion
 
 #### Scenario: PJ embarqué depuis le téléphone
 - **WHEN** un joueur embarque son PJ dans l'équipage du tableau

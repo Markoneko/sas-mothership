@@ -12,10 +12,10 @@ import { lienBadge, lienTelephone, nettoyerNom, type Equipage } from '../core/eq
 import { chargerCatalogue, ETAT_LIBELLE, type Visage } from '../core/portraits';
 import { firebaseConfigure } from '../data/firebase';
 import {
-  creerEquipage, lireJoueurParId, majPersonnage, majTablePanique, suivreEquipage, suivreMembres, suivreTablePanique,
+  creerEquipage, lireJoueurParId, majPersonnage, majTablePanique, suivreEquipage, suivreMembres, suivrePersonnage, suivreTablePanique,
   type Joueur, type ModifFiche, type Personnage,
 } from '../data/equipage';
-import { dansMiro, equipageDuTableau, lierEquipage, poserPion, surSelectionPion } from './pions';
+import { ajouterPJTableau, dansMiro, equipageDuTableau, lierEquipage, pjsDuTableau, poserPion, surSelectionPion } from './pions';
 import { suivreTableau } from './synchro';
 import '../ui/comlink.css';
 
@@ -56,12 +56,14 @@ function Badges({ membres }: { membres: Personnage[] }) {
   );
 }
 
-// Comlink : l'équipage du tableau, ses PJ, la fiche du PJ choisi, son pion et son lien téléphone.
+// Comlink : les PJ du tableau (ceux de l'équipage du tableau et les PJ libres créés ici), la fiche du PJ choisi, son pion et son lien téléphone.
 function Comlink() {
   const [visages, setVisages] = useState<Map<string, Visage>>(new Map());
   const [equipageId, setEquipageId] = useState<string | null | undefined>(undefined);
   const [equipageTableau, setEquipageTableau] = useState<Equipage | null>(null);
   const [pjs, setPjs] = useState<Personnage[]>([]);
+  const [idsTableau, setIdsTableau] = useState<string[]>([]);
+  const [pjsTableau, setPjsTableau] = useState<Map<string, Personnage>>(new Map());
   const [id, setId] = useState('');
   const [creation, setCreation] = useState(false);
   const [nomEquipage, setNomEquipage] = useState('');
@@ -75,6 +77,7 @@ function Comlink() {
     chargerCatalogue().then((c) => setVisages(new Map(c.visages.map((v) => [v.id, v])))).catch((e: Error) => setMessage(e.message));
     if (miroOk) {
       equipageDuTableau().then(setEquipageId);
+      pjsDuTableau().then(setIdsTableau);
       surSelectionPion((m) => { setCreation(false); setId(m.perso); });
     } else setEquipageId(null);
   }, [miroOk]);
@@ -84,12 +87,31 @@ function Comlink() {
     if (!fbOk || !equipageId) return;
     const ab = abonnements();
     suivreEquipage(equipageId, setEquipageTableau).then(ab.garder).catch(() => undefined);
-    suivreMembres(equipageId, (ps) => { setPjs(ps); setId((cur) => cur || ps[0]?.id || ''); })
+    suivreMembres(equipageId, setPjs)
       .then(ab.garder).catch(() => setMessage('Connexion à la base impossible'));
     suivreTablePanique(equipageId, setTable).then(ab.garder).catch(() => undefined);
     if (miroOk) suivreTableau().catch(() => undefined);
     return ab.arreter;
   }, [equipageId, fbOk, miroOk]);
+
+  // Les PJ gardés par le tableau (libres ou non), suivis un par un.
+  useEffect(() => {
+    if (!fbOk || !idsTableau.length) return;
+    const ab = abonnements();
+    for (const x of idsTableau) {
+      suivrePersonnage(x, (pj) => setPjsTableau((m) => {
+        const n = new Map(m);
+        if (pj) n.set(x, pj); else n.delete(x);
+        return n;
+      }), () => undefined).then(ab.garder).catch(() => undefined);
+    }
+    if (miroOk) suivreTableau().catch(() => undefined);
+    return ab.arreter;
+  }, [idsTableau.join(','), fbOk, miroOk]);
+
+  // Liste du Comlink : l'équipage du tableau, puis les autres PJ du tableau.
+  const liste = [...pjs, ...[...pjsTableau.values()].filter((x) => !pjs.some((m) => m.id === x.id)).sort((a, b) => a.nom.localeCompare(b.nom))];
+  useEffect(() => { setId((cur) => cur || liste[0]?.id || ''); }, [liste[0]?.id]);
 
   const tablePanique = table && typeof table !== 'string' ? table : null;
   const v = p ? visages.get(p.visage) : undefined;
@@ -101,7 +123,7 @@ function Comlink() {
     try {
       const nouvel = await creerEquipage(nomEquipage);
       await lierEquipage(nouvel);
-      setPjs([]); setId(''); setNomEquipage('');
+      setPjs([]); setNomEquipage('');
       setEquipageId(nouvel);
       setMessage('Équipage créé');
     } catch {
@@ -133,34 +155,35 @@ function Comlink() {
     }
   }
 
-  // Le PJ choisi doit être de l'équipage du tableau (sinon, il l'a quitté).
-  const pAffiche = p && pjs.some((x) => x.id === p.id) ? p : null;
+  // Le PJ choisi doit être un PJ du tableau.
+  const pAffiche = p && liste.some((x) => x.id === p.id) ? p : null;
+  const actif = equipageTableau && !disparu ? equipageTableau : null;
+
+  async function cree(nouveau: string) {
+    setCreation(false);
+    setId(nouveau);
+    setIdsTableau(await ajouterPJTableau(nouveau).catch(() => idsTableau.concat(nouveau)));
+  }
 
   return (
     <main className="comlink-panel">
       <Bandeau p={creation ? null : pAffiche} equipage={pAffiche && !creation ? equipage : equipageTableau}
-        membres={pAffiche ? membres : pjs} pjs={pjs} titrePJs={`PJ DE ${(equipageTableau?.nom ?? 'l’équipage').toUpperCase()}`}
+        membres={pAffiche ? membres : pjs} pjs={liste} titrePJs="PJ DU TABLEAU"
         warden onChoisirPJ={(x) => { setCreation(false); setId(x); }}
-        onNouveauPJ={equipageTableau && !disparu ? () => setCreation(true) : undefined} />
+        onNouveauPJ={miroOk && fbOk ? () => setCreation(true) : undefined} />
       {!miroOk && <p className="note">Aperçu hors Miro : ouvre le Comlink depuis un tableau.</p>}
       {miroOk && !fbOk && <p className="note">Base de données non configurée.</p>}
 
-      {miroOk && fbOk && equipageId !== undefined && (!equipageId || disparu) && (
-        <form className="nouveau-pj" onSubmit={(e) => { e.preventDefault(); creerEquipageTableau(); }}>
-          <h2>{disparu ? 'ÉQUIPAGE DISPARU : EN CRÉER UN NOUVEAU ?' : 'CRÉER L’ÉQUIPAGE DU TABLEAU'}</h2>
-          <label>Nom de l’équipage<input value={nomEquipage} maxLength={40} onChange={(e) => setNomEquipage(e.target.value)} placeholder="Nostromo" /></label>
-          <button className="btn" type="submit">CRÉER L’ÉQUIPAGE</button>
-          {disparu && <p className="note">Pour le réactiver plutôt, ouvre le menu du bandeau.</p>}
-        </form>
+      {creation && (
+        <NouveauPJ catalogue={[...visages.values()]} equipageParDefaut={actif?.id ?? ''}
+          onCree={cree} onAnnuler={() => setCreation(false)} />
       )}
 
-      {creation && equipageTableau && (
-        <NouveauPJ catalogue={[...visages.values()]} equipageParDefaut={equipageTableau.id}
-          onCree={(nouveau) => { setCreation(false); setId(nouveau); }} onAnnuler={() => setCreation(false)} />
-      )}
-
-      {!creation && equipageTableau && !disparu && pjs.length === 0 && (
-        <p className="note">Aucun PJ embarqué : « + NOUVEAU PJ » dans le menu du bandeau, ou les joueurs embarquent depuis leur téléphone.</p>
+      {!creation && miroOk && fbOk && liste.length === 0 && (
+        <>
+          <button className="btn" onClick={() => setCreation(true)} disabled={!visages.size}>+ NOUVEAU PJ</button>
+          <p className="note">Les joueurs peuvent aussi créer leur PJ sur leur téléphone et embarquer dans l’équipage du tableau.</p>
+        </>
       )}
 
       {!creation && pAffiche && (
@@ -188,6 +211,16 @@ function Comlink() {
           <Badges membres={pjs} />
         </>
       )}
+      {miroOk && fbOk && equipageId !== undefined && !creation && (!equipageId || disparu) && (
+        <form className="nouveau-pj" onSubmit={(e) => { e.preventDefault(); creerEquipageTableau(); }}>
+          <h2>{disparu ? `ÉQUIPAGE DU TABLEAU : ${equipageTableau?.nom} A DISPARU` : 'ÉQUIPAGE DU TABLEAU : AUCUN'}</h2>
+          <label>Nom de l’équipage<input value={nomEquipage} maxLength={40} onChange={(e) => setNomEquipage(e.target.value)} placeholder="Nostromo" /></label>
+          <button className="btn" type="submit">CRÉER L’ÉQUIPAGE (Warden)</button>
+          <p className="note">Facultatif : les PJ peuvent rester libres. Un équipage regroupe ceux qui jouent ensemble sur ce tableau.</p>
+          {disparu && <p className="note">Pour le réactiver plutôt, ouvre le menu du bandeau.</p>}
+        </form>
+      )}
+
       {message && <p className="note">{message}</p>}
     </main>
   );
