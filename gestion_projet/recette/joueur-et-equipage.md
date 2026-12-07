@@ -13,7 +13,7 @@ Chaque ligne vient d'un « Scenario » de `openspec/changes/joueur-et-equipage/s
 
 | N° | Scénario | Comment tester | Résultat | Remarque |
 | --- | --- | --- | --- | --- |
-| R1 | Tableau sans équipage | Comlink sur un tableau neuf → seulement « CRÉER L'ÉQUIPAGE DU TABLEAU » ; crée « Nostromo » | | |
+| R1 | Tableau sans équipage | Comlink sur un tableau neuf → « + NOUVEAU PJ », et en bas « ÉQUIPAGE DU TABLEAU : AUCUN » (facultatif) ; crée un PJ libre → il reste dans la liste ; puis crée « Nostromo » | | |
 | R2 | Création du badge | Téléphone `…/dev/mobile.html` → CRÉER MON BADGE (Marko, MP) → la page affiche ton lien et son QR code | | |
 | R3 | Création complète | Depuis le badge : nouveau PJ « Strasius », portrait, mot de sécurité, équipage Nostromo → la fiche s'ouvre, bandeau « SAS// Strasius // Nostromo » | | |
 | R4 | Sans équipage | Nouveau PJ en laissant « Libre » → bandeau « SAS// … // libre » | | |
