@@ -21,14 +21,14 @@
 ## MODIFIED Requirements
 
 ### Requirement: Nouveau PJ
-Un joueur SHALL pouvoir créer un PJ, sur le téléphone ou dans le Comlink, en donnant le nom du PJ, un portrait du catalogue à jour et un mot de sécurité, et facultativement un équipage actif, choisi dans la liste, pour y embarquer. Créé depuis un badge, le PJ reprend le nom et les initiales du joueur ; créé sans badge, il demande les initiales.
+Un joueur SHALL pouvoir créer un PJ, sur le téléphone ou dans le Comlink, en donnant le nom du PJ, un portrait du catalogue à jour et un mot de sécurité. Le PJ MUST naître libre : la création ne demande pas d'équipage, le PJ embarque ensuite depuis le bandeau (décision de Marko, recette du 7 déc. 2026). Créé depuis un badge, le PJ reprend le nom et les initiales du joueur ; créé sans badge, il demande les initiales.
 
 #### Scenario: Création complète
-- **WHEN** Marko crée « Strasius » depuis son badge avec le portrait `ma-m-01`, le mot « Ypsilon » et l'équipage Nostromo
-- **THEN** Strasius existe, appartient à Marko, est embarqué dans Nostromo, et sa fiche s'ouvre
+- **WHEN** Marko crée « Strasius » depuis son badge avec le portrait `ma-m-01` et le mot « Ypsilon »
+- **THEN** Strasius existe, appartient à Marko, et sa fiche s'ouvre
 
 #### Scenario: Sans équipage
-- **WHEN** le joueur ne choisit aucun équipage
+- **WHEN** le joueur crée un PJ, sur le téléphone ou dans un tableau qui a un équipage
 - **THEN** le PJ est créé libre et le bandeau affiche « SAS// Strasius // libre »
 
 #### Scenario: Plusieurs PJ
