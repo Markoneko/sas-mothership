@@ -4,95 +4,120 @@ import QRCode from 'qrcode';
 import { Portrait } from '../ui/Portrait';
 import { EtatPortrait } from '../ui/EtatPortrait';
 import { FicheComplete } from '../ui/FicheComplete';
-import { BarreEquipage } from '../ui/BarreEquipage';
+import { Bandeau } from '../ui/Bandeau';
 import { NouveauPJ } from '../ui/NouveauPJ';
-import { ChoixPJ } from '../ui/ChoixPJ';
 import { abonnements, usePJ } from '../ui/usePJ';
 import { validerTable } from '../core/panique';
-import { lienTelephone, type Equipage } from '../core/equipage';
+import { lienBadge, lienTelephone, nettoyerNom, type Equipage } from '../core/equipage';
 import { chargerCatalogue, ETAT_LIBELLE, type Visage } from '../core/portraits';
 import { firebaseConfigure } from '../data/firebase';
 import {
-  majPersonnage, majTablePanique, suivreEquipage, suivreMembres, trouverParCode, type ModifFiche, type Personnage,
+  creerEquipage, lireJoueurParId, majPersonnage, majTablePanique, suivreEquipage, suivreMembres, suivreTablePanique,
+  type Joueur, type ModifFiche, type Personnage,
 } from '../data/equipage';
-import { ajouterEquipageTableau, dansMiro, equipagesDuTableau, poserPion, surSelectionPion } from './pions';
+import { dansMiro, equipageDuTableau, lierEquipage, poserPion, surSelectionPion } from './pions';
 import { suivreTableau } from './synchro';
 import '../ui/comlink.css';
 
-// Comlink : les PJ des équipages du tableau, regroupés par équipage ; fiche, pion et lien téléphone du PJ choisi.
+/** QR code d'un lien, aux couleurs du thème. */
+function QR({ lien, alt }: { lien: string; alt: string }) {
+  const [qr, setQr] = useState('');
+  useEffect(() => {
+    QRCode.toDataURL(lien, { margin: 1, width: 280, color: { dark: '#0b0d0a', light: '#f1e4c4' } }).then(setQr).catch(() => setQr(''));
+  }, [lien]);
+  return qr ? <img src={qr} alt={alt} /> : null;
+}
+
+/** Badges des joueurs de l'équipage, pour les redonner à qui les a perdus (Warden). */
+function Badges({ membres }: { membres: Personnage[] }) {
+  const [joueurs, setJoueurs] = useState<Joueur[]>([]);
+  const [vu, setVu] = useState('');
+  const ids = [...new Set(membres.map((m) => m.joueur).filter(Boolean))].sort().join(',');
+  useEffect(() => {
+    if (!ids) { setJoueurs([]); return; }
+    Promise.all(ids.split(',').map((id) => lireJoueurParId(id).catch(() => null)))
+      .then((l) => setJoueurs(l.filter((j): j is Joueur => !!j)));
+  }, [ids]);
+  if (!joueurs.length) return null;
+  const j = joueurs.find((x) => x.id === vu);
+  return (
+    <details className="badges">
+      <summary className="note">BADGES DES JOUEURS (Warden)</summary>
+      <div className="actions">
+        {joueurs.map((x) => <button type="button" key={x.id} className={x.id === vu ? 'on' : ''} onClick={() => setVu(x.id)}>{x.nom}</button>)}
+      </div>
+      {j && (
+        <div className="lien">
+          <QR lien={lienBadge(j.id, location.href)} alt={`QR code du badge de ${j.nom}`} />
+          <input readOnly value={lienBadge(j.id, location.href)} onFocus={(e) => e.currentTarget.select()} />
+        </div>
+      )}
+    </details>
+  );
+}
+
+// Comlink : l'équipage du tableau, ses PJ, la fiche du PJ choisi, son pion et son lien téléphone.
 function Comlink() {
   const [visages, setVisages] = useState<Map<string, Visage>>(new Map());
-  const [ids, setIds] = useState<string[]>([]);
-  const [equipages, setEquipages] = useState<Map<string, Equipage>>(new Map());
-  const [persos, setPersos] = useState<Map<string, Personnage[]>>(new Map());
+  const [equipageId, setEquipageId] = useState<string | null | undefined>(undefined);
+  const [equipageTableau, setEquipageTableau] = useState<Equipage | null>(null);
+  const [pjs, setPjs] = useState<Personnage[]>([]);
   const [id, setId] = useState('');
   const [creation, setCreation] = useState(false);
-  const [code, setCode] = useState('');
-  const [qr, setQr] = useState('');
+  const [nomEquipage, setNomEquipage] = useState('');
+  const [table, setTable] = useState<ReturnType<typeof validerTable> | null>(null);
   const [message, setMessage] = useState('');
   const miroOk = dansMiro();
   const fbOk = firebaseConfigure();
-  const { p, equipage, membres, table } = usePJ(id);
+  const { p, equipage, membres } = usePJ(id);
 
   useEffect(() => {
     chargerCatalogue().then((c) => setVisages(new Map(c.visages.map((v) => [v.id, v])))).catch((e: Error) => setMessage(e.message));
     if (miroOk) {
-      equipagesDuTableau().then(setIds);
+      equipageDuTableau().then(setEquipageId);
       surSelectionPion((m) => { setCreation(false); setId(m.perso); });
-    }
+    } else setEquipageId(null);
   }, [miroOk]);
 
-  // Chaque équipage du tableau et ses PJ.
+  // L'équipage du tableau, ses PJ et sa table de panique.
   useEffect(() => {
-    if (!fbOk || !ids.length) return;
+    if (!fbOk || !equipageId) return;
     const ab = abonnements();
-    for (const eq of ids) {
-      suivreEquipage(eq, (e) => setEquipages((m) => {
-        const n = new Map(m);
-        if (e) n.set(eq, e); else n.delete(eq);
-        return n;
-      })).then(ab.garder).catch(() => undefined);
-      suivreMembres(eq, (ps) => {
-        setPersos((m) => new Map(m).set(eq, ps));
-        setId((cur) => cur || ps[0]?.id || '');
-      }).then(ab.garder).catch(() => setMessage('Connexion à la base impossible'));
-    }
+    suivreEquipage(equipageId, setEquipageTableau).then(ab.garder).catch(() => undefined);
+    suivreMembres(equipageId, (ps) => { setPjs(ps); setId((cur) => cur || ps[0]?.id || ''); })
+      .then(ab.garder).catch(() => setMessage('Connexion à la base impossible'));
+    suivreTablePanique(equipageId, setTable).then(ab.garder).catch(() => undefined);
     if (miroOk) suivreTableau().catch(() => undefined);
     return ab.arreter;
-  }, [ids.join(','), fbOk, miroOk]);
+  }, [equipageId, fbOk, miroOk]);
 
+  const tablePanique = table && typeof table !== 'string' ? table : null;
   const v = p ? visages.get(p.visage) : undefined;
   const lien = useMemo(() => (p ? lienTelephone(p.id, location.href) : ''), [p?.id]);
-  const archive = equipage?.statut === 'archive';
-  const listeEquipages = ids.map((x) => equipages.get(x)).filter((e): e is Equipage => !!e);
+  const disparu = equipageTableau?.statut === 'archive';
 
-  useEffect(() => {
-    if (!lien) { setQr(''); return; }
-    QRCode.toDataURL(lien, { margin: 1, width: 280, color: { dark: '#0b0d0a', light: '#f1e4c4' } }).then(setQr).catch(() => setQr(''));
-  }, [lien]);
-
-  async function ajouterAuTableau(equipageId: string) {
-    if (!miroOk || !equipageId) return;
-    setIds(await ajouterEquipageTableau(equipageId));
-  }
-
-  async function ajouterParCode() {
-    const e = await trouverParCode(code).catch(() => null);
-    if (!e) { setMessage('Équipage introuvable'); return; }
-    await ajouterAuTableau(e.id);
-    setCode('');
-    setMessage(`${e.nom} ajouté au tableau`);
+  async function creerEquipageTableau() {
+    if (!nettoyerNom(nomEquipage)) { setMessage('Il manque le nom de l’équipage'); return; }
+    try {
+      const nouvel = await creerEquipage(nomEquipage);
+      await lierEquipage(nouvel);
+      setPjs([]); setId(''); setNomEquipage('');
+      setEquipageId(nouvel);
+      setMessage('Équipage créé');
+    } catch {
+      setMessage('Impossible de créer l’équipage');
+    }
   }
 
   const changer = (modif: ModifFiche) => p && majPersonnage(p.id, modif).catch(() => setMessage('Modification refusée'));
 
   /** Import de la table de panique de l'équipage depuis un fichier JSON (Warden). */
   async function importerTable(fichier: File | undefined) {
-    if (!fichier || !equipage) return;
+    if (!fichier || !equipageTableau) return;
     try {
       const t = validerTable(JSON.parse(await fichier.text()));
       if (typeof t === 'string') { setMessage(`Import refusé : ${t}`); return; }
-      await majTablePanique(equipage.id, t);
+      await majTablePanique(equipageTableau.id, t);
       setMessage('Table de panique importée');
     } catch {
       setMessage('Import refusé : fichier illisible');
@@ -108,57 +133,60 @@ function Comlink() {
     }
   }
 
-  const groupes = listeEquipages.map((e) => ({ titre: e.statut === 'archive' ? `${e.nom} (perdu)` : e.nom, pjs: persos.get(e.id) ?? [] }));
-  if (p && !p.equipage) groupes.push({ titre: 'Sans équipage', pjs: [p] });
-  const choixPJ = (
-    <ChoixPJ groupes={groupes} choisi={p?.id ?? ''} onChoisir={(x) => { setCreation(false); setId(x); }}
-      onNouveau={() => setCreation(true)} nouveauDesactive={!visages.size} />
-  );
+  // Le PJ choisi doit être de l'équipage du tableau (sinon, il l'a quitté).
+  const pAffiche = p && pjs.some((x) => x.id === p.id) ? p : null;
 
   return (
     <main className="comlink-panel">
-      {p && !creation
-        ? <BarreEquipage p={p} equipage={equipage} membres={membres} equipagesTableau={listeEquipages} sousTitre="Comlink" onEquipage={ajouterAuTableau} />
-        : <header><h1>SAS//</h1><small>Comlink</small></header>}
+      <Bandeau p={creation ? null : pAffiche} equipage={pAffiche && !creation ? equipage : equipageTableau}
+        membres={pAffiche ? membres : pjs} pjs={pjs} titrePJs={`PJ DE ${(equipageTableau?.nom ?? 'l’équipage').toUpperCase()}`}
+        warden onChoisirPJ={(x) => { setCreation(false); setId(x); }}
+        onNouveauPJ={equipageTableau && !disparu ? () => setCreation(true) : undefined} />
       {!miroOk && <p className="note">Aperçu hors Miro : ouvre le Comlink depuis un tableau.</p>}
       {miroOk && !fbOk && <p className="note">Base de données non configurée.</p>}
-      {miroOk && fbOk && choixPJ}
-      {creation && (
-        <NouveauPJ
-          catalogue={[...visages.values()]}
-          equipagesTableau={listeEquipages}
-          onCree={(nouveau, eq) => { setCreation(false); setId(nouveau); ajouterAuTableau(eq).catch(() => undefined); }}
-          onAnnuler={() => setCreation(false)}
-        />
+
+      {miroOk && fbOk && equipageId !== undefined && (!equipageId || disparu) && (
+        <form className="nouveau-pj" onSubmit={(e) => { e.preventDefault(); creerEquipageTableau(); }}>
+          <h2>{disparu ? 'ÉQUIPAGE DISPARU : EN CRÉER UN NOUVEAU ?' : 'CRÉER L’ÉQUIPAGE DU TABLEAU'}</h2>
+          <label>Nom de l’équipage<input value={nomEquipage} maxLength={40} onChange={(e) => setNomEquipage(e.target.value)} placeholder="Nostromo" /></label>
+          <button className="btn" type="submit">CRÉER L’ÉQUIPAGE</button>
+          {disparu && <p className="note">Pour le réactiver plutôt, ouvre le menu du bandeau.</p>}
+        </form>
       )}
-      {!creation && p && (
+
+      {creation && equipageTableau && (
+        <NouveauPJ catalogue={[...visages.values()]} equipageParDefaut={equipageTableau.id}
+          onCree={(nouveau) => { setCreation(false); setId(nouveau); }} onAnnuler={() => setCreation(false)} />
+      )}
+
+      {!creation && equipageTableau && !disparu && pjs.length === 0 && (
+        <p className="note">Aucun PJ embarqué : « + NOUVEAU PJ » dans le menu du bandeau, ou les joueurs embarquent depuis leur téléphone.</p>
+      )}
+
+      {!creation && pAffiche && (
         <>
           <div className="portrait-zone">
-            <Portrait src={v?.images[p.etat]} alt={`${p.nom}, ${ETAT_LIBELLE[p.etat]}`} />
+            <Portrait src={v?.images[pAffiche.etat]} alt={`${pAffiche.nom}, ${ETAT_LIBELLE[pAffiche.etat]}`} />
           </div>
-          <fieldset className="lecture" disabled={archive}>
-            <EtatPortrait etat={p.etat} stress={p.stress} stressMin={p.stressMin} motSecurite={p.motSecurite} onEtat={(etat) => changer({ etat })} />
-            <FicheComplete f={p} table={table} onModif={changer} />
-          </fieldset>
+          <EtatPortrait etat={pAffiche.etat} stress={pAffiche.stress} stressMin={pAffiche.stressMin} motSecurite={pAffiche.motSecurite} onEtat={(etat) => changer({ etat })} />
+          <FicheComplete f={pAffiche} table={tablePanique} onModif={changer} />
           <button className="btn" onClick={poser}>POSER LE PION</button>
-          {equipage && !archive ? (
-            <label className="import note">
-              TABLE DE PANIQUE DE {equipage.nom.toUpperCase()} : {table ? '20 entrées' : 'vide'} · <span className="lienimport">importer un fichier</span>
-              <input type="file" accept="application/json,.json" hidden onChange={(e) => { importerTable(e.target.files?.[0]); e.target.value = ''; }} />
-            </label>
-          ) : !equipage && <p className="note">Sans équipage, pas de table de panique.</p>}
           <div className="lien">
-            <span className="note">Fiche téléphone de {p.nom}</span>
-            {qr && <img src={qr} alt={`QR code de la fiche de ${p.nom}`} />}
+            <span className="note">Fiche téléphone de {pAffiche.nom}</span>
+            <QR lien={lien} alt={`QR code de la fiche de ${pAffiche.nom}`} />
             <input readOnly value={lien} onFocus={(e) => e.currentTarget.select()} />
           </div>
         </>
       )}
-      {miroOk && fbOk && !creation && (
-        <form className="ligne" onSubmit={(e) => { e.preventDefault(); ajouterParCode(); }}>
-          <input className="code" value={code} maxLength={8} onChange={(e) => setCode(e.target.value)} placeholder="CODE" aria-label="Code d’un équipage à ajouter au tableau" />
-          <button className="btn" type="submit" disabled={!code.trim()}>AJOUTER L’ÉQUIPAGE AU TABLEAU</button>
-        </form>
+
+      {!creation && equipageTableau && !disparu && (
+        <>
+          <label className="import note">
+            TABLE DE PANIQUE : {tablePanique ? '20 entrées' : 'vide'} · <span className="lienimport">importer un fichier</span>
+            <input type="file" accept="application/json,.json" hidden onChange={(e) => { importerTable(e.target.files?.[0]); e.target.value = ''; }} />
+          </label>
+          <Badges membres={pjs} />
+        </>
       )}
       {message && <p className="note">{message}</p>}
     </main>

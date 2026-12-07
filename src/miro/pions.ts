@@ -6,7 +6,7 @@ import { estEtat, type Etat, type Visage } from '../core/portraits';
 import type { Personnage } from '../data/equipage';
 
 const CLE = 'sasPion';
-const CLE_EQUIPAGES = 'sasEquipages';
+const CLE_EQUIPAGE = 'sasEquipage';
 export type MetaPion = { perso: string; etat: Etat };
 
 export const dansMiro = (): boolean => typeof window !== 'undefined' && 'miro' in window && !!window.miro?.board;
@@ -14,24 +14,16 @@ export const dansMiro = (): boolean => typeof window !== 'undefined' && 'miro' i
 /** Adresse absolue d'une image : Miro la télécharge depuis GitHub Pages. */
 const urlAbsolue = (chemin: string): string => new URL(chemin, location.href).href;
 
-/** Équipages qui jouent sur ce tableau (données d'app du tableau). */
-export async function equipagesDuTableau(): Promise<string[]> {
+/** L'équipage de PJ de ce tableau (données d'app du tableau), ou null. */
+export async function equipageDuTableau(): Promise<string | null> {
   try {
-    const l = await miro.board.getAppData(CLE_EQUIPAGES);
-    return Array.isArray(l) ? l.filter((x): x is string => typeof x === 'string' && !!x) : [];
+    const id = await miro.board.getAppData(CLE_EQUIPAGE);
+    return typeof id === 'string' && id ? id : null;
   } catch {
-    return [];
+    return null;
   }
 }
-
-/** Ajoute un équipage au tableau (sans doublon) ; renvoie la nouvelle liste. */
-export async function ajouterEquipageTableau(equipageId: string): Promise<string[]> {
-  const l = await equipagesDuTableau();
-  if (l.includes(equipageId)) return l;
-  const nouvelle = [...l, equipageId];
-  await miro.board.setAppData(CLE_EQUIPAGES, nouvelle);
-  return nouvelle;
-}
+export const lierEquipage = (equipageId: string) => miro.board.setAppData(CLE_EQUIPAGE, equipageId);
 
 /** Métadonnées SAS// d'un élément du tableau, ou null si ce n'est pas un pion. */
 export async function lirePion(item: Item): Promise<MetaPion | null> {

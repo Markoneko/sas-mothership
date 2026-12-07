@@ -38,8 +38,10 @@ export interface Fiche {
   nom: string;
   /** Initiale du joueur qui tient ce PJ (« M »). */
   initiale: string;
-  /** Identifiant de l'équipage, '' si le PJ n'en a pas. */
+  /** Identifiant de l'équipage, '' si le PJ est libre. */
   equipage: string;
+  /** Identifiant du joueur (badge), '' si le PJ a été créé sans badge. */
+  joueur: string;
   /** Identifiant du visage dans le catalogue, par ex. `sc-f-01`. */
   visage: string;
   etat: Etat;
@@ -88,6 +90,7 @@ export function normaliserFiche(d: Partial<Fiche> & Pick<Fiche, 'nom' | 'visage'
     nom: d.nom,
     initiale: typeof d.initiale === 'string' ? d.initiale : '',
     equipage: typeof d.equipage === 'string' ? d.equipage : '',
+    joueur: typeof d.joueur === 'string' ? d.joueur : '',
     visage: d.visage,
     etat: d.etat ?? 'normal',
     stress: borner(d.stress ?? stressMin, stressMin, STRESS_MAX),
@@ -109,7 +112,7 @@ export function normaliserFiche(d: Partial<Fiche> & Pick<Fiche, 'nom' | 'visage'
 }
 
 /** Fiche d'un nouveau PJ, à la fin de la création. */
-export const nouvelleFiche = (c: Pick<Fiche, 'nom' | 'initiale' | 'visage' | 'motSecurite' | 'equipage'>): Fiche =>
+export const nouvelleFiche = (c: Pick<Fiche, 'nom' | 'initiale' | 'visage' | 'motSecurite' | 'equipage' | 'joueur'>): Fiche =>
   normaliserFiche(c);
 
 /** Nouveau stress après une variation, borné entre le stress minimum (2 par défaut) et 20. */
