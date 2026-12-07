@@ -38,3 +38,12 @@ Chaque ligne vient d'un « Scenario » de `openspec/changes/joueur-et-equipage/s
 
 ## 3. Remarques libres
 
+## 4. Classement par Claude (7 déc. 2026, recette partielle R1-R10)
+
+| N° | Remarque | Classement | Suite |
+| --- | --- | --- | --- |
+| R1 | Le PJ devrait naître sans équipage ; on embarque après, au besoin | Anomalie de spec (petite) | Corrigé : plus de choix d'équipage à la création, sur le téléphone comme dans Miro. Spec « Nouveau PJ » mise à jour. |
+| R6 | Pas testable (un seul appareil) | — | Accepté sur la foi des tests ; à revoir si un joueur le signale. |
+
+Reste à tester : R11 à R18 (téléphone nécessaire).
+

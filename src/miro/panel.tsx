@@ -157,7 +157,6 @@ function Comlink() {
 
   // Le PJ choisi doit être un PJ du tableau.
   const pAffiche = p && liste.some((x) => x.id === p.id) ? p : null;
-  const actif = equipageTableau && !disparu ? equipageTableau : null;
 
   async function cree(nouveau: string) {
     setCreation(false);
@@ -175,7 +174,7 @@ function Comlink() {
       {miroOk && !fbOk && <p className="note">Base de données non configurée.</p>}
 
       {creation && (
-        <NouveauPJ catalogue={[...visages.values()]} equipageParDefaut={actif?.id ?? ''}
+        <NouveauPJ catalogue={[...visages.values()]}
           onCree={cree} onAnnuler={() => setCreation(false)} />
       )}
 
