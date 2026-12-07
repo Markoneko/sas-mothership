@@ -10,9 +10,13 @@ Ajoute une ligne dès qu'un nouveau terme apparaît dans une discussion ou une s
 | PJ | Personnage joueur, incarné par un membre du groupe | `Character` |
 | MJ | Meneur de jeu ; a une vue sur tout l'équipage | `gm` |
 | Warden | synonyme dans ce jeu de Meneur de jeu ; a une vue sur tout l'équipage | `gm` |
-| Équipage | Groupe de PJ qui jouent ensemble ; point d'entrée du jeu, peut devenir partie, scénario puis campagne. Créé par un joueur ou le Warden, rejoint par son code | `equipage` (`equipages/{id}`) |
+| Équipage | Groupe de PJ qui jouent ensemble sur un tableau Miro (un seul par tableau) ; peut devenir partie, scénario puis campagne. Créé par le Warden ; on y embarque un PJ avec son code. Il ne meurt pas, il **disparaît** : ses PJ vivants redeviennent libres | `equipage` (`equipages/{id}`) |
+| Joueur | La personne qui joue ; se crée une fois (nom, initiales) et possède ses PJ | `joueur` (`joueurs/{id}`) |
+| Badge | Lien personnel du joueur (`mobile.html?j=…`) qui ouvre tous ses PJ, sur n'importe quel appareil | `badge` |
+| PJ libre / embarqué | Un PJ sans équipage est libre ; il embarque dans un équipage avec son code, et peut le quitter | `equipage` vide ou non |
+| Bandeau | Le haut de chaque écran : `SAS// Nom du PJ // Équipage ▾`, même forme partout ; un clic ouvre son menu | `Bandeau` |
 | Code d'équipage | 6 lettres à donner aux joueurs pour rejoindre un équipage | `code` |
-| Initiale du joueur | Lettre affichée après le nom du PJ dans la liste des membres | `joueur` |
+| Initiales du joueur | 1 à 3 lettres affichées « M.P. » après le nom du PJ dans la liste des membres | `joueur` |
 | Partie | Une séance de jeu d'un équipage (l'équipage est le point d'entrée : partie → scénario → campagne). Les anciennes « parties de test » ont disparu | — |
 | Fiche | Toutes les données d'un PJ : stats, sauvegardes, PV, blessures, stress | `Character` |
 | Stats | Force, Vitesse, Intellect, Combat | `stats` (`force`, `vitesse`, `intellect`, `combat`) |
