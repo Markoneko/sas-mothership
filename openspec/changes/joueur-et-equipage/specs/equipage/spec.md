@@ -7,7 +7,7 @@
 **Migration**: voir « Bandeau ».
 
 ### Requirement: Rejoindre un équipage
-**Reason**: remplacé par « Embarquer et quitter » (le PJ libre embarque avec un code).
+**Reason**: remplacé par « Embarquer et quitter » (le PJ libre choisit l'équipage dans une liste, plus de code).
 **Migration**: voir « Embarquer et quitter ».
 
 ### Requirement: Plusieurs équipages par tableau
@@ -21,14 +21,14 @@
 ## MODIFIED Requirements
 
 ### Requirement: Nouveau PJ
-Un joueur SHALL pouvoir créer un PJ, sur le téléphone ou dans le Comlink, en donnant le nom du PJ, un portrait du catalogue à jour et un mot de sécurité, et facultativement le code d'un équipage pour y embarquer. Créé depuis un badge, le PJ reprend le nom et les initiales du joueur ; créé sans badge, il demande les initiales.
+Un joueur SHALL pouvoir créer un PJ, sur le téléphone ou dans le Comlink, en donnant le nom du PJ, un portrait du catalogue à jour et un mot de sécurité, et facultativement un équipage actif, choisi dans la liste, pour y embarquer. Créé depuis un badge, le PJ reprend le nom et les initiales du joueur ; créé sans badge, il demande les initiales.
 
 #### Scenario: Création complète
-- **WHEN** Marko crée « Strasius » depuis son badge avec le portrait `ma-m-01`, le mot « Ypsilon » et le code de Nostromo
+- **WHEN** Marko crée « Strasius » depuis son badge avec le portrait `ma-m-01`, le mot « Ypsilon » et l'équipage Nostromo
 - **THEN** Strasius existe, appartient à Marko, est embarqué dans Nostromo, et sa fiche s'ouvre
 
 #### Scenario: Sans équipage
-- **WHEN** le joueur laisse le code vide
+- **WHEN** le joueur ne choisit aucun équipage
 - **THEN** le PJ est créé libre et le bandeau affiche « SAS// Strasius // libre »
 
 #### Scenario: Plusieurs PJ
@@ -38,7 +38,7 @@ Un joueur SHALL pouvoir créer un PJ, sur le téléphone ou dans le Comlink, en 
 ## ADDED Requirements
 
 ### Requirement: Bandeau
-Le haut de chaque écran SHALL afficher le bandeau `SAS// <nom du PJ> // <équipage> ▾`, ou `// libre` sans équipage, avec la même forme sur le téléphone et dans Miro. Un clic MUST ouvrir le menu : mes PJ, puis l'équipage (membres « Nom (M.P.) », code, « QUITTER ») ou « EMBARQUER » pour un PJ libre.
+Le haut de chaque écran SHALL afficher le bandeau `SAS// <nom du PJ> // <équipage> ▾`, ou `// libre` sans équipage, avec la même forme sur le téléphone et dans Miro. Un clic MUST ouvrir le menu : mes PJ, puis l'équipage (membres « Nom (M.P.) », « QUITTER ») ou « EMBARQUER » pour un PJ libre.
 
 #### Scenario: Même forme partout
 - **WHEN** Strasius est affiché sur le téléphone et dans le Comlink
@@ -49,33 +49,37 @@ Le haut de chaque écran SHALL afficher le bandeau `SAS// <nom du PJ> // <équip
 - **THEN** le bandeau de tous les membres affiche « Prométhée » en moins de 2 secondes
 
 ### Requirement: Un équipage par tableau
-Un tableau Miro SHALL avoir au plus un équipage de PJ, créé depuis le Comlink. Le Comlink MUST afficher le nom et le code de cet équipage et la liste de ses PJ.
+Un tableau Miro SHALL avoir au plus un équipage de PJ, créé depuis le Comlink. Le Comlink MUST afficher le nom de cet équipage, la liste de ses PJ et, pour le Warden, le badge (lien et QR code) de chaque joueur de l'équipage.
 
 #### Scenario: Tableau sans équipage
 - **WHEN** le Comlink s'ouvre sur un tableau sans équipage
 - **THEN** il propose seulement « CRÉER L'ÉQUIPAGE DU TABLEAU »
 
 #### Scenario: PJ embarqué depuis le téléphone
-- **WHEN** un joueur embarque son PJ avec le code de l'équipage du tableau
+- **WHEN** un joueur embarque son PJ dans l'équipage du tableau
 - **THEN** le PJ apparaît dans le Comlink sans autre action
 
-### Requirement: Embarquer et quitter
-Un PJ libre SHALL pouvoir embarquer dans un équipage actif en tapant son code, sans tenir compte des majuscules. Un PJ embarqué SHALL pouvoir quitter son équipage et redevenir libre. Son lien et son badge restent valables.
+#### Scenario: Badge perdu
+- **WHEN** un joueur a perdu son badge
+- **THEN** le Warden retrouve son lien et son QR code dans le Comlink
 
-#### Scenario: Code valide
-- **WHEN** le joueur tape le code de Nostromo en minuscules
+### Requirement: Embarquer et quitter
+Un PJ libre SHALL pouvoir embarquer dans un équipage actif en le choisissant dans la liste des équipages actifs. Un PJ embarqué SHALL pouvoir quitter son équipage et redevenir libre. Son lien et son badge restent valables.
+
+#### Scenario: Embarquer
+- **WHEN** le joueur choisit « Nostromo » dans la liste
 - **THEN** son PJ est embarqué et apparaît dans les membres
 
-#### Scenario: Code inconnu
-- **WHEN** le joueur tape un code qui n'existe pas
-- **THEN** le menu affiche « Équipage introuvable » et le PJ reste libre
+#### Scenario: Équipage disparu
+- **WHEN** un équipage a disparu
+- **THEN** il n'apparaît plus dans la liste
 
 #### Scenario: Quitter
 - **WHEN** le joueur choisit « QUITTER »
 - **THEN** le PJ est libre et disparaît des membres de l'équipage
 
 ### Requirement: Disparition d'un équipage
-Le Warden SHALL pouvoir faire disparaître l'équipage depuis le Comlink, en confirmant par son nom. L'équipage MUST être archivé et ne plus pouvoir être embarqué, et ses PJ MUST redevenir libres, toujours modifiables. Le Warden SHALL pouvoir réactiver un équipage disparu.
+Le Warden SHALL pouvoir faire disparaître l'équipage depuis le Comlink, en confirmant par son nom. L'équipage MUST être archivé et ne plus être proposé, et ses PJ MUST redevenir libres, toujours modifiables. Le Warden SHALL pouvoir réactiver un équipage disparu.
 
 #### Scenario: Disparition
 - **WHEN** le Warden fait disparaître « Nostromo » et tape « Nostromo »
@@ -87,4 +91,4 @@ Le Warden SHALL pouvoir faire disparaître l'équipage depuis le Comlink, en con
 
 #### Scenario: Réactivation
 - **WHEN** le Warden réactive « Nostromo »
-- **THEN** son code permet de nouveau d'embarquer
+- **THEN** il est de nouveau proposé dans la liste
