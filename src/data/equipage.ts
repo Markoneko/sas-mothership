@@ -156,6 +156,11 @@ export async function archiverEquipage(equipageId: string) {
   await updateDoc(doc(await base(), 'equipages', equipageId), { statut: 'archive' });
 }
 
+/** Erreur réparée : l'équipage redevient actif, ses PJ sont de nouveau modifiables. */
+export async function reactiverEquipage(equipageId: string) {
+  await updateDoc(doc(await base(), 'equipages', equipageId), { statut: 'actif' });
+}
+
 /** Suit la table de panique de l'équipage ; `null` tant qu'aucune table valide n'a été importée. */
 export async function suivreTablePanique(equipageId: string, rappel: (t: TablePanique | null) => void): Promise<Unsubscribe> {
   const db = await base();

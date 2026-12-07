@@ -6,6 +6,7 @@ import { EtatPortrait } from '../ui/EtatPortrait';
 import { FicheComplete } from '../ui/FicheComplete';
 import { BarreEquipage } from '../ui/BarreEquipage';
 import { NouveauPJ } from '../ui/NouveauPJ';
+import { ChoixPJ } from '../ui/ChoixPJ';
 import { abonnements, usePJ } from '../ui/usePJ';
 import { validerTable } from '../core/panique';
 import { lienTelephone, type Equipage } from '../core/equipage';
@@ -107,19 +108,11 @@ function Comlink() {
     }
   }
 
+  const groupes = listeEquipages.map((e) => ({ titre: e.statut === 'archive' ? `${e.nom} (perdu)` : e.nom, pjs: persos.get(e.id) ?? [] }));
+  if (p && !p.equipage) groupes.push({ titre: 'Sans équipage', pjs: [p] });
   const choixPJ = (
-    <div className="ligne choix-pj">
-      <select value={p ? p.id : ''} onChange={(e) => { setCreation(false); setId(e.target.value); }} aria-label="PJ">
-        {!p && <option value="">— choisir un PJ —</option>}
-        {listeEquipages.map((e) => (
-          <optgroup key={e.id} label={e.statut === 'archive' ? `${e.nom} (perdu)` : e.nom}>
-            {(persos.get(e.id) ?? []).map((x) => <option key={x.id} value={x.id}>{x.nom}</option>)}
-          </optgroup>
-        ))}
-        {p && !p.equipage && <option value={p.id}>{p.nom} (sans équipage)</option>}
-      </select>
-      <button className="btn" onClick={() => setCreation(true)} disabled={!visages.size}>+ PJ</button>
-    </div>
+    <ChoixPJ groupes={groupes} choisi={p?.id ?? ''} onChoisir={(x) => { setCreation(false); setId(x); }}
+      onNouveau={() => setCreation(true)} nouveauDesactive={!visages.size} />
   );
 
   return (

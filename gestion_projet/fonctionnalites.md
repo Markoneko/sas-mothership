@@ -5,7 +5,7 @@ Bonne taille d'une proposition : une chose testable en une séance. Le contexte 
 
 **Relu par Marko le 2 déc. 2026.** Priorités : `Indispensable`, `Ensuite`, `Plus tard` ou `Jamais`.
 
-**Numéros** : ils servent d'identifiant et ne changent plus. Une nouvelle ligne prend le prochain numéro libre, même si tu l'insères au milieu d'un bloc. Prochain numéro libre : 53.
+**Numéros** : ils servent d'identifiant et ne changent plus. Une nouvelle ligne prend le prochain numéro libre, même si tu l'insères au milieu d'un bloc. Prochain numéro libre : 55.
 
 État : ✅ fait dans la nouvelle version · ♻️ existe dans la V0, à reprendre · 🆕 nouveau
 
@@ -83,7 +83,9 @@ Bonne taille d'une proposition : une chose testable en une séance. Le contexte 
 | 42 | Mise en page : classe, High Score et nom de l'équipage à droite du portrait ; effets de panique et conditions regroupés sous la zone de trauma | 🆕 | |
 | 43 | Équipage (team) : suivre l'évolution de ses PJ ; un visage choisi n'est plus disponible | 🆕 | |
 | 45 | Bouton « Fin de session » : repos, matériel et crédits trouvés, High Score +1, autres règles de fin de session du livre | 🆕 | |
-| 48 | Comlink Warden protégé par mot de passe : import de la table de panique réservé au Warden | 🆕 | |
+| 48 | Comlink Warden protégé par mot de passe : import de la table de panique, déclarer un équipage mort et le réactiver réservés au Warden | 🆕 | |
+| 53 | Comlink Warden : gérer les équipages du tableau, y compris vides (voir, retirer du tableau, supprimer) | 🆕 | Recette équipage |
+| 54 | Fiche téléphone installable (PWA) : Marko donne l'adresse aux joueurs | 🆕 | Plus tard |
 | 49 | Effets de panique restants sur la fiche : blessures max -1, [+] ou [-] à tous les jets pendant une durée | 🆕 | |
 | 46 | Jet générique : lancer n'importe quels dés (1d10, 2d10, 1d5…), par ex. pour les durées des effets de panique ou les dégâts | 🆕 | |
 | 47 | Mise en scène du tirage : un hasard visible, à l'allure SF, qui « tourne » avant de révéler le résultat (le plaisir de voir le dé rouler), avec un message bref sur le portrait (« Tu gardes ton sang-froid ») ; à trancher avec la fenêtre de jet (n° 40) | 🆕 | |

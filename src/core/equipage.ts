@@ -56,15 +56,14 @@ export function visagesLibres(
   return catalogue.filter((v) => visageLibre(reservations.get(v.id), maintenant, moi));
 }
 
-/** Initiale du joueur : une lettre en majuscule (« m » → « M »), vide si rien d'utilisable. */
+/** Initiales du joueur : 1 à 3 lettres en majuscules (« m.p » → « MP »), vide si rien d'utilisable. */
 export function normaliserInitiale(saisi: string): string {
-  const lettre = saisi.trim().match(/\p{L}/u)?.[0] ?? '';
-  return lettre.toUpperCase();
+  return (saisi.match(/\p{L}/gu) ?? []).slice(0, 3).join('').toUpperCase();
 }
 
-/** Libellé d'un membre dans le menu de l'équipage : « Cpl. Davis (M.) ». */
+/** Libellé d'un membre dans le menu de l'équipage : « Cpl. Davis (M.P.) ». */
 export const libelleMembre = (p: { nom: string; initiale?: string }): string =>
-  p.initiale ? `${p.nom} (${p.initiale}.)` : p.nom;
+  p.initiale ? `${p.nom} (${[...p.initiale].join('.')}.)` : p.nom;
 
 /** Texte de la barre du haut. */
 export const titreBarre = (e: Pick<Equipage, 'nom'> | null | undefined): string =>
@@ -78,12 +77,15 @@ export const confirmationMort = (saisi: string, nom: string): boolean =>
   nettoyerNom(saisi).toLowerCase() === nettoyerNom(nom).toLowerCase() && nettoyerNom(nom) !== '';
 
 /** Ce qu'il manque pour créer le PJ ; liste vide si tout est prêt. */
-export function manquesCreation(c: { nom: string; initiale: string; visage: string; motSecurite: string }): string[] {
+export function manquesCreation(c: {
+  nom: string; initiale: string; visage: string; motSecurite: string; nomEquipage?: string;
+}): string[] {
   const manques: string[] = [];
   if (!nettoyerNom(c.nom)) manques.push('nom du PJ');
   if (!normaliserInitiale(c.initiale)) manques.push('initiale du joueur');
   if (!c.visage) manques.push('portrait');
   if (!c.motSecurite.trim()) manques.push('mot de sécurité');
+  if (c.nomEquipage !== undefined && !nettoyerNom(c.nomEquipage)) manques.push('nom de l’équipage');
   return manques;
 }
 

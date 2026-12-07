@@ -54,14 +54,17 @@ describe('portrait réservé', () => {
 describe('membres et barre', () => {
   it('affiche le nom du PJ et l’initiale du joueur', () => {
     expect(libelleMembre({ nom: 'Cpl. Davis', initiale: 'M' })).toBe('Cpl. Davis (M.)');
+    expect(libelleMembre({ nom: 'Dr Lane', initiale: 'MP' })).toBe('Dr Lane (M.P.)');
     expect(libelleMembre({ nom: 'Sans initiale', initiale: '' })).toBe('Sans initiale');
   });
   it('affiche le nom de l’équipage, ou « sans équipage »', () => {
     expect(titreBarre({ nom: 'Nostromo' })).toBe('SAS// Nostromo');
     expect(titreBarre(null)).toBe('SAS// — sans équipage');
   });
-  it('garde une seule lettre majuscule pour l’initiale', () => {
-    expect(normaliserInitiale(' marko')).toBe('M');
+  it('garde 1 à 3 lettres majuscules pour les initiales', () => {
+    expect(normaliserInitiale(' m')).toBe('M');
+    expect(normaliserInitiale('m.p.')).toBe('MP');
+    expect(normaliserInitiale('abcd')).toBe('ABC');
     expect(normaliserInitiale('é')).toBe('É');
     expect(normaliserInitiale('12')).toBe('');
   });
@@ -71,6 +74,8 @@ describe('création et fin', () => {
   it('liste ce qui manque pour créer le PJ', () => {
     expect(manquesCreation({ nom: ' ', initiale: 'M', visage: '', motSecurite: 'x' })).toEqual(['nom du PJ', 'portrait']);
     expect(manquesCreation({ nom: 'Davis', initiale: 'M', visage: 'ma-m-01', motSecurite: 'Ypsilon' })).toEqual([]);
+    // Créer un équipage sans lui donner de nom n'est plus possible (recette R2).
+    expect(manquesCreation({ nom: 'Davis', initiale: 'M', visage: 'ma-m-01', motSecurite: 'Y', nomEquipage: ' ' })).toEqual(['nom de l’équipage']);
   });
   it('nettoie les noms', () => {
     expect(nettoyerNom('  Cpl.   Davis ')).toBe('Cpl. Davis');

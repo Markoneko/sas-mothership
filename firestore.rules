@@ -9,7 +9,11 @@ service cloud.firestore {
       allow get: if request.auth != null;
       allow create: if request.auth != null && nomOk(request.resource.data.nom)
         && request.resource.data.statut == 'actif' && request.resource.data.code is string;
-      // Un équipage archivé (mort) ne change plus. Seuls le nom, le statut et la table de panique bougent.
+      // Un équipage archivé (mort) ne change plus, sauf pour être réactivé.
+      allow update: if request.auth != null && resource.data.statut == 'archive'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['statut'])
+        && request.resource.data.statut == 'actif';
+      // Équipage actif : seuls le nom, le statut et la table de panique bougent.
       allow update: if request.auth != null && resource.data.statut == 'actif'
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nom', 'statut', 'tablePanique'])
         && nomOk(request.resource.data.nom)
