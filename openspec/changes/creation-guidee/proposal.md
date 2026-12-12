@@ -26,8 +26,13 @@ Hors périmètre : création automatique (n° 7), sons (n° 55), catalogue d'éq
 ## Questions pour Marko
 
 1. **Tables** : import Firebase par le Warden, ou tes propres tables en dur dans le dépôt ?
+R-MP on garde l'import des tables, on vera bien si cela passe.
 2. **Prérequis à vérifier** dans l'arbre de la maquette : Psychologie, Pathologie, Médecine de terrain, Survie, Corps à corps.
+le prerequis pour psychologie est linguistic et zoology, pour pathologie il s'agit de zoology de zoology et botany, pour médecine de terain : c'est zoology, pour wildernes survival : bonaty et military training et pour corps à corps, military training, rimwise et athletic
+Je te propose de me faire une liste de tous les liens, si tu veux que je valide cete partie.
+
 3. **Création interrompue** : on repart de zéro (le portrait se libère tout de suite, comme aujourd'hui). OK ?
+R-MP oui, on repart de zero.
 
 ## Capabilities
 
