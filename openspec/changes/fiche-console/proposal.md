@@ -24,14 +24,12 @@ Hors périmètre : création guidée (`creation-guidee`), sons (n° 55, en derni
 - **Rejouer la mise en scène sur l'autre écran** (le Comlink rejoue les nixie d'un jet fait au téléphone) : +2 h.
 - **Catalogue d'armes du livre** (n° 39) au lieu de la saisie à la main : relève de la proposition C équipement.
 
-## Questions pour Marko
+## Décisions de Marko (12 déc. 2026)
 
-1. **Ordre** : je propose de coder d'abord cette fiche, puis la création guidée (qui se termine sur cette fiche). D'accord ?
-R-MP oui, en gros ce que l'on afait dans la maquete est bien
-3. **Armes** : saisies à la main dans Matériel en attendant le catalogue (C équipement). Ça te va ?
-Oui, mais on va vite s'ocuper du catalogue.
-4. **Anciens PJ** : titre, prénom, crédits, compétences et armes arrivent vides ; le joueur les remplit dans « Modifier la fiche ». OK?
-R-MP je pense que ce n'est pas besoin tous les anciens PJs etainet des tests, on va tous les remetre à jour pou rlibére les visuels de toutes façon 
+1. **Ordre** : la fiche d'abord, puis la création guidée ; on suit la maquette.
+2. **Armes** : saisies à la main dans Matériel pour l'instant ; le catalogue (C équipement) viendra vite après.
+3. **Anciens PJ** : pas de reprise ; ce sont des PJ de test, la base sera remise à zéro (ce qui libère aussi les portraits).
+4. **Charge** : on garde les deux propositions ; Marko pense que le gros du travail est déjà fait avec la maquette.
 
 ## Capabilities
 
@@ -45,8 +43,7 @@ R-MP je pense que ce n'est pas besoin tous les anciens PJs etainet des tests, on
 
 ## Impact
 
-- `src/core` : `competences.ts` (liste, niveaux, prérequis, + tests) ; champs `titre`, `prenom`, `credits`, `competences`, `armes`, `materiel`, `journal` dans `fiche.ts` (valeurs par défaut pour les anciens PJ).
+- `src/core` : `competences.ts` (liste, niveaux, prérequis, + tests) ; champs `titre`, `prenom`, `credits`, `competences`, `armes`, `materiel`, `journal` dans `fiche.ts` (base remise à zéro : pas de reprise des PJ de test).
 - `src/ui` : `FicheComplete` réécrite (en-tête, mode console), nouveaux `Pupitre`, `TubeNixie`, `Materiel`, `Arbre`. Police « Nixie One » (Google Fonts, licence OFL).
 - `firestore.rules` : liste blanche des champs du PJ à compléter (à republier).
-- Estimation : environ 1,5 jour. Avec `creation-guidee`, on dépasse les 2 jours ETP visés : c'est à toi de dire si on garde les deux.
-R-MP, je pense que ce sera beaucoup moins, car nous avons fait l'essentile du travail, donc oui on garde le max, je m'éclate et j'ai du temps
+- Estimation : environ 1,5 jour, sans doute moins grâce à la maquette (Marko garde les deux propositions).

@@ -21,5 +21,5 @@
 
 ## Risks / Trade-offs
 
-- [Prérequis lus sur une image] → listés dans `competences.ts`, vérifiés par Marko pendant la recette.
+- [Prérequis lus sur une image] → liste complète dans `gestion_projet/arbre-competences.md`, validée par Marko avant le code.
 - [Tables absentes] → saisie libre de l'équipement, la création n'est jamais bloquée.

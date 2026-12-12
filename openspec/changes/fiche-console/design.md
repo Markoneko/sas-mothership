@@ -16,7 +16,7 @@
 - **Touches** : un seul composant `Touche` (relief / enfoncé / éteint), styles dans `comlink.css`.
 - **Le hasard d'abord** : ENTRÉE appelle `lancerJet` / `lancerPanique` (déjà dans `src/core`), enregistre, puis `Pupitre` anime les tubes vers le résultat. Fermer la page pendant l'animation ne change rien.
 - **TubeNixie** : 10 chiffres en texte superposés (police Nixie One), un seul allumé ; la grille est un motif SVG. `prefers-reduced-motion` : pas de grésillement.
-- **Compétences** : `src/core/competences.ts` décrit les 42 compétences du livre (id, nom, niveau 1/2/3, prérequis), relevées sur l'arbre p. 5 (à vérifier par Marko : Psychologie, Pathologie, Médecine de terrain, Survie, Corps à corps). La fiche garde une liste d'ids. Bonus = 10/15/20 selon le niveau.
+- **Compétences** : `src/core/competences.ts` décrit les 42 compétences du livre (id, nom, niveau 1/2/3, prérequis), relevées sur l'arbre p. 5 ; la liste complète des liens est dans `gestion_projet/arbre-competences.md`, à valider par Marko. La fiche garde une liste d'ids. Bonus = 10/15/20 selon le niveau.
 - **Armes** : `{ nom, degats, competence, munitions, max }` dans la fiche ; une arme comme source = Combat + bonus de sa compétence si le PJ l'a.
 - **Trauma** replié par défaut ; ouvert tant que le mode console est sur `panique`.
 

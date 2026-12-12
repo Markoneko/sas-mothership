@@ -20,19 +20,14 @@ Hors périmètre : création automatique (n° 7), sons (n° 55), catalogue d'éq
 
 ## Options plus coûteuses (à choisir ou non)
 
-- **Tables maison en dur dans le dépôt** : si tu réécris toi-même les tables (lots, trinkets, patchs) avec tes mots, elles vont dans le code et le Warden n'a plus rien à importer. Pas plus cher pour moi ; c'est ton travail de réécriture. À choisir à la place de l'import.
-- **Reprendre une création interrompue** (brouillon gardé si on ferme la page) : +0,5 jour.
+- **Tables maison en dur dans le dépôt** (écartée pour l'instant) : si Marko réécrit les tables avec ses mots, elles pourront aller dans le code.
+- **Reprendre une création interrompue** (brouillon gardé si on ferme la page) : +0,5 jour (écartée : on repart de zéro).
 
-## Questions pour Marko
+## Décisions de Marko (12 déc. 2026)
 
-1. **Tables** : import Firebase par le Warden, ou tes propres tables en dur dans le dépôt ?
-R-MP on garde l'import des tables, on vera bien si cela passe.
-2. **Prérequis à vérifier** dans l'arbre de la maquette : Psychologie, Pathologie, Médecine de terrain, Survie, Corps à corps.
-le prerequis pour psychologie est linguistic et zoology, pour pathologie il s'agit de zoology de zoology et botany, pour médecine de terain : c'est zoology, pour wildernes survival : bonaty et military training et pour corps à corps, military training, rimwise et athletic
-Je te propose de me faire une liste de tous les liens, si tu veux que je valide cete partie.
-
-3. **Création interrompue** : on repart de zéro (le portrait se libère tout de suite, comme aujourd'hui). OK ?
-R-MP oui, on repart de zero.
+1. **Tables** : on garde l'import Firebase par le Warden ; on verra à l'usage.
+2. **Prérequis** : Psychologie ← Linguistique, Zoologie ; Pathologie ← Zoologie, Botanique ; Médecine de terrain ← Zoologie ; Survie ← Botanique, Entraînement militaire ; Corps à corps ← Entraînement militaire, Débrouille, Athlétisme. Liste complète à valider dans `gestion_projet/arbre-competences.md`.
+3. **Création interrompue** : on repart de zéro (le portrait se libère tout de suite).
 
 ## Capabilities
 
