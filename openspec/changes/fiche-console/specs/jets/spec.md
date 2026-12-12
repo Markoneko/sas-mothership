@@ -32,8 +32,12 @@ Après ENTRÉE, les tubes nixie du pupitre SHALL grésiller environ 1,5 seconde,
 - **THEN** la paire 25 reste allumée, la paire 70 s'éteint, et le verdict est « RÉUSSITE »
 
 ### Requirement: Attaque avec une arme
-Toucher une arme SHALL préparer un jet de Combat et enfoncer d'office la compétence de l'arme si le PJ l'a.
+Toucher une arme SHALL préparer un jet de Combat et enfoncer d'office la compétence de l'arme si le PJ l'a. Sinon, le jet se fait sur Combat seul (règle du livre) et le pupitre MUST le signaler (« sans Armes à feu »).
 
 #### Scenario: Fusil d'assaut
 - **WHEN** le PJ a Combat 46 et Armes à feu, et touche son fusil d'assaut (compétence Armes à feu)
 - **THEN** le pupitre affiche « Fusil d'assaut (Combat) 46 + Armes à feu 15 → CIBLE 61 »
+
+#### Scenario: Arme sans la compétence
+- **WHEN** le PJ a Combat 46 sans Armes à feu et touche son fusil d'assaut
+- **THEN** le pupitre affiche « Fusil d'assaut (Combat) 46 (sans Armes à feu) → CIBLE 46 »

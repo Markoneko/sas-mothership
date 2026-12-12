@@ -154,3 +154,11 @@
 }
 .champ .ligne input { flex: 1; width: auto; }
 .fiche .jets li:first-child { font-size: 14px; }
+/* Recette du 12 déc. : portrait = bouton normal / action (et poignée de glisser dans Miro), compétences toujours lisibles */
+button.grand-portrait { width: 100%; padding: 0; cursor: pointer; font: inherit; }
+button.grand-portrait:disabled { cursor: default; }
+.grand-portrait img.miro-draggable { cursor: grab; }
+.touche.competence.au-repos { cursor: default; }
+.titre-section { display: flex; justify-content: space-between; align-items: center; }
+.touche.plus { width: 36px; height: 32px; padding: 0; font-size: 18px; color: var(--amb); }
+.comlink-panel .fiche .case-verte input { background: transparent; border: 0; color: var(--com); }

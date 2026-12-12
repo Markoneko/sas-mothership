@@ -4,9 +4,8 @@ import type { Etat } from '../core/portraits';
 import { t, useLangue } from './langue';
 
 /**
- * Boutons d'état du portrait, communs au Comlink et au téléphone (capacités « panique », « comlink »).
- * Sous le portrait de la fiche. Pas de bouton Panique : la panique vient d'un jet de panique. En panique, « Reprendre ses esprits »
- * demande le mot de sécurité du PJ.
+ * Sous le portrait de la fiche, en panique seulement : « Reprendre ses esprits » demande le mot de sécurité du PJ
+ * (capacité « panique »). Normal / action se change en touchant le portrait (recette fiche-console, R2).
  */
 export function EtatPortrait(props: { etat: Etat; motSecurite: string; onEtat: (e: Etat) => void }) {
   const l = useLangue();
@@ -20,16 +19,8 @@ export function EtatPortrait(props: { etat: Etat; motSecurite: string; onEtat: (
 
   return (
     <>
-      {props.etat === 'panique' ? (
+      {props.etat === 'panique' && (
         <button className="btn rouge-plein reprendre" onClick={reprendre}>{t(l, 'reprendre')}</button>
-      ) : (
-        <div className="etats">
-          {(['normal', 'action'] as const).map((e) => (
-            <button key={e} className={e === props.etat ? 'on' : ''} onClick={() => props.onEtat(e)}>
-              {t(l, e)}
-            </button>
-          ))}
-        </div>
       )}
       {fenetre && (
         <div className="voile" role="dialog" aria-modal="true" aria-label="Mot de sécurité">
