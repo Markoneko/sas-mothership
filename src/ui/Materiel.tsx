@@ -16,17 +16,26 @@ export function Materiel({ f, l, onModif, onRetour }: { f: Fiche; l: Langue; onM
   const [note, setNote] = useState('');
   const [trinket, setTrinket] = useState(f.trinket);
   const [patch, setPatch] = useState(f.patch);
+  // Les formulaires d'ajout restent repliés derrière un « + » (recette R18 : page plus légère).
+  const [ouvert, setOuvert] = useState<'' | 'objet' | 'arme'>('');
+  const basculer = (x: 'objet' | 'arme') => setOuvert(ouvert === x ? '' : x);
+  const plus = (x: 'objet' | 'arme', label: string) => (
+    <button type="button" className={`touche plus${ouvert === x ? ' on' : ''}`} aria-label={label} title={label} aria-expanded={ouvert === x}
+      onClick={() => basculer(x)}>+</button>
+  );
 
   const ajouterObjet = () => {
     if (!objet.nom.trim()) return;
     onModif({ materiel: [...f.materiel, { nom: objet.nom.trim(), detail: objet.detail.trim() }].slice(0, OBJETS_MAX) });
     setObjet({ nom: '', detail: '' });
+    setOuvert('');
   };
   const ajouterArme = () => {
     if (!arme.nom.trim()) return;
     const max = borner(arme.max, 0, 999);
     onModif({ armes: [...f.armes, { ...arme, nom: arme.nom.trim(), degats: arme.degats.trim(), max, munitions: max }].slice(0, ARMES_MAX) });
     setArme(ARME_VIDE);
+    setOuvert('');
   };
   const munitions = (i: number, delta: number) =>
     onModif({ armes: f.armes.map((a, k) => (k === i ? { ...a, munitions: borner(a.munitions + delta, 0, a.max) } : a)) });
@@ -39,7 +48,7 @@ export function Materiel({ f, l, onModif, onRetour }: { f: Fiche; l: Langue; onM
         <h2 className="titre-ecran">{t(l, 'materielTitre')}</h2>
       </div>
 
-      <h2>{t(l, 'materiel')}</h2>
+      <div className="titre-section"><h2>{t(l, 'materiel')}</h2>{plus('objet', t(l, 'ajouterObjet'))}</div>
       <ul className="objets">
         {f.materiel.map((o, i) => (
           <li key={`${o.nom}-${i}`}><span>{o.nom}</span><span className="detail">{o.detail}</span>
@@ -47,13 +56,13 @@ export function Materiel({ f, l, onModif, onRetour }: { f: Fiche; l: Langue; onM
               onClick={() => onModif({ materiel: f.materiel.filter((_, k) => k !== i) })}>×</button></li>
         ))}
       </ul>
-      <form className="ajout" onSubmit={(e) => { e.preventDefault(); ajouterObjet(); }}>
+      {ouvert === 'objet' && <form className="ajout" onSubmit={(e) => { e.preventDefault(); ajouterObjet(); }}>
         <input placeholder={t(l, 'objet')} value={objet.nom} maxLength={40} onChange={(e) => setObjet({ ...objet, nom: e.target.value })} />
         <input className="court" placeholder={t(l, 'detail')} value={objet.detail} maxLength={20} onChange={(e) => setObjet({ ...objet, detail: e.target.value })} />
-        <button className="btn" type="submit">+</button>
-      </form>
+        <button className="btn" type="submit">{t(l, 'ajouter')}</button>
+      </form>}
 
-      <h2>{t(l, 'armes')}</h2>
+      <div className="titre-section"><h2>{t(l, 'armes')}</h2>{plus('arme', t(l, 'ajouterArme'))}</div>
       <ul className="objets">
         {f.armes.map((a, i) => (
           <li key={`${a.nom}-${i}`}>
@@ -70,7 +79,7 @@ export function Materiel({ f, l, onModif, onRetour }: { f: Fiche; l: Langue; onM
           </li>
         ))}
       </ul>
-      <form className="nouvelle-arme" onSubmit={(e) => { e.preventDefault(); ajouterArme(); }}>
+      {ouvert === 'arme' && <form className="nouvelle-arme" onSubmit={(e) => { e.preventDefault(); ajouterArme(); }}>
         <span className="note">{t(l, 'nouvelleArme')}</span>
         <input placeholder={l === 'en' ? 'Assault rifle' : "Fusil d'assaut"} value={arme.nom} maxLength={40} onChange={(e) => setArme({ ...arme, nom: e.target.value })} />
         <div className="ligne">
@@ -78,14 +87,14 @@ export function Materiel({ f, l, onModif, onRetour }: { f: Fiche; l: Langue; onM
           <label>{t(l, 'chargeur')}<input type="number" inputMode="numeric" min={0} max={999} value={arme.max}
             onChange={(e) => setArme({ ...arme, max: borner(e.target.value, 0, 999) })} /></label>
         </div>
-        <label>{t(l, 'competence')}
+        <label>{t(l, 'competenceArme')}
           <select value={arme.competence} onChange={(e) => setArme({ ...arme, competence: e.target.value })}>
             <option value="">— {t(l, 'aucune')} —</option>
             {COMPETENCES.map((c) => <option key={c.id} value={c.id}>{nomCompetence(l, c.id)}</option>)}
           </select>
         </label>
         <button className="btn" type="submit">{t(l, 'ajouter')}</button>
-      </form>
+      </form>}
 
       <div className="deux-cases">
         <label className="case-verte">{t(l, 'trinket')}

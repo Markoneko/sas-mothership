@@ -51,8 +51,11 @@ function LigneJet({ j, l }: { j: Jet; l: Langue }) {
  * commune au téléphone et au Comlink. Toucher une source de jet grise le reste ; ENTRÉE tire, enregistre,
  * puis les tubes nixie révèlent le résultat.
  */
-export function FicheComplete({ f, table, portrait, onModif }: {
-  f: Fiche; table: TablePanique | null; portrait?: string; onModif: (m: ModifFiche) => void;
+export function FicheComplete({ f, table, portrait, glisser = false, onModif }: {
+  f: Fiche; table: TablePanique | null; portrait?: string;
+  /** Dans Miro : le portrait se glisse sur le tableau pour poser le pion. */
+  glisser?: boolean;
+  onModif: (m: ModifFiche) => void;
 }) {
   const l = useLangue();
   const [vue, setVue] = useState<'fiche' | 'edition' | 'materiel' | 'arbre'>('fiche');
@@ -92,7 +95,10 @@ export function FicheComplete({ f, table, portrait, onModif }: {
   else if (repos) { const k = pireSauvegarde(f); ligne = t(l, 'reposLigne', { n: nomCarac(l, k), v: f.sauvegardes[k] }) + modeTxt; }
   else if (prepare && choix) {
     const src = choix.type === 'arme' ? `${prepare.arme} (${nomCarac(l, 'combat')})` : nomCarac(l, prepare.cle);
-    ligne = `${src} ${prepare.valeur}${prepare.competence ? ` + ${nomCompetence(l, prepare.competence)} ${prepare.bonus}` : ''}${modeTxt} → ${t(l, 'cible')} ${prepare.cible}`;
+    // Arme dont le PJ n'a pas la compétence : jet de Combat seul (livre), on le signale.
+    const manque = choix.type === 'arme' && f.armes[choix.index]?.competence && !f.competences.includes(f.armes[choix.index].competence)
+      ? ` (${t(l, 'sans')} ${nomCompetence(l, f.armes[choix.index].competence)})` : '';
+    ligne = `${src} ${prepare.valeur}${prepare.competence ? ` + ${nomCompetence(l, prepare.competence)} ${prepare.bonus}` : manque}${modeTxt} → ${t(l, 'cible')} ${prepare.cible}`;
   }
 
   function entree() {
@@ -127,7 +133,12 @@ export function FicheComplete({ f, table, portrait, onModif }: {
       <div className="entete">
         <div className="gauche">
           <div {...eteint}>
-            <div className="grand-portrait">{portrait ? <img src={portrait} alt={f.nom} /> : <div className="vide">SIGNAL<br />ABSENT</div>}</div>
+            <button type="button" className="grand-portrait" disabled={f.etat === 'panique'}
+              onClick={() => onModif({ etat: f.etat === 'action' ? 'normal' : 'action' })}
+              aria-label={t(l, 'basculerPortrait')} title={t(l, glisser ? 'glisserPortrait' : 'basculerPortrait')}>
+              {portrait ? <img src={portrait} alt={f.nom} className={glisser ? 'miro-draggable' : undefined} data-perso={f.nom} />
+                : <span className="vide">SIGNAL<br />ABSENT</span>}
+            </button>
             <div className="classe">{f.classe ? nomClasse(l, f.classe).toUpperCase() : t(l, 'sansClasse')}</div>
             <EtatPortrait etat={f.etat} motSecurite={f.motSecurite} onEtat={(etat) => onModif({ etat })} />
           </div>
@@ -213,8 +224,8 @@ export function FicheComplete({ f, table, portrait, onModif }: {
       {f.competences.length === 0 && <p className="note">{t(l, 'aucuneCompetence')}</p>}
       <div className="grille g3">
         {f.competences.map((id) => (
-          <Touche key={id} className="competence" on={avecCompetence && comp === id} disabled={!avecCompetence}
-            onClick={() => setComp(comp === id ? '' : id)}>
+          <Touche key={id} className={`competence${!enConsole ? ' au-repos' : ''}`} on={avecCompetence && comp === id}
+            disabled={enConsole && !avecCompetence} onClick={() => avecCompetence && setComp(comp === id ? '' : id)}>
             {nomCompetence(l, id)}<br /><b>+{bonusCompetence(id)}</b>
           </Touche>
         ))}
@@ -249,12 +260,30 @@ export function FicheComplete({ f, table, portrait, onModif }: {
   );
 }
 
+/**
+ * Champ numérique qui laisse taper librement (vide, « 7 ») et n'enregistre qu'une valeur entière dans les bornes ;
+ * il se recale en quittant le champ (anomalie R4 : le stress partait à 20 en tapant 7 après le 2 du minimum).
+ */
+function ChampNombre({ valeur, max, onValeur, label }: { valeur: number; max: number; onValeur: (n: number) => void; label: string }) {
+  const [texte, setTexte] = useState(String(valeur));
+  const [focus, setFocus] = useState(false);
+  return (
+    <input type="text" inputMode="numeric" pattern="[0-9]*" aria-label={label} value={focus ? texte : String(valeur)}
+      onFocus={(e) => { setFocus(true); setTexte(String(valeur)); e.currentTarget.select(); }}
+      onChange={(e) => {
+        const v = e.target.value.replace(/[^0-9]/g, '').slice(0, String(max).length);
+        setTexte(v);
+        if (v !== '' && Number(v) <= max) onValeur(Number(v));
+      }}
+      onBlur={() => { setFocus(false); if (texte === '' || Number(texte) > max) onValeur(borner(texte, 0, max)); }} />
+  );
+}
+
 /** « Modifier la fiche » : tout reste modifiable pour l'instant (décision de Marko, 7 déc.). */
 function Edition({ f, l, onModif, onFin }: { f: Fiche; l: Langue; onModif: (m: ModifFiche) => void; onFin: () => void }) {
   const [voirMot, setVoirMot] = useState(false);
   const nombre = (val: number, max: number, set: (n: number) => void, label: string) => (
-    <input type="number" inputMode="numeric" min={0} max={max} value={val} aria-label={label}
-      onChange={(e) => set(borner(e.target.value, 0, max))} />
+    <ChampNombre valeur={val} max={max} onValeur={set} label={label} />
   );
   const texte = (val: string, champ: 'titre' | 'prenom', label: string) => (
     <label className="champ">{label}<input value={val} maxLength={40} onChange={(e) => onModif({ [champ]: e.target.value })} /></label>

@@ -20,6 +20,12 @@ La fiche d'un PJ SHALL contenir son titre, son nom, son prénom, sa classe, sa r
 ### Requirement: Mise en page de la fiche
 La fiche SHALL tenir sur une seule page, sans onglets, dans cet ordre : bandeau ; portrait sur la moitié de la largeur avec la classe dessous et, à droite, titre, nom, prénom, High Score, crédits, picto matériel et journal, picto cerveau et TRAUMA, effets de panique ; sauvegardes ; PV, blessures et stress ; stats ; [+] et [–] ; compétences ; pupitre de jet ; armes ; derniers jets. Le texte du trauma MUST rester caché jusqu'à ce que le joueur touche TRAUMA ou lance un jet de panique.
 
+Il n'y a plus de boutons NORMAL / ACTION : toucher le portrait SHALL passer de l'état normal à l'état action et inversement (sauf en panique, où « Reprendre ses esprits » apparaît sous le portrait). Les compétences du PJ MUST rester lisibles hors du mode console. Dans l'écran matériel, les formulaires d'ajout d'objet et d'arme SHALL rester repliés derrière un « + » à côté de leur titre (recette du 12 déc. 2026).
+
+#### Scenario: Portrait normal / action
+- **WHEN** le PJ est en état normal et le joueur touche son portrait
+- **THEN** le portrait passe en état action, sur la fiche et sur le pion Miro
+
 #### Scenario: Trauma replié
 - **WHEN** le joueur ouvre la fiche
 - **THEN** il voit « TRAUMA » sans le texte, et le texte s'affiche quand il touche TRAUMA
@@ -51,3 +57,10 @@ Un petit bouton à droite du bandeau SHALL afficher la langue en cours (« FR »
 #### Scenario: Passer en anglais
 - **WHEN** le joueur touche « FR » à droite du bandeau
 - **THEN** le bouton affiche « EN », la fiche affiche « SAVES », « STATS », « SKILLS » et « Firearms +15 », et le choix est encore là à la prochaine ouverture
+
+### Requirement: Pion posé en glissant le portrait
+Dans le Comlink, le joueur SHALL pouvoir glisser le portrait de la fiche sur le tableau Miro : le pion du PJ est posé à l'endroit lâché, ou y est déplacé s'il existe déjà. Le bouton « Poser le pion » reste en secours.
+
+#### Scenario: Glisser le portrait
+- **WHEN** le Warden glisse le portrait de Strasius du Comlink vers le tableau
+- **THEN** le pion de Strasius apparaît là où il l'a lâché

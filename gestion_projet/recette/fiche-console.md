@@ -37,3 +37,16 @@ Chaque ligne vient d'un « Scenario » de `openspec/changes/fiche-console/specs/
 ## 2. Remarques libres
 
 (Écris ici tout le reste. Claude classera chaque remarque en **Anomalie** (corrigée avant l'archivage) ou **Évolution** (backlog).)
+
+## 3. Classement par Claude (12 déc. 2026, soir)
+
+| Remarque | Classement | Suite |
+| --- | --- | --- |
+| R2 : supprimer NORMAL / ACTION, toucher le portrait pour basculer ; poser le pion en glissant le portrait dans Miro | Évolution faite tout de suite | Corrigé (spec mise à jour). Le bouton « Poser le pion » reste en secours, discret. |
+| R4 : le stress part à 20 | **Anomalie** | Corrigé : les champs numériques laissaient le « 2 » du minimum devant le chiffre tapé (« 27 » → 20). Ils acceptent maintenant une saisie libre et se recalent en sortant du champ. |
+| R11 : pas sûr | Rien à corriger | Le jet est enregistré au moment d'ENTRÉE, avant les tubes : c'est garanti par le code. |
+| R12 : arme sans la compétence | Règle confirmée | Livre : sans la compétence, on lance sur Combat seul. Le pupitre le dit désormais : « (sans Armes à feu) → CIBLE 46 ». |
+| R16 : compétences visibles seulement pendant un jet | **Anomalie** | Corrigé : elles restent lisibles hors du mode console. |
+| R18 : à quoi sert la compétence de l'arme ? alléger la page | Évolution faite tout de suite | La compétence de l'arme est celle qui s'enfonce d'office à l'attaque (le libellé le dit). Formulaires objet et arme repliés derrière un « + » ; seule la note du journal reste ouverte. |
+
+À revérifier après fusion : R2, R4, R12, R16, R18. Puis archivage de fiche-console.

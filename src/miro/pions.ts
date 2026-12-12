@@ -64,18 +64,25 @@ async function pionsDuTableau(): Promise<{ img: Image; meta: MetaPion }[]> {
   return out;
 }
 
-/** Pose le pion au centre de la vue ; s'il existe déjà, centre la vue dessus. */
-export async function poserPion(p: Personnage, v: Visage): Promise<'cree' | 'existant'> {
+/**
+ * Pose le pion là où le portrait a été lâché (`ou`), sinon au centre de la vue.
+ * S'il existe déjà : lâché, il se déplace à cet endroit ; sinon la vue se centre dessus.
+ */
+export async function poserPion(p: Personnage, v: Visage, ou?: { x: number; y: number }): Promise<'cree' | 'existant'> {
   const existant = (await pionsDuTableau()).find((x) => x.meta.perso === p.id);
   if (existant) {
-    await miro.board.viewport.zoomTo(existant.img);
+    if (ou) {
+      existant.img.x = ou.x;
+      existant.img.y = ou.y;
+      await existant.img.sync();
+    } else await miro.board.viewport.zoomTo(existant.img);
     return 'existant';
   }
   const vp = await miro.board.viewport.get();
   const img = await miro.board.createImage({
     url: urlAbsolue(v.images[p.etat]),
-    x: vp.x + vp.width / 2,
-    y: vp.y + vp.height / 2,
+    x: ou?.x ?? vp.x + vp.width / 2,
+    y: ou?.y ?? vp.y + vp.height / 2,
     width: 128,
     title: p.nom,
   });

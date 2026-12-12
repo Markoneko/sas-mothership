@@ -90,6 +90,7 @@ const TXT = {
   ajouter: ['AJOUTER', 'ADD'],
   degats: ['Dégâts', 'Damage'],
   competence: ['Compétence', 'Skill'],
+  competenceArme: ['Compétence de l’arme (enfoncée d’office à l’attaque si le PJ l’a)', 'Weapon skill (pressed automatically on attack if the PC has it)'],
   aucune: ['aucune', 'none'],
   munitions: ['Munitions', 'Ammo'],
   chargeur: ['Chargeur', 'Magazine'],
@@ -116,6 +117,11 @@ const TXT = {
   legendeDebloque: ['débloquée par la sélection', 'unlocked by the selection'],
   consultation: ['Consultation seule : apprendre une compétence en jeu viendra plus tard.', 'Read only: learning a skill in play will come later.'],
   changerLangue: ['Passer en anglais', 'Switch to French'],
+  basculerPortrait: ['Toucher le portrait : normal / action', 'Tap the portrait: normal / action'],
+  glisserPortrait: ['Toucher : normal / action. Glisser sur le tableau : poser le pion', 'Tap: normal / action. Drag onto the board: place the token'],
+  sans: ['sans', 'without'],
+  ajouterObjet: ['Ajouter un objet', 'Add an item'],
+  ajouterArme: ['Ajouter une arme', 'Add a weapon'],
 } satisfies Record<string, [string, string]>;
 
 export type CleTexte = keyof typeof TXT;

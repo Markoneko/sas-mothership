@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import QRCode from 'qrcode';
 import { FicheComplete } from '../ui/FicheComplete';
@@ -145,14 +145,25 @@ function Comlink() {
     }
   }
 
-  async function poser() {
+  async function poser(ou?: { x: number; y: number }) {
     if (!p || !v) return;
     try {
-      setMessage((await poserPion(p, v)) === 'cree' ? 'Pion posé' : 'Pion déjà sur le tableau');
+      const r = await poserPion(p, v, ou);
+      setMessage(r === 'cree' ? 'Pion posé' : ou ? 'Pion déplacé' : 'Pion déjà sur le tableau');
     } catch {
       setMessage('Impossible de poser le pion');
     }
   }
+
+  // Glisser le portrait de la fiche sur le tableau pose (ou déplace) le pion (recette fiche-console, R2).
+  const poserRef = useRef(poser);
+  poserRef.current = poser;
+  useEffect(() => {
+    if (!miroOk) return;
+    const lacher = ({ x, y }: { x: number; y: number }) => { poserRef.current({ x, y }); };
+    miro.board.ui.on('drop', lacher);
+    return () => { miro.board.ui.off('drop', lacher); };
+  }, [miroOk]);
 
   // Le PJ choisi doit être un PJ du tableau.
   const pAffiche = p && liste.some((x) => x.id === p.id) ? p : null;
@@ -186,8 +197,8 @@ function Comlink() {
 
       {!creation && pAffiche && (
         <>
-          <FicheComplete f={pAffiche} table={tablePanique} portrait={v?.images[pAffiche.etat]} onModif={changer} />
-          <button className="btn" onClick={poser}>POSER LE PION</button>
+          <FicheComplete f={pAffiche} table={tablePanique} portrait={v?.images[pAffiche.etat]} glisser onModif={changer} />
+          <button className="btn discret" onClick={() => poser()}>POSER LE PION (ou glisse le portrait sur le tableau)</button>
           <div className="lien">
             <span className="note">Fiche téléphone de {pAffiche.nom}</span>
             <QR lien={lien} alt={`QR code de la fiche de ${pAffiche.nom}`} />
