@@ -26,8 +26,10 @@ Hors périmètre : création automatique (n° 7), sons (n° 55), catalogue d'éq
 ## Décisions de Marko (12 déc. 2026)
 
 1. **Tables** : on garde l'import Firebase par le Warden ; on verra à l'usage.
-2. **Prérequis** : Psychologie ← Linguistique, Zoologie ; Pathologie ← Zoologie, Botanique ; Médecine de terrain ← Zoologie ; Survie ← Botanique, Entraînement militaire ; Corps à corps ← Entraînement militaire, Débrouille, Athlétisme. Liste complète à valider dans `gestion_projet/arbre-competences.md`.
+2. **Prérequis** : Psychologie ← Linguistique, Zoologie ; Pathologie ← Zoologie, Botanique ; Médecine de terrain ← Zoologie ; Survie ← Botanique, Entraînement militaire ; Corps à corps ← Entraînement militaire, Débrouille, Athlétisme. Liste complète validée par Marko le 12 déc. (`gestion_projet/arbre-competences.md`).
 3. **Création interrompue** : on repart de zéro (le portrait se libère tout de suite).
+4. **Go** le 13 déc. 2026, après l'archivage de `fiche-console`.
+5. **Dés des tables** : lus comme dans le livre, lot de 0 à 9, trinket et patch de 00 à 99 ; les sommes de d10 (stats, PV, crédits) comptent le 0 comme 10.
 
 ## Capabilities
 

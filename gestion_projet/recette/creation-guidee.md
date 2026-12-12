@@ -1,0 +1,33 @@
+# Recette : création guidée
+
+Chaque ligne vient d'un « Scenario » de `openspec/changes/creation-guidee/specs/`. À tester sur le téléphone (`…/dev/mobile.html`) et dans le Comlink SAS-dev.
+
+**Avant de commencer** :
+1. Republier `firestore.rules` dans la console Firebase (nouvelle collection `tables`).
+2. Dans le Comlink, ligne « TABLES DU LIVRE (création) » → importer `tables-livre.json` (fichier dans les fichiers du projet, `sas-mothership/`, jamais dans le dépôt). Une seule fois pour toute la table.
+
+**Comment remplir** : `OK` ou `KO` dans *Résultat*, ce que tu as vu dans *Remarque*. Le reste en bas.
+
+## 1. À tester à la main
+
+| N° | Scénario | Comment tester | Résultat | Remarque |
+| --- | --- | --- | --- | --- |
+| R1 | Dossier de recrutement | « + NOUVEAU PJ » : le dossier vert des 4 classes s'affiche, puis COMMENCER | | |
+| R2 | Rappel en cours de création | À l'étape des compétences, touche le cerveau en haut à droite : le dossier s'affiche, FERMER te ramène sans rien perdre | | |
+| R3 | Dés de création | Étape 1 : touche les tubes de chaque stat (2d10 + 25), puis étape 2 pour les sauvegardes (2d10 + 10) | | |
+| R4 | Pas de relance | Retouche une ligne déjà lancée, ou fais RETOUR puis SUIVANT : la valeur ne change pas | | |
+| R5 | Mes propres dés | « J'AI LANCÉ MES PROPRES DÉS » : saisis une valeur pour une ligne pas encore lancée | | |
+| R6 | Marine | Choisis Marine : Combat +10, Corps +10, Peur +20 (en orange avec l'écart), 3 blessures max, trauma affiché | | |
+| R7 | Androïde / Scientifique | Choisis Androïde : choix de la stat à baisser de 10 ; Scientifique : stat à monter de 5 | | |
+| R8 | PV | Touche les tubes des PV (1d10 + 10) : SUIVANT ne s'active qu'après | | |
+| R9 | Budget du Marine | Compétences : Entraînement militaire et Athlétisme offertes ; prends Armes à feu : plus rien d'autre possible, SUIVANT actif | | |
+| R10 | Prérequis qui clignotent | Touche Commandement : Pilotage et Armes à feu clignotent en vert | | |
+| R11 | Retrait en cascade | Scientifique : Linguistique, Psychologie, Sophontologie ; retire Psychologie → Sophontologie part aussi | | |
+| R12 | Équipement | Étape 8 : lot, trinket, patch, crédits ligne par ligne ; les textes viennent des tables importées | | |
+| R13 | Tables absentes | (facultatif, avant l'import) l'étape 8 propose d'écrire l'équipement à la main et la création continue | | |
+| R14 | Création complète | Étape 9 : titre, nom, prénom, mot de sécurité, portrait, récapitulatif, CRÉER LE PJ → la fiche s'ouvre avec stats, compétences, équipement (Matériel), crédits, trinket, patch | | |
+| R15 | Création interrompue | ANNULER ou fermer la page en route : rien n'est créé, le portrait choisi redevient libre | | |
+
+## 2. Remarques libres
+
+(Écris ici tout le reste. Claude classera chaque remarque en **Anomalie** (corrigée avant l'archivage) ou **Évolution** (backlog).)

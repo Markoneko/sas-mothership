@@ -54,6 +54,17 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Tables du livre (lots, trinkets, patchs) : importées une fois par le Warden depuis le Comlink,
+    // lues par tous à la création d'un PJ (proposition creation-guidee).
+    match /tables/{table} {
+      allow get: if request.auth != null;
+      allow create, update: if request.auth != null && table == 'livre'
+        && request.resource.data.keys().hasOnly(['lots', 'trinkets', 'patchs'])
+        && request.resource.data.trinkets is list && request.resource.data.trinkets.size() == 100
+        && request.resource.data.patchs is list && request.resource.data.patchs.size() == 100;
+      allow list, delete: if false;
+    }
+
     // Anciennes données (parties de test, codes d'équipage) : abandonnées.
     match /parties/{document=**} {
       allow read, write: if false;

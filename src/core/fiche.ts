@@ -170,8 +170,9 @@ export function normaliserFiche(d: Partial<Fiche> & Pick<Fiche, 'nom' | 'visage'
 }
 
 /** Fiche d'un nouveau PJ, à la fin de la création. */
-export const nouvelleFiche = (c: Pick<Fiche, 'nom' | 'initiale' | 'visage' | 'motSecurite' | 'equipage' | 'joueur'>): Fiche =>
-  normaliserFiche(c);
+export const nouvelleFiche = (
+  c: Pick<Fiche, 'nom' | 'initiale' | 'visage' | 'motSecurite' | 'equipage' | 'joueur'>, extra: Partial<Fiche> = {},
+): Fiche => normaliserFiche({ ...extra, ...c, etat: 'normal', jets: [], highScore: 0 });
 
 /** Ajoute une note en tête du journal (les plus anciennes au-delà de NOTES_MAX sont oubliées). */
 export const ajouterNote = (journal: Note[], txt: string, maintenant: number = Date.now()): Note[] => {
