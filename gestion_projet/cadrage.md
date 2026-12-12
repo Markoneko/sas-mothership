@@ -63,3 +63,22 @@ Réponses de Marko au mini-cadrage (3 déc. 2026, soir) :
 3. **Plusieurs PJ par joueur** dans un même équipage : oui, c'est même conseillé (forte mortalité dans Mothership).
 4. **Mort de l'équipage** : déclarée par le Warden. La campagne est archivée, les PJ gardés (rien ne disparaît).
 5. **Tableau Miro** : plusieurs équipages possibles sur un même tableau, par exemple le temps qu'un joueur rejoigne un équipage.
+
+## Fiche et création de PJ (cadrage du 7 au 12 déc. 2026)
+
+Maquette : https://claude.ai/artifact/369BTAfbDUP4YNSUmzBWZg
+
+Réponses de Marko (7 déc.) :
+1. **Dés de création** : l'appli tire, le joueur peut saisir ses dés physiques. Pas de relance (invitation au minimaxage).
+2. **Compétences** : on suit l'arbre des compétences et les choix de classe du livre.
+3. **Tables du livre** (équipement de départ, trinkets, patchs) : dans Firebase, importées une seule fois par le Warden pour toute la table.
+4. **Fiche** : une seule page, sans onglets ; matériel et journal sur un écran à part.
+5. **Après la création** : tout reste modifiable pour l'instant.
+
+Mise en page de la fiche (7 et 12 déc.) :
+- En-tête : portrait sur la moitié de la largeur, classe dessous. À droite : titre, nom, prénom, High Score, crédits et un picto blanc « tablette » (matériel et journal). Puis un picto cerveau avec encéphalogramme (jet de panique), à gauche de « TRAUMA » : le texte du trauma ne s'affiche qu'en touchant TRAUMA ou pendant un jet de panique. Puis les effets de panique.
+- Ensuite : sauvegardes, PV / blessures / stress, stats, [+] / [–], compétences, pupitre de jet (tubes nixie, ligne de calcul, ENTRÉE), armes, dés libres, derniers jets.
+
+Jet en « mode console » (12 déc.) : toucher une source de jet (stat, sauvegarde, arme, cerveau) grise tout sauf les touches qui modifient le jet. Les touches s'enfoncent et changent de couleur ; toucher une autre source relâche la précédente. ENTRÉE lance les tubes nixie : chiffres vectoriels superposés, un seul allumé, grille hexagonale devant, environ 1,5 s de grésillement.
+
+Sons (touches, nixie) : souhaités, mais en dernier (backlog n° 55).
