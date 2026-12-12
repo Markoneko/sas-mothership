@@ -14,24 +14,24 @@ Chaque ligne vient d'un « Scenario » de `openspec/changes/fiche-console/specs/
 | N° | Scénario | Comment tester | Résultat | Remarque |
 | --- | --- | --- | --- | --- |
 | R1 | Fiche affichée | Ouvre la fiche : tout se lit sans défilement horizontal, sur le téléphone et dans le Comlink |ok | |
-| R2 | Mise en page | Ordre : bandeau, portrait (moitié) + classe dessous, à droite titre / nom / prénom / High Score / crédits / picto tablette, cerveau + TRAUMA, effets de panique ; puis sauvegardes, PV / blessures / stress, stats, [+] [–], compétences, pupitre, ENTRÉE, armes, derniers jets | | |
-| R3 | Trauma replié | « TRAUMA ▾ » sans texte ; le toucher affiche le texte | | |
-| R4 | Stress et minimum | Mets stress 7 et minimum 3 dans « Modifier la fiche » : la case STRESS affiche 7, « min 3 » | | |
-| R5 | Mot de sécurité | Modifier la fiche → mot de sécurité → VOIR / CACHER | | |
-| R6 | Jet simple | Touche Force (40) puis ENTRÉE : les tubes grésillent ~1,5 s puis se figent, verdict contre 40 | | |
-| R7 | Mode console | Touche Force : tout se grise sauf sources, [+] [–], compétences, ENTRÉE ; Force est enfoncée (orange) | | |
-| R8 | Changer de source | Force enfoncée, touche Combat : Force se relâche, le pupitre affiche « Combat 46 → CIBLE 46 » ; retouche Combat : sortie du mode console | | |
-| R9 | Compétence ajoutée | Combat enfoncé + Armes à feu → « CIBLE 61 » | | |
-| R10 | Avantage | [+] puis ENTRÉE : deux paires de tubes, la paire écartée s'éteint | | |
-| R11 | Le hasard d'abord | Lance un jet et ferme la page pendant le grésillement : à la réouverture, le jet est dans DERNIERS JETS | | |
-| R12 | Attaque avec une arme | Touche « Fusil d'assaut » : Armes à feu s'enfonce d'office, « Fusil d'assaut (Combat) 46 + Armes à feu 15 → CIBLE 61 » | | |
-| R13 | Jet de panique | Touche le cerveau : le texte du trauma s'affiche, pupitre « PANIQUE · d20 contre ton stress » ; ENTRÉE → SANG-FROID ou PANIQUE ! | | |
-| R14 | Panique obligatoire | Après un échec critique : message rouge, cerveau qui clignote, seules les touches cerveau et ENTRÉE marchent | | |
-| R15 | Repos | En panique, la touche REPOS apparaît sous le trauma ; REPRENDRE SES ESPRITS sous le portrait | | |
-| R16 | Compétence Expert | Modifier la fiche → Armes à feu : la fiche affiche « Armes à feu +15 » | | |
-| R17 | Arbre : prérequis | Picto arbre → Commandement : « Disponible », ✓ Armes à feu, Pilotage et Armes à feu clignotent en vert | | |
-| R18 | Matériel et journal | Picto tablette → ajoute un objet, une arme (± munitions), trinket, patch ; note « Carte d'accès niveau 2 » : elle arrive en tête avec sa date, sur le téléphone ET dans le Comlink | | |
-| R19 | Passer en anglais | Touche « FR » à droite du bandeau : « EN », la fiche affiche SAVES, STATS, SKILLS, « Firearms +15 » ; recharge la page : toujours en anglais | | |
+| R2 | Mise en page | Ordre : bandeau, portrait (moitié) + classe dessous, à droite titre / nom / prénom / High Score / crédits / picto tablette, cerveau + TRAUMA, effets de panique ; puis sauvegardes, PV / blessures / stress, stats, [+] [–], compétences, pupitre, ENTRÉE, armes, derniers jets |ok | on supprime les 2 bouton S : normal et action. a la place on switch l,illustratiom en cliquant dessus. enfin on met le pion sur miro en glissant l,illu dans miro.|
+| R3 | Trauma replié | « TRAUMA ▾ » sans texte ; le toucher affiche le texte | ok| |
+| R4 | Stress et minimum | Mets stress 7 et minimum 3 dans « Modifier la fiche » : la case STRESS affiche 7, « min 3 » |bloque. Le stress bloque sur 20 | |
+| R5 | Mot de sécurité | Modifier la fiche → mot de sécurité → VOIR / CACHER |OK | |
+| R6 | Jet simple | Touche Force (40) puis ENTRÉE : les tubes grésillent ~1,5 s puis se figent, verdict contre 40 |OK | |
+| R7 | Mode console | Touche Force : tout se grise sauf sources, [+] [–], compétences, ENTRÉE ; Force est enfoncée (orange) |OK | |
+| R8 | Changer de source | Force enfoncée, touche Combat : Force se relâche, le pupitre affiche « Combat 46 → CIBLE 46 » ; retouche Combat : sortie du mode console |OK | |
+| R9 | Compétence ajoutée | Combat enfoncé + Armes à feu → « CIBLE 61 » |OK | |
+| R10 | Avantage | [+] puis ENTRÉE : deux paires de tubes, la paire écartée s'éteint | OK| |
+| R11 | Le hasard d'abord | Lance un jet et ferme la page pendant le grésillement : à la réouverture, le jet est dans DERNIERS JETS | PAS SUR QUE cela fonctionne mais pas grave| |
+| R12 | Attaque avec une arme | Touche « Fusil d'assaut » : Armes à feu s'enfonce d'office, « Fusil d'assaut (Combat) 46 + Armes à feu 15 → CIBLE 61 » | le perso n,avait pas la competence arme a feu elle ne semble,est donc pas Coche. faut que,on voit pour cette regle sur quoi appliquer en cas de,absence de la comp Combat associé  | |
+| R13 | Jet de panique | Touche le cerveau : le texte du trauma s'affiche, pupitre « PANIQUE · d20 contre ton stress » ; ENTRÉE → SANG-FROID ou PANIQUE ! | ok| |
+| R14 | Panique obligatoire | Après un échec critique : message rouge, cerveau qui clignote, seules les touches cerveau et ENTRÉE marchent |ok | |
+| R15 | Repos | En panique, la touche REPOS apparaît sous le trauma ; REPRENDRE SES ESPRITS sous le portrait  | ok
+| R16 | Compétence Expert | Modifier la fiche → Armes à feu : la fiche affiche « Armes à feu +15 » | ok, mais les skills ne sont pas visibles em dehors d,un jet. il faut que les skills soient toujours visibles | |
+| R17 | Arbre : prérequis | Picto arbre → Commandement : « Disponible », ✓ Armes à feu, Pilotage et Armes à feu clignotent en vert |ok | |
+| R18 | Matériel et journal | Picto tablette → ajoute un objet, une arme (± munitions), trinket, patch ; note « Carte d'accès niveau 2 » : elle arrive en tête avec sa date, sur le téléphone ET dans le Comlink |ok juste a quoi sert l,ajouter des compétences a ce niveau la? on pourrait alleger la page en mettant un picto plus a côté du gear et weapon. pour alleger? on ne garde que le log a preremplir car ce seront la que les joueurs mettront des notes.  | |
+| R19 | Passer en anglais | Touche « FR » à droite du bandeau : « EN », la fiche affiche SAVES, STATS, SKILLS, « Firearms +15 » ; recharge la page : toujours en anglais | ok nickel| |
 | R20 | Mouvement réduit | (facultatif) Réglage « réduire les animations » du téléphone : les tubes s'affichent sans grésiller | | |
 
 ## 2. Remarques libres
