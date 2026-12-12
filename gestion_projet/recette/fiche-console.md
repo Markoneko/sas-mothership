@@ -13,7 +13,7 @@ Chaque ligne vient d'un « Scenario » de `openspec/changes/fiche-console/specs/
 
 | N° | Scénario | Comment tester | Résultat | Remarque |
 | --- | --- | --- | --- | --- |
-| R1 | Fiche affichée | Ouvre la fiche : tout se lit sans défilement horizontal, sur le téléphone et dans le Comlink | | |
+| R1 | Fiche affichée | Ouvre la fiche : tout se lit sans défilement horizontal, sur le téléphone et dans le Comlink |ok | |
 | R2 | Mise en page | Ordre : bandeau, portrait (moitié) + classe dessous, à droite titre / nom / prénom / High Score / crédits / picto tablette, cerveau + TRAUMA, effets de panique ; puis sauvegardes, PV / blessures / stress, stats, [+] [–], compétences, pupitre, ENTRÉE, armes, derniers jets | | |
 | R3 | Trauma replié | « TRAUMA ▾ » sans texte ; le toucher affiche le texte | | |
 | R4 | Stress et minimum | Mets stress 7 et minimum 3 dans « Modifier la fiche » : la case STRESS affiche 7, « min 3 » | | |
