@@ -25,10 +25,10 @@ Après un échec critique, la fiche SHALL proposer d'office le jet de panique, s
 - **THEN** la fiche affiche un bouton « JET DE PANIQUE » bien visible, et les autres boutons de jet sont grisés jusqu'à ce qu'il soit lancé
 
 ### Requirement: Jet de panique à la demande
-Le joueur SHALL pouvoir lancer un jet de panique à tout moment depuis la fiche, quand le Warden le demande.
+Le joueur SHALL pouvoir lancer un jet de panique à tout moment depuis la fiche, quand le Warden le demande, en touchant le picto cerveau puis ENTRÉE. Le jet passe par le mode console ([+] et [–] possibles, pas de compétence) et affiche le texte du trauma pendant le jet.
 
 #### Scenario: Demande du Warden
-- **WHEN** le joueur appuie sur « Jet de panique » sans échec critique en cours
+- **WHEN** le joueur appuie sur le picto cerveau puis sur ENTRÉE, sans échec critique en cours
 - **THEN** un jet de panique est lancé
 
 ### Requirement: Effet de panique
