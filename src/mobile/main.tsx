@@ -1,16 +1,15 @@
 import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import QRCode from 'qrcode';
-import { Portrait } from '../ui/Portrait';
-import { EtatPortrait } from '../ui/EtatPortrait';
 import { FicheComplete } from '../ui/FicheComplete';
 import { Bandeau } from '../ui/Bandeau';
 import { NouveauPJ } from '../ui/NouveauPJ';
 import { abonnements, usePJ } from '../ui/usePJ';
 import { lienBadge, nettoyerNom, normaliserInitiale } from '../core/equipage';
-import { chargerCatalogue, ETAT_LIBELLE, type Visage } from '../core/portraits';
+import { chargerCatalogue, type Visage } from '../core/portraits';
 import { firebaseConfigure } from '../data/firebase';
 import { creerJoueur, lireJoueurParId, majPersonnage, suivreMesPJ, type Joueur, type ModifFiche, type Personnage } from '../data/equipage';
+import '../ui/theme.css';
 import '../ui/comlink.css';
 
 // Téléphone (capacités « joueur » et « fiche-telephone ») :
@@ -66,9 +65,7 @@ function Fiche({ visages, joueur, mesPJ }: { visages: Map<string, Visage>; joueu
       <Bandeau p={p} equipage={equipage} membres={membres} pjs={joueur ? mesPJ : [p]}
         titrePJs={joueur ? `MES PJ · ${joueur.nom} (${[...joueur.initiales].join('.')}.)` : 'PJ'} joueur={joueur}
         onChoisirPJ={ouvrirPJ} onNouveauPJ={joueur ? () => aller({ j: joueur.id, nouveau: '1' }) : undefined} />
-      <div className="portrait-zone"><Portrait src={v?.images[p.etat]} alt={`${p.nom}, ${ETAT_LIBELLE[p.etat]}`} /></div>
-      <EtatPortrait etat={p.etat} stress={p.stress} stressMin={p.stressMin} motSecurite={p.motSecurite} onEtat={(etat) => changer({ etat })} />
-      <FicheComplete f={p} table={table} onModif={changer} />
+      <FicheComplete f={p} table={table} portrait={v?.images[p.etat]} onModif={changer} />
       {message && <p className="note">{message}</p>}
     </main>
   );

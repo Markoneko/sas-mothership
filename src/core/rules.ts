@@ -1,6 +1,7 @@
 // Règles de jet (capacité « jets »), d'après le Player's Survival Guide 1E, p. 18-20.
 import { d100 } from './dice';
 import { estStat, HISTORIQUE_MAX, libelleCarac, STRESS_MAX, STRESS_MIN, type CaracCle, type Fiche } from './fiche';
+import { bonusCompetence, competence as laCompetence } from './competences';
 
 /** Un jet de panique est à faire si le dernier jet est un échec critique. */
 export const paniqueAFaire = (f: Fiche): boolean => f.jets[0]?.panique === true;
@@ -73,24 +74,78 @@ export interface Jet {
   crit: boolean;
   /** Échec critique : jet de panique obligatoire. */
   panique: boolean;
+  /** Compétence ajoutée au jet (id). */
+  competence?: string;
+  /** Nom de l'arme, pour une attaque. */
+  arme?: string;
   /** Effets de panique tirés (jet de panique raté). */
   effets?: string[];
   /** Heure du jet (ms depuis 1970). */
   heure: number;
 }
 
+/** Source d'un jet en mode console : une stat, une sauvegarde, ou une arme (par sa place dans la liste). */
+export type Source = { type: 'carac'; cle: CaracCle } | { type: 'arme'; index: number };
+
+export interface JetPrepare {
+  cle: CaracCle;
+  nom: string;
+  valeur: number;
+  /** Compétence retenue (id), '' si aucune ou si le PJ ne l'a pas. */
+  competence: string;
+  bonus: number;
+  cible: number;
+  arme?: string;
+}
+
+export const valeurCarac = (f: Fiche, cle: CaracCle): number =>
+  estStat(cle) ? f.stats[cle as keyof Fiche['stats']] : f.sauvegardes[cle as keyof Fiche['sauvegardes']];
+
+/** Compétence enfoncée d'office quand on touche une arme : la sienne, si le PJ l'a. */
+export const competenceDeLArme = (f: Fiche, index: number): string => {
+  const c = f.armes[index]?.competence ?? '';
+  return c && f.competences.includes(c) ? c : '';
+};
+
+/**
+ * Calcul affiché par le pupitre : source + bonus de la compétence (seulement si le PJ l'a).
+ * Une arme = un jet de Combat. Renvoie null si la source n'existe plus.
+ */
+export function preparerJet(f: Fiche, source: Source, competence = ''): JetPrepare | null {
+  let cle: CaracCle = 'combat', nom: string, arme: string | undefined;
+  if (source.type === 'arme') {
+    const a = f.armes[source.index];
+    if (!a) return null;
+    arme = a.nom;
+    nom = `${a.nom} (${libelleCarac('combat')})`;
+  } else {
+    cle = source.cle;
+    nom = libelleCarac(cle);
+  }
+  const valeur = valeurCarac(f, cle);
+  const comp = competence && f.competences.includes(competence) && laCompetence(competence) ? competence : '';
+  const bonus = comp ? bonusCompetence(comp) : 0;
+  return { cle, nom, valeur, competence: comp, bonus, cible: valeur + bonus, ...(arme ? { arme } : {}) };
+}
+
+/** Lance le jet préparé par le pupitre. */
+export const lancerJetPrepare = (f: Fiche, p: JetPrepare, mode: RollMode, tirer: () => number = d100, maintenant: number = Date.now()) =>
+  lancerJet(f, p.cle, { mode, bonus: p.bonus, nom: p.nom, competence: p.competence, arme: p.arme }, tirer, maintenant);
+
 /** Lance un jet sur une stat ou une sauvegarde et renvoie les champs de la fiche à mettre à jour. */
 export function lancerJet(
-  f: Fiche, cle: CaracCle, opts: { mode: RollMode; bonus: number },
+  f: Fiche, cle: CaracCle, opts: { mode: RollMode; bonus: number; nom?: string; competence?: string; arme?: string },
   tirer: () => number = d100, maintenant: number = Date.now(),
 ): Pick<Fiche, 'jets' | 'stress' | 'stressEnTrop'> & { stressEnTropSur?: CaracCle } {
-  const valeur = estStat(cle) ? f.stats[cle as keyof Fiche['stats']] : f.sauvegardes[cle as keyof Fiche['sauvegardes']];
+  const valeur = valeurCarac(f, cle);
   const cible = valeur + opts.bonus;
   const des = opts.mode === 'normal' ? [tirer()] : [tirer(), tirer()];
   const r = des.map((n) => evalRoll(n, cible)).reduce((a, b) => pick(a, b, opts.mode));
   const jet: Jet = {
-    type: 'carac', cle, nom: libelleCarac(cle), valeur, bonus: opts.bonus, cible, mode: opts.mode,
+    type: 'carac', cle, nom: opts.nom ?? libelleCarac(cle), valeur, bonus: opts.bonus, cible, mode: opts.mode,
     des, n: r.n, ok: r.ok, crit: r.crit, panique: !r.ok && r.crit, heure: maintenant,
+    ...(opts.competence ? { competence: opts.competence } : {}),
+    ...(opts.arme ? { arme: opts.arme } : {}),
   };
   const jets = [jet, ...f.jets].slice(0, HISTORIQUE_MAX);
   if (r.ok) return { jets, stress: f.stress, stressEnTrop: f.stressEnTrop };

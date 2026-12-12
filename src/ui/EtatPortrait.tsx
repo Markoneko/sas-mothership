@@ -1,15 +1,15 @@
 import { useState } from 'react';
 import { motSecuriteOk } from '../core/fiche';
-import { ETAT_LIBELLE, type Etat } from '../core/portraits';
+import type { Etat } from '../core/portraits';
+import { t, useLangue } from './langue';
 
 /**
  * Boutons d'état du portrait, communs au Comlink et au téléphone (capacités « panique », « comlink »).
- * Pas de bouton Panique : la panique vient d'un jet de panique. En panique, « Reprendre ses esprits »
+ * Sous le portrait de la fiche. Pas de bouton Panique : la panique vient d'un jet de panique. En panique, « Reprendre ses esprits »
  * demande le mot de sécurité du PJ.
  */
-export function EtatPortrait(props: {
-  etat: Etat; stress: number; stressMin: number; motSecurite: string; onEtat: (e: Etat) => void;
-}) {
+export function EtatPortrait(props: { etat: Etat; motSecurite: string; onEtat: (e: Etat) => void }) {
+  const l = useLangue();
   const [fenetre, setFenetre] = useState(false);
   const [saisie, setSaisie] = useState('');
   const [refus, setRefus] = useState(false);
@@ -21,19 +21,16 @@ export function EtatPortrait(props: {
   return (
     <>
       {props.etat === 'panique' ? (
-        <button className="btn rouge-plein" onClick={reprendre}>REPRENDRE SES ESPRITS</button>
+        <button className="btn rouge-plein reprendre" onClick={reprendre}>{t(l, 'reprendre')}</button>
       ) : (
         <div className="etats">
           {(['normal', 'action'] as const).map((e) => (
             <button key={e} className={e === props.etat ? 'on' : ''} onClick={() => props.onEtat(e)}>
-              {ETAT_LIBELLE[e].toUpperCase()}
+              {t(l, e)}
             </button>
           ))}
         </div>
       )}
-      <div className="stress">
-        <div><span className="lab">STRESS / MIN</span><b>{props.stress}</b><span className="min"> / {props.stressMin}</span></div>
-      </div>
       {fenetre && (
         <div className="voile" role="dialog" aria-modal="true" aria-label="Mot de sécurité">
           <form className="safeword" onSubmit={(e) => { e.preventDefault(); valider(); }}>

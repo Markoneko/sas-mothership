@@ -1,160 +1,323 @@
 import { useState } from 'react';
 import {
-  CLASSES, SAUVEGARDES, STATS, borner, libelleCarac, retirerStressEnTrop,
+  CLASSES, SAUVEGARDES, STATS, borner, retirerStressEnTrop,
   type CaracCle, type ClasseCle, type Fiche,
 } from '../core/fiche';
-import { lancerPanique, lancerRepos, type TablePanique } from '../core/panique';
-import { BONUS, lancerJet, modeDuJet, paniqueAFaire, type Jet } from '../core/rules';
+import { bonusCompetence, COMPETENCES } from '../core/competences';
+import { lancerPanique, lancerRepos, pireSauvegarde, type TablePanique } from '../core/panique';
+import {
+  competenceDeLArme, lancerJetPrepare, modeDuJet, paniqueAFaire, preparerJet, valeurCarac, type Jet, type Source,
+} from '../core/rules';
 import type { ModifFiche } from '../data/equipage';
+import { Arbre } from './Arbre';
+import {
+  MotifHex, PictoArbre, PictoCerveau, PictoTablette, Pupitre, Touche, verdict,
+} from './Console';
+import { EtatPortrait } from './EtatPortrait';
+import { Materiel } from './Materiel';
+import { nomCarac, nomClasse, nomCompetence, t, traumaEn, useLangue, type Langue } from './langue';
+import './fiche.css';
 
-const heure = (ms: number) => new Date(ms).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+/** Source choisie en mode console : stat, sauvegarde, arme, jet de panique (cerveau) ou repos. */
+type Choix = Source | { type: 'panique' } | { type: 'repos' };
+const idChoix = (c: Choix | null): string =>
+  !c ? '' : c.type === 'carac' ? `carac:${c.cle}` : c.type === 'arme' ? `arme:${c.index}` : c.type;
 
-function LigneJet({ j }: { j: Jet }) {
+const heure = (l: Langue, ms: number) => new Date(ms).toLocaleTimeString(l === 'en' ? 'en-GB' : 'fr-FR', { hour: '2-digit', minute: '2-digit' });
+const deux = (n: number) => String(n).padStart(2, '0');
+
+/** Intitulé d'un jet de l'historique, traduit quand c'est possible. */
+function nomJet(l: Langue, j: Jet): string {
+  if (j.type === 'panique') return l === 'en' ? 'Panic' : 'Panique';
+  if (j.type === 'repos') return `${t(l, 'repos')} (${j.cle ? nomCarac(l, j.cle) : ''})`;
+  const base = j.arme ? `${j.arme} (${nomCarac(l, 'combat')})` : j.cle ? nomCarac(l, j.cle) : j.nom;
+  return j.competence ? `${base} + ${nomCompetence(l, j.competence)}` : base;
+}
+
+function LigneJet({ j, l }: { j: Jet; l: Langue }) {
   const mode = j.mode === 'avantage' ? ' [+]' : j.mode === 'desavantage' ? ' [–]' : '';
-  const dés = j.des.length > 1 && <small> ({j.des.map((d) => String(d).padStart(2, '0')).join(', ')})</small>;
-  if (j.type === 'panique') {
-    return (
-      <li className={j.ok ? 'ok' : 'ko'}>
-        <small>{heure(j.heure)}</small> <b>Panique</b>{mode} d20 {j.n} / stress {j.cible}{dés} · {j.ok ? 'Sang-froid' : 'PANIQUE'}
-        {j.effets?.map((e) => <span key={e} className="effet">{e}</span>)}
-      </li>
-    );
-  }
-  const verdict = j.ok ? (j.crit ? 'RÉUSSITE CRITIQUE' : 'Réussite') : j.crit ? 'ÉCHEC CRITIQUE' : 'Échec';
+  const des = j.des.length > 1 && <small> ({j.des.map(deux).join(', ')})</small>;
+  const contre = j.type === 'panique' ? `${t(l, 'contre')} ${t(l, 'stress').toLowerCase()} ${j.cible}` : `${t(l, 'contre')} ${j.cible}`;
   return (
     <li className={j.ok ? 'ok' : 'ko'}>
-      <small>{heure(j.heure)}</small> <b>{j.nom}</b>{mode} {String(j.n).padStart(2, '0')} / {j.cible}{dés} · {verdict}
-      {j.panique && <span className="alerte">Jet de panique obligatoire</span>}
+      <small>{heure(l, j.heure)}</small> <b>{nomJet(l, j)}</b>{mode} · {deux(j.n)} {contre}{des} · <span className="res">{verdict(l, j)}</span>
+      {j.effets?.map((e) => <span key={e} className="effet">{e}</span>)}
     </li>
   );
 }
 
-/** Fiche complète d'un PJ (capacités « fiche-personnage » et « jets »), commune au téléphone et au Comlink. */
-export function FicheComplete({ f, table, onModif }: {
-  f: Fiche; table: TablePanique | null; onModif: (m: ModifFiche) => void;
+/**
+ * Fiche d'un PJ sur une page, en mode console (capacités « fiche-personnage », « jets », « panique »),
+ * commune au téléphone et au Comlink. Toucher une source de jet grise le reste ; ENTRÉE tire, enregistre,
+ * puis les tubes nixie révèlent le résultat.
+ */
+export function FicheComplete({ f, table, portrait, onModif }: {
+  f: Fiche; table: TablePanique | null; portrait?: string; onModif: (m: ModifFiche) => void;
 }) {
-  const [edition, setEdition] = useState(false);
+  const l = useLangue();
+  const [vue, setVue] = useState<'fiche' | 'edition' | 'materiel' | 'arbre'>('fiche');
+  const [choix, setChoix] = useState<Choix | null>(null);
   const [avantage, setAvantage] = useState(false);
   const [desavantage, setDesavantage] = useState(false);
-  const [bonus, setBonus] = useState(0);
+  const [comp, setComp] = useState('');
+  const [lance, setLance] = useState<{ jet: Jet; id: number } | null>(null);
+  const [voirTrauma, setVoirTrauma] = useState(false);
   const [choixTrop, setChoixTrop] = useState<CaracCle | ''>('');
-  const [voirMot, setVoirMot] = useState(false);
 
-  const mode = modeDuJet(avantage, desavantage);
-  const raz = () => { setAvantage(false); setDesavantage(false); setBonus(0); };
-  const jeter = (cle: CaracCle) => { onModif(lancerJet(f, cle, { mode, bonus })); raz(); };
-  const paniquer = () => { onModif(lancerPanique(f, table, mode)); raz(); };
-  const reposer = () => { onModif(lancerRepos(f, mode)); raz(); };
+  if (vue === 'materiel') return <Materiel f={f} l={l} onModif={onModif} onRetour={() => setVue('fiche')} />;
+  if (vue === 'arbre') return <Arbre acquises={f.competences} l={l} onRetour={() => setVue('fiche')} />;
+  if (vue === 'edition') return <Edition f={f} l={l} onModif={onModif} onFin={() => setVue('fiche')} />;
+
   const aFaire = paniqueAFaire(f);
-  const bloque = f.stressEnTrop > 0 || aFaire;
+  const bloque = f.stressEnTrop > 0;
+  const enConsole = !!choix;
+  const pan = choix?.type === 'panique';
+  const repos = choix?.type === 'repos';
+  const avecCompetence = choix?.type === 'carac' || choix?.type === 'arme';
+  const mode = modeDuJet(avantage, desavantage);
 
+  /** Touche une source : l'enfonce, relâche la précédente ; retoucher la même quitte le mode console. */
+  function choisir(c: Choix) {
+    if (idChoix(c) === idChoix(choix)) { setChoix(null); setAvantage(false); setDesavantage(false); setComp(''); setLance(null); return; }
+    setChoix(c);
+    setLance(null);
+    if (c.type === 'arme') setComp(competenceDeLArme(f, c.index));
+    else if (c.type !== 'carac') setComp('');
+  }
+
+  const prepare = choix && (choix.type === 'carac' || choix.type === 'arme') ? preparerJet(f, choix, comp) : null;
+  const modeTxt = mode === 'avantage' ? ' · [+]' : mode === 'desavantage' ? ' · [–]' : '';
+  let ligne = t(l, 'choisirSource');
+  if (pan) ligne = t(l, 'paniqueLigne', { s: f.stress }) + modeTxt;
+  else if (repos) { const k = pireSauvegarde(f); ligne = t(l, 'reposLigne', { n: nomCarac(l, k), v: f.sauvegardes[k] }) + modeTxt; }
+  else if (prepare && choix) {
+    const src = choix.type === 'arme' ? `${prepare.arme} (${nomCarac(l, 'combat')})` : nomCarac(l, prepare.cle);
+    ligne = `${src} ${prepare.valeur}${prepare.competence ? ` + ${nomCompetence(l, prepare.competence)} ${prepare.bonus}` : ''}${modeTxt} → ${t(l, 'cible')} ${prepare.cible}`;
+  }
+
+  function entree() {
+    if (!choix || !entreeOk) return;
+    let modif: ModifFiche;
+    if (choix.type === 'panique') modif = lancerPanique(f, table, mode);
+    else if (choix.type === 'repos') modif = lancerRepos(f, mode);
+    else if (prepare) modif = lancerJetPrepare(f, prepare, mode);
+    else return;
+    onModif(modif);
+    setLance({ jet: modif.jets![0], id: Date.now() });
+    // [+], [–] et compétence se relâchent ; la source reste enfoncée pour relancer ou changer.
+    setAvantage(false); setDesavantage(false);
+  }
+
+  const traumaTexte = f.classe ? (l === 'en' ? traumaEn(f.classe) : CLASSES[f.classe].trauma) : '';
+  const traumaVisible = voirTrauma || pan;
+  const eteint = { className: `eteignable${enConsole ? ' eteint' : ''}`, inert: enConsole };
+  const peutJeter = !bloque && !aFaire;
+  const entreeOk = enConsole && !bloque && (!aFaire || pan);
+
+  const touchesCarac = (liste: typeof STATS | typeof SAUVEGARDES) => liste.map(([cle]) => (
+    <Touche key={cle} className="carac" on={idChoix(choix) === `carac:${cle}`} disabled={!peutJeter}
+      onClick={() => choisir({ type: 'carac', cle })}>
+      <span>{nomCarac(l, cle)}</span><b>{valeurCarac(f, cle)}</b>
+    </Touche>
+  ));
+
+  return (
+    <section className={`fiche${enConsole ? ' en-console' : ''}`}>
+      <MotifHex />
+      <div className="entete">
+        <div className="gauche">
+          <div {...eteint}>
+            <div className="grand-portrait">{portrait ? <img src={portrait} alt={f.nom} /> : <div className="vide">SIGNAL<br />ABSENT</div>}</div>
+            <div className="classe">{f.classe ? nomClasse(l, f.classe).toUpperCase() : t(l, 'sansClasse')}</div>
+            <EtatPortrait etat={f.etat} motSecurite={f.motSecurite} onEtat={(etat) => onModif({ etat })} />
+          </div>
+        </div>
+        <div className="droite">
+          <div {...eteint}>
+            <div className="identite">
+              {f.titre && <div><small>{t(l, 'titre')}</small><span className="moyen">{f.titre}</span></div>}
+              <div><small>{t(l, 'nom')}</small><span className="gros">{f.nom}</span></div>
+              {f.prenom && <div><small>{t(l, 'prenom')}</small><span className="moyen">{f.prenom}</span></div>}
+              <div className="chiffres">
+                <div><small>{t(l, 'highScore')}</small><span className="moyen">{f.highScore}</span></div>
+                <div><small>{t(l, 'credits')}</small><span className="moyen">{f.credits}</span></div>
+                <button type="button" className="touche picto" onClick={() => setVue('materiel')} aria-label={t(l, 'materielJournal')} title={t(l, 'materielJournal')}>
+                  <PictoTablette />
+                </button>
+              </div>
+            </div>
+          </div>
+          <div className="ligne-trauma">
+            <Touche rouge className={`picto cerveau${aFaire ? ' alerte' : ''}`} on={pan} disabled={bloque}
+              label={t(l, 'jetPanique')} onClick={() => choisir({ type: 'panique' })}>
+              <PictoCerveau />
+            </Touche>
+            <button type="button" className="bouton-trauma" onClick={() => setVoirTrauma(!voirTrauma)} aria-expanded={traumaVisible}>
+              {t(l, 'trauma')} {traumaVisible ? '▴' : '▾'}
+            </button>
+          </div>
+          {traumaVisible && <div className="texte-trauma">{traumaTexte || t(l, 'sansClasse')}</div>}
+          {f.etat === 'panique' && (
+            <Touche className="repos" on={repos} disabled={!peutJeter} onClick={() => choisir({ type: 'repos' })}>{t(l, 'repos')}</Touche>
+          )}
+          <div {...eteint}>
+            <div className="effets">
+              <small>{t(l, 'effets')}</small>
+              {f.conditions.length === 0 && <span className="aucun">{t(l, 'aucun')}</span>}
+              {f.conditions.map((c) => (
+                <span key={c} className="condition">{c}
+                  <button type="button" onClick={() => onModif({ conditions: f.conditions.filter((x) => x !== c) })} aria-label={`${t(l, 'retirer')} ${c}`}>×</button>
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {aFaire && <div className="trop"><p>{t(l, 'paniqueObligatoire')}</p></div>}
+      {bloque && (
+        <div className="trop">
+          <p>{t(l, 'stressTrop', { n: f.stressEnTrop })}</p>
+          <select value={choixTrop || f.stressEnTropSur || 'peur'} onChange={(e) => setChoixTrop(e.target.value as CaracCle)} aria-label={t(l, 'stressTrop', { n: f.stressEnTrop })}>
+            {[...STATS, ...SAUVEGARDES].map(([k]) => <option key={k} value={k}>{nomCarac(l, k)}</option>)}
+          </select>
+          <button className="btn" onClick={() => { onModif(retirerStressEnTrop(f, choixTrop || f.stressEnTropSur || 'peur')); setChoixTrop(''); }}>{t(l, 'valider')}</button>
+        </div>
+      )}
+
+      <h2>{t(l, 'sauvegardes')}</h2>
+      <div className="grille g3">{touchesCarac(SAUVEGARDES)}</div>
+
+      <div {...eteint}>
+        <div className="grille g3 jauges">
+          <div><small>{t(l, 'pv')}</small><b>{f.pv}</b><span> / {f.pvMax}</span><small>{t(l, 'max')}</small></div>
+          <div><small>{t(l, 'blessures')}</small><b>{f.blessures}</b><span> / {f.blessuresMax}</span><small>{t(l, 'max')}</small></div>
+          <div><small>{t(l, 'stress')}</small><b>{f.stress}</b><span> / 20</span><small>{t(l, 'min')} {f.stressMin}</small></div>
+        </div>
+      </div>
+
+      <h2>{t(l, 'stats')}</h2>
+      <div className="grille g4">{touchesCarac(STATS)}</div>
+
+      <div className="grille g2">
+        <Touche on={avantage} disabled={!enConsole} onClick={() => setAvantage(!avantage)}>{t(l, 'avantage')}</Touche>
+        <Touche on={desavantage} disabled={!enConsole} onClick={() => setDesavantage(!desavantage)}>{t(l, 'desavantage')}</Touche>
+      </div>
+
+      <div className="titre-competences">
+        <h2>{t(l, 'competences')}</h2>
+        <div {...eteint}>
+          <button type="button" className="touche picto arbre-lien" onClick={() => setVue('arbre')} aria-label={t(l, 'arbre')} title={t(l, 'arbre')}><PictoArbre /></button>
+        </div>
+      </div>
+      {f.competences.length === 0 && <p className="note">{t(l, 'aucuneCompetence')}</p>}
+      <div className="grille g3">
+        {f.competences.map((id) => (
+          <Touche key={id} className="competence" on={avecCompetence && comp === id} disabled={!avecCompetence}
+            onClick={() => setComp(comp === id ? '' : id)}>
+            {nomCompetence(l, id)}<br /><b>+{bonusCompetence(id)}</b>
+          </Touche>
+        ))}
+      </div>
+
+      <Pupitre lance={lance} ligne={ligne} pret={enConsole} l={l} />
+      <button type="button" className="touche entree" disabled={!entreeOk} onClick={entree}>{t(l, 'entree')}</button>
+
+      <h2>{t(l, 'armes')}</h2>
+      {f.armes.length === 0 && <p className="note">{t(l, 'aucuneArme')}</p>}
+      <div className="armes">
+        {f.armes.map((a, i) => (
+          <Touche key={`${a.nom}-${i}`} className="arme" on={idChoix(choix) === `arme:${i}`} disabled={!peutJeter}
+            onClick={() => choisir({ type: 'arme', index: i })}>
+            <span>{a.nom}</span><span>{a.degats}</span>
+            <small>{a.competence ? nomCompetence(l, a.competence) : ''}</small>
+            <small>{a.max > 0 ? `${a.munitions}/${a.max}` : '–'}</small>
+          </Touche>
+        ))}
+      </div>
+
+      <div {...eteint}>
+        {f.jets.length > 0 && (
+          <>
+            <h2>{t(l, 'derniersJets')}</h2>
+            <ol className="jets">{f.jets.map((j) => <LigneJet key={`${j.heure}-${j.type ?? 'carac'}-${j.cle ?? ''}`} j={j} l={l} />)}</ol>
+          </>
+        )}
+        <button type="button" className="btn discret modifier" onClick={() => setVue('edition')}>{t(l, 'modifier')}</button>
+      </div>
+    </section>
+  );
+}
+
+/** « Modifier la fiche » : tout reste modifiable pour l'instant (décision de Marko, 7 déc.). */
+function Edition({ f, l, onModif, onFin }: { f: Fiche; l: Langue; onModif: (m: ModifFiche) => void; onFin: () => void }) {
+  const [voirMot, setVoirMot] = useState(false);
   const nombre = (val: number, max: number, set: (n: number) => void, label: string) => (
     <input type="number" inputMode="numeric" min={0} max={max} value={val} aria-label={label}
       onChange={(e) => set(borner(e.target.value, 0, max))} />
   );
-
-  const carac = (liste: typeof STATS | typeof SAUVEGARDES, valeurs: Record<string, number>, champ: 'stats' | 'sauvegardes') => (
-    <div className="caracs" style={{ gridTemplateColumns: `repeat(${liste.length}, 1fr)` }}>
-      {liste.map(([cle, nom]) => edition ? (
-        <label key={cle} className="carac">
-          <span>{nom}</span>
-          {nombre(valeurs[cle], 99, (n) => onModif({ [champ]: { ...valeurs, [cle]: n } }), nom)}
-        </label>
-      ) : (
-        <button key={cle} className="carac" onClick={() => jeter(cle)} disabled={bloque}>
-          <span>{nom}</span><b>{valeurs[cle]}</b>
-        </button>
-      ))}
-    </div>
+  const texte = (val: string, champ: 'titre' | 'prenom', label: string) => (
+    <label className="champ">{label}<input value={val} maxLength={40} onChange={(e) => onModif({ [champ]: e.target.value })} /></label>
   );
-
-  const cible = choixTrop || f.stressEnTropSur || 'peur';
+  const basculer = (id: string) =>
+    onModif({ competences: f.competences.includes(id) ? f.competences.filter((x) => x !== id) : [...f.competences, id] });
 
   return (
-    <section className="fiche">
-      <div className="ligne">
-        <select value={f.classe} disabled={!edition} aria-label="Classe"
-          onChange={(e) => onModif({ classe: e.target.value as ClasseCle | '' })}>
-          <option value="">— Classe —</option>
-          {Object.entries(CLASSES).map(([k, c]) => <option key={k} value={k}>{c.nom}</option>)}
-        </select>
-        <label className="petit">HIGH SCORE {edition ? nombre(f.highScore, 999, (n) => onModif({ highScore: n }), 'High Score') : <b>{f.highScore}</b>}</label>
+    <section className="fiche edition">
+      <div className="entete-ecran">
+        <button type="button" className="touche retour" onClick={onFin}>{t(l, 'terminer')}</button>
+        <h2 className="titre-ecran">{f.nom}</h2>
       </div>
-      {f.classe && <p className="trauma"><span>TRAUMA</span> {CLASSES[f.classe].trauma}</p>}
-
-      <div className="ligne">
-        <label className="jauge">PV {edition ? <>{nombre(f.pv, f.pvMax, (n) => onModif({ pv: n }), 'PV')} / {nombre(f.pvMax, 99, (n) => onModif({ pvMax: n, pv: Math.min(f.pv, n) }), 'PV max')}</>
-          : <><b>{f.pv}</b> / {f.pvMax}</>}</label>
-        <label className="jauge">BLESSURES {edition ? <>{nombre(f.blessures, f.blessuresMax, (n) => onModif({ blessures: n }), 'Blessures')} / {nombre(f.blessuresMax, 9, (n) => onModif({ blessuresMax: n, blessures: Math.min(f.blessures, n) }), 'Blessures max')}</>
-          : <><b>{f.blessures}</b> / {f.blessuresMax}</>}</label>
+      <div className="grille g2">
+        {texte(f.titre, 'titre', t(l, 'titre'))}
+        {texte(f.prenom, 'prenom', t(l, 'prenom'))}
+      </div>
+      <div className="grille g3">
+        <label className="champ">{t(l, 'classe')}
+          <select value={f.classe} onChange={(e) => onModif({ classe: e.target.value as ClasseCle | '' })}>
+            <option value="">—</option>
+            {(Object.keys(CLASSES) as ClasseCle[]).map((k) => <option key={k} value={k}>{nomClasse(l, k)}</option>)}
+          </select>
+        </label>
+        <label className="champ">{t(l, 'highScore')}{nombre(f.highScore, 999, (n) => onModif({ highScore: n }), t(l, 'highScore'))}</label>
+        <label className="champ">{t(l, 'credits')}{nombre(f.credits, 9999999, (n) => onModif({ credits: n }), t(l, 'credits'))}</label>
       </div>
 
-      {edition && (
-        <div className="ligne">
-          <label className="jauge">STRESS {nombre(f.stress, 20, (n) => onModif({ stress: Math.max(f.stressMin, n) }), 'Stress')} / MIN {nombre(f.stressMin, 20, (n) => onModif({ stressMin: Math.max(2, n), stress: Math.max(f.stress, Math.max(2, n)) }), 'Stress minimum')}</label>
-          <label className="jauge">MOT DE SÉCURITÉ <input type={voirMot ? 'text' : 'password'} value={f.motSecurite} autoComplete="off" aria-label="Mot de sécurité"
-            onChange={(e) => onModif({ motSecurite: e.target.value })} />
-            <button type="button" className="voir" onClick={() => setVoirMot(!voirMot)}>{voirMot ? 'CACHER' : 'VOIR'}</button></label>
-        </div>
-      )}
+      <h2>{t(l, 'sauvegardes')}</h2>
+      <div className="grille g3">
+        {SAUVEGARDES.map(([k]) => <label key={k} className="champ">{nomCarac(l, k)}{nombre(f.sauvegardes[k], 99, (n) => onModif({ sauvegardes: { ...f.sauvegardes, [k]: n } }), nomCarac(l, k))}</label>)}
+      </div>
+      <div className="grille g3">
+        <label className="champ">{t(l, 'pv')} / {t(l, 'max')}
+          <span className="paire-champs">{nombre(f.pv, f.pvMax, (n) => onModif({ pv: n }), t(l, 'pv'))}{nombre(f.pvMax, 99, (n) => onModif({ pvMax: n, pv: Math.min(f.pv, n) }), `${t(l, 'pv')} ${t(l, 'max')}`)}</span></label>
+        <label className="champ">{t(l, 'blessures')} / {t(l, 'max')}
+          <span className="paire-champs">{nombre(f.blessures, f.blessuresMax, (n) => onModif({ blessures: n }), t(l, 'blessures'))}{nombre(f.blessuresMax, 9, (n) => onModif({ blessuresMax: n, blessures: Math.min(f.blessures, n) }), `${t(l, 'blessures')} ${t(l, 'max')}`)}</span></label>
+        <label className="champ">{t(l, 'stress')} / {t(l, 'min')}
+          <span className="paire-champs">{nombre(f.stress, 20, (n) => onModif({ stress: Math.max(f.stressMin, n) }), t(l, 'stress'))}{nombre(f.stressMin, 20, (n) => onModif({ stressMin: Math.max(2, n), stress: Math.max(f.stress, Math.max(2, n)) }), `${t(l, 'stress')} ${t(l, 'min')}`)}</span></label>
+      </div>
+      <h2>{t(l, 'stats')}</h2>
+      <div className="grille g4">
+        {STATS.map(([k]) => <label key={k} className="champ">{nomCarac(l, k)}{nombre(f.stats[k], 99, (n) => onModif({ stats: { ...f.stats, [k]: n } }), nomCarac(l, k))}</label>)}
+      </div>
+      <label className="champ">{t(l, 'motSecurite')}
+        <span className="ligne">
+          <input type={voirMot ? 'text' : 'password'} value={f.motSecurite} autoComplete="off" onChange={(e) => onModif({ motSecurite: e.target.value })} />
+          <button type="button" className="voir" onClick={() => setVoirMot(!voirMot)}>{voirMot ? t(l, 'cacher') : t(l, 'voir')}</button>
+        </span>
+      </label>
 
-      {aFaire && !edition && (
-        <div className="trop">
-          <p>Échec critique : jet de panique obligatoire.</p>
-          <button className="btn rouge-plein" onClick={paniquer}>JET DE PANIQUE</button>
-        </div>
-      )}
-
-      {!edition && (
-        <div className="options">
-          <button className={avantage ? 'on' : ''} onClick={() => setAvantage(!avantage)}>[+]</button>
-          <button className={desavantage ? 'on' : ''} onClick={() => setDesavantage(!desavantage)}>[–]</button>
-          {BONUS.map((b) => (
-            <button key={b} className={bonus === b ? 'on' : ''} onClick={() => setBonus(b)}>{b ? `+${b}` : '+0'}</button>
+      <h2>{t(l, 'competences')}</h2>
+      <p className="note">{t(l, 'competencesEdition')}</p>
+      {([1, 2, 3] as const).map((n) => (
+        <div key={n} className="grille g3">
+          {COMPETENCES.filter((c) => c.niveau === n).map((c) => (
+            <Touche key={c.id} className="competence" on={f.competences.includes(c.id)} onClick={() => basculer(c.id)}>
+              {nomCompetence(l, c.id)}<br /><b>+{bonusCompetence(c.id)}</b>
+            </Touche>
           ))}
         </div>
-      )}
-      <h2>STATS</h2>
-      {carac(STATS, f.stats, 'stats')}
-      <h2>SAUVEGARDES</h2>
-      {carac(SAUVEGARDES, f.sauvegardes, 'sauvegardes')}
-
-      {f.stressEnTrop > 0 && (
-        <div className="trop">
-          <p>Stress au maximum : retire {f.stressEnTrop} point{f.stressEnTrop > 1 ? 's' : ''} à une stat ou une sauvegarde.</p>
-          <select value={cible} onChange={(e) => setChoixTrop(e.target.value as CaracCle)} aria-label="Stat ou sauvegarde à baisser">
-            {[...STATS, ...SAUVEGARDES].map(([k]) => <option key={k} value={k}>{libelleCarac(k)}</option>)}
-          </select>
-          <button className="btn" onClick={() => { onModif(retirerStressEnTrop(f, cible)); setChoixTrop(''); }}>VALIDER</button>
-        </div>
-      )}
-
-      {f.conditions.length > 0 && (
-        <>
-          <h2>CONDITIONS</h2>
-          <ul className="conditions">
-            {f.conditions.map((c) => (
-              <li key={c}>{c}<button onClick={() => onModif({ conditions: f.conditions.filter((x) => x !== c) })} aria-label={`Retirer ${c}`}>×</button></li>
-            ))}
-          </ul>
-        </>
-      )}
-
-      {!edition && (
-        <div className="ligne">
-          <button className="btn moitie" onClick={paniquer} disabled={f.stressEnTrop > 0 || aFaire}>JET DE PANIQUE</button>
-          <button className="btn moitie" onClick={reposer} disabled={bloque}>REPOS</button>
-        </div>
-      )}
-
-      <button className="btn" onClick={() => setEdition(!edition)}>{edition ? 'TERMINER' : 'MODIFIER LA FICHE'}</button>
-
-      {f.jets.length > 0 && (
-        <>
-          <h2>DERNIERS JETS</h2>
-          <ol className="jets">{f.jets.map((j) => <LigneJet key={`${j.heure}-${j.type ?? 'carac'}-${j.cle ?? ''}`} j={j} />)}</ol>
-        </>
-      )}
+      ))}
+      <button type="button" className="btn" onClick={onFin}>{t(l, 'terminer')}</button>
     </section>
   );
 }
