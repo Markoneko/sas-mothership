@@ -27,8 +27,11 @@ Hors périmètre : création guidée (`creation-guidee`), sons (n° 55, en derni
 ## Questions pour Marko
 
 1. **Ordre** : je propose de coder d'abord cette fiche, puis la création guidée (qui se termine sur cette fiche). D'accord ?
-2. **Armes** : saisies à la main dans Matériel en attendant le catalogue (C équipement). Ça te va ?
-3. **Anciens PJ** : titre, prénom, crédits, compétences et armes arrivent vides ; le joueur les remplit dans « Modifier la fiche ». OK ?
+R-MP oui, en gros ce que l'on afait dans la maquete est bien
+3. **Armes** : saisies à la main dans Matériel en attendant le catalogue (C équipement). Ça te va ?
+Oui, mais on va vite s'ocuper du catalogue.
+4. **Anciens PJ** : titre, prénom, crédits, compétences et armes arrivent vides ; le joueur les remplit dans « Modifier la fiche ». OK?
+R-MP je pense que ce n'est pas besoin tous les anciens PJs etainet des tests, on va tous les remetre à jour pou rlibére les visuels de toutes façon 
 
 ## Capabilities
 
@@ -46,3 +49,4 @@ Hors périmètre : création guidée (`creation-guidee`), sons (n° 55, en derni
 - `src/ui` : `FicheComplete` réécrite (en-tête, mode console), nouveaux `Pupitre`, `TubeNixie`, `Materiel`, `Arbre`. Police « Nixie One » (Google Fonts, licence OFL).
 - `firestore.rules` : liste blanche des champs du PJ à compléter (à republier).
 - Estimation : environ 1,5 jour. Avec `creation-guidee`, on dépasse les 2 jours ETP visés : c'est à toi de dire si on garde les deux.
+R-MP, je pense que ce sera beaucoup moins, car nous avons fait l'essentile du travail, donc oui on garde le max, je m'éclate et j'ai du temps
