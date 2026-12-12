@@ -16,6 +16,7 @@ Cette proposition couvre la **fiche**. La création guidée suit dans `creation-
 - **Arbre des compétences** en consultation (picto arbre près de COMPÉTENCES) : statut, prérequis qui clignotent en vert, ce que la compétence débloque.
 - **Armes** : saisies à la main dans Matériel (nom, dégâts, compétence, munitions) et affichées sur la fiche ; toucher une arme prépare un jet de Combat avec sa compétence.
 - **Matériel et journal** (n° 9) : écran à part, liste d'objets, trinket, patch, notes datées.
+- **Langue FR / EN** : petit bouton à droite du bandeau, choix gardé sur l'appareil.
 
 Hors périmètre : création guidée (`creation-guidee`), sons (n° 55, en dernier), jet de dégâts et dés libres (n° 46), effets de panique avec durée (n° 49), apprentissage d'une compétence en jeu.
 
@@ -30,6 +31,8 @@ Hors périmètre : création guidée (`creation-guidee`), sons (n° 55, en derni
 2. **Armes** : saisies à la main dans Matériel pour l'instant ; le catalogue (C équipement) viendra vite après.
 3. **Anciens PJ** : pas de reprise ; ce sont des PJ de test, la base sera remise à zéro (ce qui libère aussi les portraits).
 4. **Charge** : on garde les deux propositions ; Marko pense que le gros du travail est déjà fait avec la maquette.
+5. **Arbre des compétences** : tous les liens validés par Marko (`gestion_projet/arbre-competences.md`, ✔︎ MP partout).
+6. **Langue** : un tout petit bouton FR / EN à droite du bandeau change la langue de l'interface. Dans ce changement : bandeau, fiche, matériel et journal, arbre (noms des compétences compris). Les autres écrans et les textes importés (table de panique) restent en français : backlog n° 56.
 
 ## Capabilities
 

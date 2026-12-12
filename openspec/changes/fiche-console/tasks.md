@@ -12,7 +12,8 @@
 - [ ] 2.2 Mode console : touches, grisé, pupitre, ENTRÉE (vérif : capture + test SAS-dev)
 - [ ] 2.3 `TubeNixie` et animation, paire écartée éteinte, mouvement réduit (vérif : capture)
 - [ ] 2.4 Matériel et journal ; armes ; arbre en consultation avec prérequis clignotants (vérif : captures)
-- [ ] 2.5 `firestore.rules` : nouveaux champs (vérif : relecture, republication par Marko)
+- [ ] 2.5 Bouton FR / EN à droite du bandeau ; textes du bandeau, de la fiche, du matériel et de l'arbre en deux langues (vérif : capture EN)
+- [ ] 2.6 `firestore.rules` : nouveaux champs (vérif : relecture, republication par Marko)
 
 ## 3. Vérification
 

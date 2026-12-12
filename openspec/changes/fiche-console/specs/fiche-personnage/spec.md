@@ -44,3 +44,10 @@ Un picto « tablette » à côté des crédits SHALL ouvrir un écran matériel 
 #### Scenario: Ajouter une note
 - **WHEN** le joueur écrit « Carte d'accès niveau 2 » dans le journal
 - **THEN** la note apparaît en tête du journal avec sa date, sur le téléphone et dans le Comlink
+
+### Requirement: Langue de l'interface
+Un petit bouton à droite du bandeau SHALL afficher la langue en cours (« FR » ou « EN ») et la changer au toucher. Le choix MUST être gardé sur l'appareil. Le bandeau, la fiche, l'écran matériel et journal et l'arbre des compétences (noms des compétences compris) SHALL suivre la langue choisie ; ce que le joueur a saisi (noms, notes, armes) et la table de panique importée restent tels quels.
+
+#### Scenario: Passer en anglais
+- **WHEN** le joueur touche « FR » à droite du bandeau
+- **THEN** le bouton affiche « EN », la fiche affiche « SAVES », « STATS », « SKILLS » et « Firearms +15 », et le choix est encore là à la prochaine ouverture
