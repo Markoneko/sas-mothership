@@ -1,0 +1,53 @@
+## MODIFIED Requirements
+
+### Requirement: Contenu de la fiche
+La fiche d'un PJ SHALL contenir son titre, son nom, son prénom, sa classe, sa réponse au trauma, son High Score, ses crédits, ses 4 stats (Force, Vitesse, Intellect, Combat), ses 3 sauvegardes (Santé mentale, Peur, Corps), ses PV actuels et max, ses blessures actuelles et max, son stress et son stress minimum, ses compétences, ses armes, ses conditions et son mot de sécurité, caché hors saisie. Le stress MUST s'afficher sous la forme « stress / minimum », les PV « PV / max » et les blessures « blessures / max ».
+
+#### Scenario: Fiche affichée
+- **WHEN** le joueur ouvre la fiche de son PJ sur le téléphone ou dans le Comlink
+- **THEN** il voit toutes ces valeurs sans défilement horizontal
+
+#### Scenario: Saisie du mot de sécurité
+- **WHEN** le joueur saisit son mot de sécurité et appuie sur « Voir »
+- **THEN** le mot s'affiche en clair, et redevient caché avec « Cacher »
+
+#### Scenario: Stress et minimum
+- **WHEN** le PJ a 7 de stress et un stress minimum de 3
+- **THEN** la fiche affiche « 7 / 3 » sous l'intitulé Stress / min
+
+## ADDED Requirements
+
+### Requirement: Mise en page de la fiche
+La fiche SHALL tenir sur une seule page, sans onglets, dans cet ordre : bandeau ; portrait sur la moitié de la largeur avec la classe dessous et, à droite, titre, nom, prénom, High Score, crédits, picto matériel et journal, picto cerveau et TRAUMA, effets de panique ; sauvegardes ; PV, blessures et stress ; stats ; [+] et [–] ; compétences ; pupitre de jet ; armes ; derniers jets. Le texte du trauma MUST rester caché jusqu'à ce que le joueur touche TRAUMA ou lance un jet de panique.
+
+#### Scenario: Trauma replié
+- **WHEN** le joueur ouvre la fiche
+- **THEN** il voit « TRAUMA » sans le texte, et le texte s'affiche quand il touche TRAUMA
+
+### Requirement: Compétences sur la fiche
+La fiche SHALL lister les compétences du PJ avec leur bonus : +10 pour une Formée, +15 pour une Expert, +20 pour une Maître. Le joueur SHALL pouvoir en ajouter ou en retirer dans « Modifier la fiche ».
+
+#### Scenario: Compétence Expert
+- **WHEN** le PJ a Armes à feu
+- **THEN** la fiche affiche « Armes à feu +15 »
+
+### Requirement: Arbre des compétences
+Depuis la fiche, le joueur SHALL pouvoir consulter l'arbre des compétences du livre. Toucher une compétence MUST afficher son bonus, si elle est acquise, disponible ou verrouillée, ses prérequis (ceux acquis cochés) et ce qu'elle débloque ; ses prérequis MUST clignoter en vert sur l'arbre. Il suffit d'un prérequis acquis pour qu'une compétence soit disponible.
+
+#### Scenario: Prérequis d'une Maître
+- **WHEN** le PJ a Armes à feu et touche Commandement dans l'arbre
+- **THEN** l'arbre indique « Disponible », coche Armes à feu, et Pilotage et Armes à feu clignotent en vert
+
+### Requirement: Matériel et journal
+Un picto « tablette » à côté des crédits SHALL ouvrir un écran matériel et journal : objets, armes (nom, dégâts, compétence, munitions), trinket, patch et notes datées, avec un retour vers la fiche.
+
+#### Scenario: Ajouter une note
+- **WHEN** le joueur écrit « Carte d'accès niveau 2 » dans le journal
+- **THEN** la note apparaît en tête du journal avec sa date, sur le téléphone et dans le Comlink
+
+### Requirement: Langue de l'interface
+Un petit bouton à droite du bandeau SHALL afficher la langue en cours (« FR » ou « EN ») et la changer au toucher. Le choix MUST être gardé sur l'appareil. Le bandeau, la fiche, l'écran matériel et journal et l'arbre des compétences (noms des compétences compris) SHALL suivre la langue choisie ; ce que le joueur a saisi (noms, notes, armes) et la table de panique importée restent tels quels.
+
+#### Scenario: Passer en anglais
+- **WHEN** le joueur touche « FR » à droite du bandeau
+- **THEN** le bouton affiche « EN », la fiche affiche « SAVES », « STATS », « SKILLS » et « Firearms +15 », et le choix est encore là à la prochaine ouverture

@@ -49,7 +49,8 @@ service cloud.firestore {
         && (request.resource.data.joueur == resource.data.get('joueur', '') || resource.data.get('joueur', '') == '')
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['etat', 'stress', 'maj', 'equipage', 'joueur',
           'classe', 'highScore', 'stats', 'sauvegardes', 'pv', 'pvMax', 'blessures', 'blessuresMax',
-          'jets', 'stressEnTrop', 'stressEnTropSur', 'stressMin', 'conditions', 'motSecurite']);
+          'jets', 'stressEnTrop', 'stressEnTropSur', 'stressMin', 'conditions', 'motSecurite',
+          'titre', 'prenom', 'credits', 'competences', 'armes', 'materiel', 'trinket', 'patch', 'journal']);
       allow delete: if false;
     }
 
@@ -79,6 +80,12 @@ service cloud.firestore {
         && (!('jets' in d) || (d.jets is list && d.jets.size() <= 10))
         && (!('pv' in d) || (d.pv is int && d.pv >= 0 && d.pv <= 99))
         && (!('blessures' in d) || (d.blessures is int && d.blessures >= 0 && d.blessures <= 9))
+        // Fiche console (12 déc. 2026) : compétences, armes, matériel et journal.
+        && (!('competences' in d) || (d.competences is list && d.competences.size() <= 42))
+        && (!('armes' in d) || (d.armes is list && d.armes.size() <= 12))
+        && (!('materiel' in d) || (d.materiel is list && d.materiel.size() <= 40))
+        && (!('journal' in d) || (d.journal is list && d.journal.size() <= 60))
+        && (!('credits' in d) || (d.credits is int && d.credits >= 0))
         && d.equipage is string && d.get('joueur', '') is string
         && d.nom is string && d.nom.size() > 0 && d.nom.size() <= 40;
     }

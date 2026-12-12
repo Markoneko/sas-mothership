@@ -2,6 +2,7 @@
 // Vocabulaire : gestion_projet/glossaire.md. Règles : Player's Survival Guide 1E.
 import type { Etat } from './portraits';
 import type { Jet } from './rules';
+import { competence, nettoyerCompetences } from './competences';
 
 export const STRESS_MIN = 2;
 export const STRESS_MAX = 20;
@@ -34,6 +35,29 @@ export const CLASSES = {
 } as const;
 export type ClasseCle = keyof typeof CLASSES;
 
+/** Arme saisie à la main dans Matériel (le catalogue viendra avec « C équipement »). */
+export interface Arme {
+  nom: string;
+  /** Dégâts, tels quels : « 2d10 », « 1d10+2 ». */
+  degats: string;
+  /** Compétence qui s'ajoute à l'attaque (id), '' si aucune. */
+  competence: string;
+  /** Munitions restantes et chargeur plein ; max 0 = arme sans munitions. */
+  munitions: number;
+  max: number;
+}
+
+/** Objet du matériel : nom et petite précision (« PA 3 », « x3 »). */
+export interface Objet { nom: string; detail: string }
+
+/** Note du journal, datée. */
+export interface Note { texte: string; heure: number }
+
+export const ARMES_MAX = 12;
+export const OBJETS_MAX = 40;
+export const NOTES_MAX = 60;
+export const TEXTE_MAX = 300;
+
 export interface Fiche {
   nom: string;
   /** Initiale du joueur qui tient ce PJ (« M »). */
@@ -55,6 +79,17 @@ export interface Fiche {
   /** '' tant que la classe n'est pas choisie. */
   classe: ClasseCle | '';
   highScore: number;
+  titre: string;
+  prenom: string;
+  credits: number;
+  /** Ids des compétences acquises (src/core/competences.ts). */
+  competences: string[];
+  armes: Arme[];
+  materiel: Objet[];
+  trinket: string;
+  patch: string;
+  /** Du plus récent au plus ancien. */
+  journal: Note[];
   stats: Record<StatCle, number>;
   sauvegardes: Record<SauvegardeCle, number>;
   pv: number;
@@ -79,6 +114,20 @@ export const borner = (v: unknown, min: number, max: number): number => {
   return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : min;
 };
 
+const texte = (v: unknown, max = 40): string => (typeof v === 'string' ? v.slice(0, max) : '');
+
+const lireArme = (a: Partial<Arme>): Arme => {
+  const max = borner(a.max ?? 0, 0, 999);
+  return {
+    nom: texte(a.nom), degats: texte(a.degats, 20),
+    competence: typeof a.competence === 'string' && competence(a.competence) ? a.competence : '',
+    munitions: borner(a.munitions ?? max, 0, max), max,
+  };
+};
+
+const liste = <T>(v: unknown, n: number, lire: (x: Partial<T>) => T, garder: (x: T) => boolean): T[] =>
+  (Array.isArray(v) ? v : []).filter((x) => typeof x === 'object' && x !== null).map((x) => lire(x as Partial<T>)).filter(garder).slice(0, n);
+
 /** Complète et borne une fiche lue dans la base : une ancienne fiche reçoit des valeurs par défaut. */
 export function normaliserFiche(d: Partial<Fiche> & Pick<Fiche, 'nom' | 'visage'>): Fiche {
   const stats = d.stats ?? ({} as Partial<Record<StatCle, number>>);
@@ -99,6 +148,15 @@ export function normaliserFiche(d: Partial<Fiche> & Pick<Fiche, 'nom' | 'visage'
     motSecurite: typeof d.motSecurite === 'string' ? d.motSecurite : '',
     classe: d.classe && d.classe in CLASSES ? d.classe : '',
     highScore: borner(d.highScore ?? 0, 0, 999),
+    titre: texte(d.titre),
+    prenom: texte(d.prenom),
+    credits: borner(d.credits ?? 0, 0, 9999999),
+    competences: nettoyerCompetences(d.competences),
+    armes: liste<Arme>(d.armes, ARMES_MAX, lireArme, (a) => !!a.nom),
+    materiel: liste<Objet>(d.materiel, OBJETS_MAX, (o) => ({ nom: texte(o.nom), detail: texte(o.detail, 20) }), (o) => !!o.nom),
+    trinket: texte(d.trinket, 80),
+    patch: texte(d.patch, 80),
+    journal: liste<Note>(d.journal, NOTES_MAX, (n) => ({ texte: texte(n.texte, TEXTE_MAX), heure: borner(n.heure ?? 0, 0, 9e15) }), (n) => !!n.texte),
     stats: Object.fromEntries(STATS.map(([k]) => [k, borner(stats[k] ?? 0, 0, 99)])) as Fiche['stats'],
     sauvegardes: Object.fromEntries(SAUVEGARDES.map(([k]) => [k, borner(sauv[k] ?? 0, 0, 99)])) as Fiche['sauvegardes'],
     pv: borner(d.pv ?? pvMax, 0, pvMax),
@@ -114,6 +172,12 @@ export function normaliserFiche(d: Partial<Fiche> & Pick<Fiche, 'nom' | 'visage'
 /** Fiche d'un nouveau PJ, à la fin de la création. */
 export const nouvelleFiche = (c: Pick<Fiche, 'nom' | 'initiale' | 'visage' | 'motSecurite' | 'equipage' | 'joueur'>): Fiche =>
   normaliserFiche(c);
+
+/** Ajoute une note en tête du journal (les plus anciennes au-delà de NOTES_MAX sont oubliées). */
+export const ajouterNote = (journal: Note[], txt: string, maintenant: number = Date.now()): Note[] => {
+  const t = txt.trim().slice(0, TEXTE_MAX);
+  return t ? [{ texte: t, heure: maintenant }, ...journal].slice(0, NOTES_MAX) : journal;
+};
 
 /** Nouveau stress après une variation, borné entre le stress minimum (2 par défaut) et 20. */
 export const stressBorne = (stress: number, delta: number, min: number = STRESS_MIN): number =>

@@ -1,15 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import QRCode from 'qrcode';
-import { Portrait } from '../ui/Portrait';
-import { EtatPortrait } from '../ui/EtatPortrait';
 import { FicheComplete } from '../ui/FicheComplete';
 import { Bandeau } from '../ui/Bandeau';
 import { NouveauPJ } from '../ui/NouveauPJ';
 import { abonnements, usePJ } from '../ui/usePJ';
 import { validerTable } from '../core/panique';
 import { lienBadge, lienTelephone, nettoyerNom, type Equipage } from '../core/equipage';
-import { chargerCatalogue, ETAT_LIBELLE, type Visage } from '../core/portraits';
+import { chargerCatalogue, type Visage } from '../core/portraits';
 import { firebaseConfigure } from '../data/firebase';
 import {
   creerEquipage, lireJoueurParId, majPersonnage, majTablePanique, suivreEquipage, suivreMembres, suivrePersonnage, suivreTablePanique,
@@ -17,6 +15,7 @@ import {
 } from '../data/equipage';
 import { ajouterPJTableau, dansMiro, equipageDuTableau, lierEquipage, pjsDuTableau, poserPion, surSelectionPion } from './pions';
 import { suivreTableau } from './synchro';
+import '../ui/theme.css';
 import '../ui/comlink.css';
 
 /** QR code d'un lien, aux couleurs du thème. */
@@ -187,11 +186,7 @@ function Comlink() {
 
       {!creation && pAffiche && (
         <>
-          <div className="portrait-zone">
-            <Portrait src={v?.images[pAffiche.etat]} alt={`${pAffiche.nom}, ${ETAT_LIBELLE[pAffiche.etat]}`} />
-          </div>
-          <EtatPortrait etat={pAffiche.etat} stress={pAffiche.stress} stressMin={pAffiche.stressMin} motSecurite={pAffiche.motSecurite} onEtat={(etat) => changer({ etat })} />
-          <FicheComplete f={pAffiche} table={tablePanique} onModif={changer} />
+          <FicheComplete f={pAffiche} table={tablePanique} portrait={v?.images[pAffiche.etat]} onModif={changer} />
           <button className="btn" onClick={poser}>POSER LE PION</button>
           <div className="lien">
             <span className="note">Fiche téléphone de {pAffiche.nom}</span>

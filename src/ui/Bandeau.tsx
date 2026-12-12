@@ -5,6 +5,7 @@ import {
   type Joueur, type Personnage,
 } from '../data/equipage';
 import { abonnements } from './usePJ';
+import { changerLangue, useLangue } from './langue';
 
 type Action = 'rattacher' | 'renommer' | 'disparaitre' | null;
 
@@ -26,6 +27,9 @@ export function Bandeau({ p, equipage, membres, pjs, titrePJs, joueur, warden = 
   onChoisirPJ: (id: string) => void;
   onNouveauPJ?: () => void;
 }) {
+  const l = useLangue();
+  const en = l === 'en';
+  const tr = (fr: string, anglais: string) => (en ? anglais : fr);
   const [ouvert, setOuvert] = useState(false);
   const [action, setAction] = useState<Action>(null);
   const [saisie, setSaisie] = useState('');
@@ -44,35 +48,35 @@ export function Bandeau({ p, equipage, membres, pjs, titrePJs, joueur, warden = 
 
   const fermer = () => { setOuvert(false); setAction(null); setSaisie(''); setMessage(''); };
   const ouvrir = (a: Action) => { setAction(a); setSaisie(''); setMessage(''); };
-  const agir = (f: () => Promise<unknown>) => f().then(fermer).catch(() => setMessage('Action refusée'));
+  const agir = (f: () => Promise<unknown>) => f().then(fermer).catch(() => setMessage(tr('Action refusée', 'Action refused')));
 
   async function valider() {
     try {
       if (action === 'rattacher' && joueur) {
         const id = idDepuisLien(saisie);
-        if (!id) { setMessage('Ce n’est pas un lien de PJ'); return; }
+        if (!id) { setMessage(tr('Ce n’est pas un lien de PJ', 'This is not a PC link')); return; }
         const r = await rattacherPJ(id, joueur.id);
-        if (r === 'introuvable') { setMessage('PJ introuvable'); return; }
-        if (r === 'deja') { setMessage('Ce PJ a déjà un joueur'); return; }
+        if (r === 'introuvable') { setMessage(tr('PJ introuvable', 'PC not found')); return; }
+        if (r === 'deja') { setMessage(tr('Ce PJ a déjà un joueur', 'This PC already has a player')); return; }
         onChoisirPJ(id);
         fermer();
       } else if (action === 'renommer' && equipage) {
         await renommerEquipage(equipage.id, saisie);
         fermer();
       } else if (action === 'disparaitre' && equipage) {
-        if (!confirmationDisparition(saisie, equipage.nom)) { setMessage('Nom différent : l’équipage reste actif'); return; }
+        if (!confirmationDisparition(saisie, equipage.nom)) { setMessage(tr('Nom différent : l’équipage reste actif', 'Different name: the crew stays active')); return; }
         await faireDisparaitre(equipage.id);
         fermer();
       }
     } catch {
-      setMessage('Action refusée');
+      setMessage(tr('Action refusée', 'Action refused'));
     }
   }
 
   const libelles: Record<Exclude<Action, null>, [string, string]> = {
-    rattacher: ['Colle le lien du PJ', 'RATTACHER'],
-    renommer: ['Nouveau nom de l’équipage', 'RENOMMER'],
-    disparaitre: [`Tape « ${equipage?.nom ?? ''} » pour confirmer`, 'FAIRE DISPARAÎTRE'],
+    rattacher: [tr('Colle le lien du PJ', 'Paste the PC link'), tr('RATTACHER', 'LINK')],
+    renommer: [tr('Nouveau nom de l’équipage', 'New crew name'), tr('RENOMMER', 'RENAME')],
+    disparaitre: [tr(`Tape « ${equipage?.nom ?? ''} » pour confirmer`, `Type “${equipage?.nom ?? ''}” to confirm`), tr('FAIRE DISPARAÎTRE', 'MAKE IT VANISH')],
   };
 
   return (
@@ -82,8 +86,12 @@ export function Bandeau({ p, equipage, membres, pjs, titrePJs, joueur, warden = 
           <h1>SAS//</h1>
           <span className="pj">{p ? p.nom : '—'}</span>
           <span className="sep">//</span>
-          <span className="equipage">{actif ? actif.nom : p ? 'libre' : (equipage?.nom ?? '')}</span>
+          <span className="equipage">{actif ? actif.nom : p ? tr('libre', 'free') : (equipage?.nom ?? '')}</span>
           <span className="fleche">{ouvert ? '▴' : '▾'}</span>
+        </button>
+        <button type="button" className="langue" onClick={() => changerLangue(en ? 'fr' : 'en')}
+          aria-label={en ? 'Switch to French' : 'Passer en anglais'} title={en ? 'Switch to French' : 'Passer en anglais'}>
+          {en ? 'EN' : 'FR'}
         </button>
       </header>
       {ouvert && (
@@ -93,29 +101,29 @@ export function Bandeau({ p, equipage, membres, pjs, titrePJs, joueur, warden = 
             <div className="actions">
               {pjs.map((x) => (
                 <button type="button" key={x.id} className={x.id === p?.id ? 'on' : ''} onClick={() => { onChoisirPJ(x.id); fermer(); }}>
-                  {x.nom}<small>{x.equipage ? (x.id === p?.id && actif ? actif.nom : 'embarqué') : 'libre'}</small>
+                  {x.nom}<small>{x.equipage ? (x.id === p?.id && actif ? actif.nom : tr('embarqué', 'aboard')) : tr('libre', 'free')}</small>
                 </button>
               ))}
             </div>
             {(onNouveauPJ || joueur) && !action && (
               <div className="deux">
-                {onNouveauPJ && <button type="button" className="btn" onClick={() => { onNouveauPJ(); fermer(); }}>+ NOUVEAU PJ</button>}
-                {joueur && <button type="button" className="btn discret" onClick={() => ouvrir('rattacher')}>RATTACHER UN PJ</button>}
+                {onNouveauPJ && <button type="button" className="btn" onClick={() => { onNouveauPJ(); fermer(); }}>{tr('+ NOUVEAU PJ', '+ NEW PC')}</button>}
+                {joueur && <button type="button" className="btn discret" onClick={() => ouvrir('rattacher')}>{tr('RATTACHER UN PJ', 'LINK A PC')}</button>}
               </div>
             )}
           </section>
 
           {p && actif && (
             <section>
-              <h2>ÉQUIPAGE · {actif.nom.toUpperCase()}</h2>
+              <h2>{tr('ÉQUIPAGE', 'CREW')} · {actif.nom.toUpperCase()}</h2>
               <ul className="membres">
                 {membres.map((m) => <li key={m.id} className={m.id === p.id ? 'moi' : ''}>{libelleMembre(m)}</li>)}
               </ul>
               {!action && (
                 <div className="actions">
-                  <button type="button" onClick={() => agir(() => embarquer(p.id, ''))}>Quitter l’équipage ({p.nom} redevient libre)</button>
-                  {warden && <button type="button" onClick={() => ouvrir('renommer')}>Renommer l’équipage (Warden)</button>}
-                  {warden && <button type="button" className="rouge" onClick={() => ouvrir('disparaitre')}>Faire disparaître l’équipage (Warden)</button>}
+                  <button type="button" onClick={() => agir(() => embarquer(p.id, ''))}>{tr(`Quitter l’équipage (${p.nom} redevient libre)`, `Leave the crew (${p.nom} becomes free)`)}</button>
+                  {warden && <button type="button" onClick={() => ouvrir('renommer')}>{tr('Renommer l’équipage (Warden)', 'Rename the crew (Warden)')}</button>}
+                  {warden && <button type="button" className="rouge" onClick={() => ouvrir('disparaitre')}>{tr('Faire disparaître l’équipage (Warden)', 'Make the crew vanish (Warden)')}</button>}
                 </div>
               )}
             </section>
@@ -123,8 +131,8 @@ export function Bandeau({ p, equipage, membres, pjs, titrePJs, joueur, warden = 
 
           {libre && !action && (
             <section>
-              <h2>EMBARQUER {p.nom.toUpperCase()}</h2>
-              {actifs.length === 0 && <p className="note">Aucun équipage actif : le Warden le crée depuis Miro.</p>}
+              <h2>{tr('EMBARQUER', 'BOARD')} {p.nom.toUpperCase()}</h2>
+              {actifs.length === 0 && <p className="note">{tr('Aucun équipage actif : le Warden le crée depuis Miro.', 'No active crew: the Warden creates it from Miro.')}</p>}
               <div className="actions">
                 {actifs.map((e) => <button type="button" key={e.id} onClick={() => agir(() => embarquer(p.id, e.id))}>{e.nom}</button>)}
               </div>
@@ -133,7 +141,7 @@ export function Bandeau({ p, equipage, membres, pjs, titrePJs, joueur, warden = 
 
           {warden && equipage?.statut === 'archive' && !action && (
             <div className="actions">
-              <button type="button" onClick={() => agir(() => reactiverEquipage(equipage.id))}>Réactiver « {equipage.nom} » (Warden)</button>
+              <button type="button" onClick={() => agir(() => reactiverEquipage(equipage.id))}>{tr(`Réactiver « ${equipage.nom} » (Warden)`, `Reactivate “${equipage.nom}” (Warden)`)}</button>
             </div>
           )}
 
@@ -144,7 +152,7 @@ export function Bandeau({ p, equipage, membres, pjs, titrePJs, joueur, warden = 
               </label>
               <div className="ligne">
                 <button className={`btn${action === 'disparaitre' ? ' rouge-plein' : ''}`} type="submit">{libelles[action][1]}</button>
-                <button className="btn discret" type="button" onClick={() => ouvrir(null)}>RETOUR</button>
+                <button className="btn discret" type="button" onClick={() => ouvrir(null)}>{tr('RETOUR', 'BACK')}</button>
               </div>
             </form>
           )}
