@@ -12,8 +12,8 @@ Chaque ligne vient d'un « Scenario » de `openspec/changes/creation-guidee/spec
 
 | N° | Scénario | Comment tester | Résultat | Remarque |
 | --- | --- | --- | --- | --- |
-| R1 | Dossier de recrutement | « + NOUVEAU PJ » : le dossier vert des 4 classes s'affiche, puis COMMENCER | | |
-| R2 | Rappel en cours de création | À l'étape des compétences, touche le cerveau en haut à droite : le dossier s'affiche, FERMER te ramène sans rien perdre | | |
+| R1 | Dossier de recrutement | « + NOUVEAU PJ » : le dossier vert des 4 classes s'affiche, puis COMMENCER |ok | |
+| R2 | Rappel en cours de création | À l'étape des compétences, touche le cerveau en haut à droite : le dossier s'affiche, FERMER te ramène sans rien perdre |ok | le bouton de fermeture en bas est difficilement accessible sur certains navigateurs |
 | R3 | Dés de création | Étape 1 : touche les tubes de chaque stat (2d10 + 25), puis étape 2 pour les sauvegardes (2d10 + 10) | | |
 | R4 | Pas de relance | Retouche une ligne déjà lancée, ou fais RETOUR puis SUIVANT : la valeur ne change pas | | |
 | R5 | Mes propres dés | « J'AI LANCÉ MES PROPRES DÉS » : saisis une valeur pour une ligne pas encore lancée | | |
@@ -31,3 +31,8 @@ Chaque ligne vient d'un « Scenario » de `openspec/changes/creation-guidee/spec
 ## 2. Remarques libres
 
 (Écris ici tout le reste. Claude classera chaque remarque en **Anomalie** (corrigée avant l'archivage) ou **Évolution** (backlog).)
+
+il faudrait ajouter la liste d,équipement standard pour permettre de choisir des éléments pre remplissage.
+il faudrait une confirmation pour supprimer des éléments de,équipement
+il faudrait que l,armure apparaisse aussi sous l,armement
+enfin pendant la création les compétences non prises sont trop foncees on a du mal à lire.
