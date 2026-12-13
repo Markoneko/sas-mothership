@@ -29,7 +29,7 @@ function Supprimer({ l, label, onOui }: { l: Langue; label: string; onOui: () =>
 
 /** Matériel et journal (capacité « fiche-personnage ») : objets, armes, trinket, patch, notes datées. */
 export function Materiel({ f, l, onModif, onRetour }: { f: Fiche; l: Langue; onModif: (m: ModifFiche) => void; onRetour: () => void }) {
-  const [objet, setObjet] = useState({ nom: '', detail: '' });
+  const [objet, setObjet] = useState({ nom: '', detail: '', pa: '' });
   const [arme, setArme] = useState<Arme>(ARME_VIDE);
   const [note, setNote] = useState('');
   const [trinket, setTrinket] = useState(f.trinket);
@@ -44,8 +44,11 @@ export function Materiel({ f, l, onModif, onRetour }: { f: Fiche; l: Langue; onM
 
   const ajouterObjet = () => {
     if (!objet.nom.trim()) return;
-    onModif({ materiel: [...f.materiel, { nom: objet.nom.trim(), detail: objet.detail.trim() }].slice(0, OBJETS_MAX) });
-    setObjet({ nom: '', detail: '' });
+    // Une armure garde ses points d'armure dans la précision (« PA 7 ») : elle s'affiche alors sous les armes.
+    const pa = Number(objet.pa);
+    const detail = [pa > 0 ? `PA ${pa}` : '', objet.detail.trim()].filter(Boolean).join(' · ').slice(0, 20);
+    onModif({ materiel: [...f.materiel, { nom: objet.nom.trim(), detail }].slice(0, OBJETS_MAX) });
+    setObjet({ nom: '', detail: '', pa: '' });
     setOuvert('');
   };
   const ajouterArme = () => {
@@ -75,7 +78,9 @@ export function Materiel({ f, l, onModif, onRetour }: { f: Fiche; l: Langue; onM
       </ul>
       {ouvert === 'objet' && <form className="ajout" onSubmit={(e) => { e.preventDefault(); ajouterObjet(); }}>
         <input placeholder={t(l, 'objet')} value={objet.nom} maxLength={40} onChange={(e) => setObjet({ ...objet, nom: e.target.value })} />
-        <input className="court" placeholder={t(l, 'detail')} value={objet.detail} maxLength={20} onChange={(e) => setObjet({ ...objet, detail: e.target.value })} />
+        <input className="court" placeholder={t(l, 'detail')} value={objet.detail} maxLength={12} onChange={(e) => setObjet({ ...objet, detail: e.target.value })} />
+        <input className="pa" inputMode="numeric" placeholder="PA" aria-label={t(l, 'pointsArmure')} title={t(l, 'pointsArmure')} value={objet.pa}
+          onChange={(e) => setObjet({ ...objet, pa: e.target.value.replace(/[^0-9]/g, '').slice(0, 2) })} />
         <button className="btn" type="submit">{t(l, 'ajouter')}</button>
       </form>}
 

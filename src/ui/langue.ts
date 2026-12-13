@@ -124,6 +124,7 @@ const TXT = {
   oui: ['OUI', 'YES'],
   non: ['non', 'no'],
   armure: ['ARMURE', 'ARMOR'],
+  pointsArmure: ['Points d’armure (si c’est une armure)', 'Armor points (if it is armor)'],
   ajouterObjet: ['Ajouter un objet', 'Add an item'],
   ajouterArme: ['Ajouter une arme', 'Add a weapon'],
 } satisfies Record<string, [string, string]>;

@@ -167,3 +167,5 @@ button.grand-portrait:disabled { cursor: default; }
 .armures { display: grid; gap: 6px; }
 .armures > div { border: 1px solid var(--ln); padding: 6px 8px; display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
 .armures b { color: var(--amb); font-weight: normal; flex: none; }
+.ajout input.pa { width: 3.5em; flex: none; text-align: center; }
+.ajout input.court { width: 6em; }
