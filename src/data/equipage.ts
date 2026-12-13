@@ -52,6 +52,8 @@ export async function suivreMembres(equipageId: string, rappel: (p: Personnage[]
  */
 export async function creerPersonnage(
   persoId: string, c: Pick<Fiche, 'nom' | 'initiale' | 'visage' | 'motSecurite' | 'equipage' | 'joueur'>,
+  /** Ce que la création guidée a rempli (stats, classe, compétences, équipement…). */
+  extra: Partial<Fiche> = {},
 ): Promise<boolean> {
   const db = await base();
   return runTransaction(db, async (t) => {
@@ -59,7 +61,7 @@ export async function creerPersonnage(
     const r = (await t.get(ref)).data() as Reservation | undefined;
     if (!visageLibre(r, Date.now(), persoId)) return false;
     t.set(ref, { personnage: persoId, reserve: Date.now(), pris: true });
-    t.set(doc(db, 'personnages', persoId), { ...nouvelleFiche(c), cree: serverTimestamp(), maj: serverTimestamp() });
+    t.set(doc(db, 'personnages', persoId), { ...nouvelleFiche(c, extra), cree: serverTimestamp(), maj: serverTimestamp() });
     return true;
   });
 }

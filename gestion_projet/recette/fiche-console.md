@@ -49,4 +49,4 @@ Chaque ligne vient d'un « Scenario » de `openspec/changes/fiche-console/specs/
 | R16 : compétences visibles seulement pendant un jet | **Anomalie** | Corrigé : elles restent lisibles hors du mode console. |
 | R18 : à quoi sert la compétence de l'arme ? alléger la page | Évolution faite tout de suite | La compétence de l'arme est celle qui s'enfonce d'office à l'attaque (le libellé le dit). Formulaires objet et arme repliés derrière un « + » ; seule la note du journal reste ouverte. |
 
-À revérifier après fusion : R2, R4, R12, R16, R18. Puis archivage de fiche-console.
+Revérifié par Marko le 13 déc. (PR #25) : R2 (glisser OK sur ordinateur, pas sur tablette : bouton « Poser le pion » en secours), R4, R12, R16, R18 OK. fiche-console archivé.

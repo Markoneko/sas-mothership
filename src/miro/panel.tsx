@@ -3,9 +3,11 @@ import { createRoot } from 'react-dom/client';
 import QRCode from 'qrcode';
 import { FicheComplete } from '../ui/FicheComplete';
 import { Bandeau } from '../ui/Bandeau';
-import { NouveauPJ } from '../ui/NouveauPJ';
+import { Creation } from '../ui/Creation';
 import { abonnements, usePJ } from '../ui/usePJ';
 import { validerTable } from '../core/panique';
+import { validerTablesLivre } from '../core/creation';
+import { importerTablesLivre, lireTablesLivre } from '../data/tables';
 import { lienBadge, lienTelephone, nettoyerNom, type Equipage } from '../core/equipage';
 import { chargerCatalogue, type Visage } from '../core/portraits';
 import { firebaseConfigure } from '../data/firebase';
@@ -68,6 +70,7 @@ function Comlink() {
   const [nomEquipage, setNomEquipage] = useState('');
   const [table, setTable] = useState<ReturnType<typeof validerTable> | null>(null);
   const [message, setMessage] = useState('');
+  const [tablesLivre, setTablesLivre] = useState<boolean | null>(null);
   const miroOk = dansMiro();
   const fbOk = firebaseConfigure();
   const { p, equipage, membres } = usePJ(id);
@@ -145,6 +148,25 @@ function Comlink() {
     }
   }
 
+  // Tables du livre : importées une fois pour toute la table, utilisées par la création guidée.
+  useEffect(() => {
+    if (!fbOk) return;
+    lireTablesLivre().then((t) => setTablesLivre(!!t)).catch(() => setTablesLivre(null));
+  }, [fbOk]);
+
+  async function importerLivre(fichier: File | undefined) {
+    if (!fichier) return;
+    try {
+      const t = validerTablesLivre(JSON.parse(await fichier.text()));
+      if (typeof t === 'string') { setMessage(`Import refusé : ${t}`); return; }
+      await importerTablesLivre(t);
+      setTablesLivre(true);
+      setMessage('Tables du livre importées');
+    } catch {
+      setMessage('Import refusé : fichier illisible');
+    }
+  }
+
   async function poser(ou?: { x: number; y: number }) {
     if (!p || !v) return;
     try {
@@ -184,7 +206,7 @@ function Comlink() {
       {miroOk && !fbOk && <p className="note">Base de données non configurée.</p>}
 
       {creation && (
-        <NouveauPJ catalogue={[...visages.values()]}
+        <Creation catalogue={[...visages.values()]}
           onCree={cree} onAnnuler={() => setCreation(false)} />
       )}
 
@@ -215,6 +237,12 @@ function Comlink() {
           </label>
           <Badges membres={pjs} />
         </>
+      )}
+      {miroOk && fbOk && !creation && (
+        <label className="import note">
+          TABLES DU LIVRE (création) : {tablesLivre ? 'importées' : 'absentes'} · <span className="lienimport">importer un fichier</span>
+          <input type="file" accept="application/json,.json" hidden onChange={(e) => { importerLivre(e.target.files?.[0]); e.target.value = ''; }} />
+        </label>
       )}
       {miroOk && fbOk && equipageId !== undefined && !creation && (!equipageId || disparu) && (
         <form className="nouveau-pj" onSubmit={(e) => { e.preventDefault(); creerEquipageTableau(); }}>

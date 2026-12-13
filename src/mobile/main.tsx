@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import QRCode from 'qrcode';
 import { FicheComplete } from '../ui/FicheComplete';
 import { Bandeau } from '../ui/Bandeau';
-import { NouveauPJ } from '../ui/NouveauPJ';
+import { Creation } from '../ui/Creation';
 import { abonnements, usePJ } from '../ui/usePJ';
 import { lienBadge, nettoyerNom, normaliserInitiale } from '../core/equipage';
 import { chargerCatalogue, type Visage } from '../core/portraits';
@@ -85,7 +85,7 @@ function Badge({ catalogue, joueur, mesPJ }: { catalogue: Visage[]; joueur: Joue
         </div>
       )}
       {creation && (
-        <NouveauPJ catalogue={catalogue} joueur={joueur} onCree={ouvrirPJ}
+        <Creation catalogue={catalogue} joueur={joueur} onCree={ouvrirPJ}
           onAnnuler={mesPJ.length ? () => aller({ j: joueur.id }) : undefined} />
       )}
       <CarteBadge joueur={joueur} />
@@ -131,7 +131,7 @@ function Accueil({ catalogue }: { catalogue: Visage[] }) {
           {message && <p className="refus">{message}</p>}
         </form>
       )}
-      {mode === 'sans' && <NouveauPJ catalogue={catalogue} onCree={(id) => aller({ pj: id })} onAnnuler={() => setMode('choix')} />}
+      {mode === 'sans' && <Creation catalogue={catalogue} onCree={(id) => aller({ pj: id })} onAnnuler={() => setMode('choix')} />}
     </main>
   );
 }
