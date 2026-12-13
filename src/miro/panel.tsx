@@ -7,7 +7,8 @@ import { Creation } from '../ui/Creation';
 import { abonnements, usePJ } from '../ui/usePJ';
 import { validerTable } from '../core/panique';
 import { validerTablesLivre } from '../core/creation';
-import { importerTablesLivre, lireTablesLivre } from '../data/tables';
+import { importerCatalogue, importerTablesLivre, lireCatalogue, lireTablesLivre } from '../data/tables';
+import { validerCatalogue } from '../core/equipement';
 import { lienBadge, lienTelephone, nettoyerNom, type Equipage } from '../core/equipage';
 import { chargerCatalogue, type Visage } from '../core/portraits';
 import { firebaseConfigure } from '../data/firebase';
@@ -71,6 +72,7 @@ function Comlink() {
   const [table, setTable] = useState<ReturnType<typeof validerTable> | null>(null);
   const [message, setMessage] = useState('');
   const [tablesLivre, setTablesLivre] = useState<boolean | null>(null);
+  const [catalogue, setCatalogue] = useState<string>('');
   const miroOk = dansMiro();
   const fbOk = firebaseConfigure();
   const { p, equipage, membres } = usePJ(id);
@@ -152,7 +154,23 @@ function Comlink() {
   useEffect(() => {
     if (!fbOk) return;
     lireTablesLivre().then((t) => setTablesLivre(!!t)).catch(() => setTablesLivre(null));
+    lireCatalogue().then((c) => setCatalogue(c ? `${c.armes.length} armes, ${c.armures.length} armures, ${c.objets.length} objets` : ''));
   }, [fbOk]);
+
+  /** Catalogue d'équipement du livre : importé une fois pour toute la table (proposition catalogue-equipement). */
+  async function importerEquipement(fichier: File | undefined) {
+    if (!fichier) return;
+    try {
+      const c = validerCatalogue(JSON.parse(await fichier.text()));
+      if (typeof c === 'string') { setMessage(`Import refusé : ${c}`); return; }
+      await importerCatalogue(c);
+      const n = `${c.armes.length} armes, ${c.armures.length} armures, ${c.objets.length} objets`;
+      setCatalogue(n);
+      setMessage(`Catalogue importé : ${n}`);
+    } catch {
+      setMessage('Import refusé : fichier illisible');
+    }
+  }
 
   async function importerLivre(fichier: File | undefined) {
     if (!fichier) return;
@@ -242,6 +260,12 @@ function Comlink() {
         <label className="import note">
           TABLES DU LIVRE (création) : {tablesLivre ? 'importées' : 'absentes'} · <span className="lienimport">importer un fichier</span>
           <input type="file" accept="application/json,.json" hidden onChange={(e) => { importerLivre(e.target.files?.[0]); e.target.value = ''; }} />
+        </label>
+      )}
+      {miroOk && fbOk && !creation && (
+        <label className="import note">
+          CATALOGUE D’ÉQUIPEMENT : {catalogue || 'absent'} · <span className="lienimport">importer un fichier</span>
+          <input type="file" accept="application/json,.json" hidden onChange={(e) => { importerEquipement(e.target.files?.[0]); e.target.value = ''; }} />
         </label>
       )}
       {miroOk && fbOk && equipageId !== undefined && !creation && (!equipageId || disparu) && (

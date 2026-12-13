@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import {
-  CLASSES, SAUVEGARDES, STATS, armures, borner, retirerStressEnTrop,
+  CLASSES, SAUVEGARDES, STATS, armuresPortees, borner, retirerStressEnTrop,
   type CaracCle, type ClasseCle, type Fiche,
 } from '../core/fiche';
 import { bonusCompetence, COMPETENCES } from '../core/competences';
+import { jetDegats } from '../core/equipement';
 import { lancerPanique, lancerRepos, pireSauvegarde, type TablePanique } from '../core/panique';
 import {
-  competenceDeLArme, lancerJetPrepare, modeDuJet, paniqueAFaire, preparerJet, valeurCarac, type Jet, type Source,
+  chargeurVide, competenceDeLArme, lancerJetPrepare, modeDuJet, paniqueAFaire, preparerJet, valeurCarac, type Jet, type Source,
 } from '../core/rules';
 import type { ModifFiche } from '../data/equipage';
 import { Arbre } from './Arbre';
@@ -15,7 +16,7 @@ import {
 } from './Console';
 import { EtatPortrait } from './EtatPortrait';
 import { Materiel } from './Materiel';
-import { nomCarac, nomClasse, nomCompetence, t, traumaEn, useLangue, type Langue } from './langue';
+import { nomCarac, nomClasse, nomCompetence, nomPortee, t, traumaEn, useLangue, type Langue } from './langue';
 import './fiche.css';
 
 /** Source choisie en mode console : stat, sauvegarde, arme, jet de panique (cerveau) ou repos. */
@@ -30,6 +31,7 @@ const deux = (n: number) => String(n).padStart(2, '0');
 function nomJet(l: Langue, j: Jet): string {
   if (j.type === 'panique') return l === 'en' ? 'Panic' : 'Panique';
   if (j.type === 'repos') return `${t(l, 'repos')} (${j.cle ? nomCarac(l, j.cle) : ''})`;
+  if (j.type === 'degats') return `${j.arme ?? j.nom} · ${t(l, 'degats').toLowerCase()} ${j.formule ?? ''}`;
   const base = j.arme ? `${j.arme} (${nomCarac(l, 'combat')})` : j.cle ? nomCarac(l, j.cle) : j.nom;
   return j.competence ? `${base} + ${nomCompetence(l, j.competence)}` : base;
 }
@@ -37,6 +39,11 @@ function nomJet(l: Langue, j: Jet): string {
 function LigneJet({ j, l }: { j: Jet; l: Langue }) {
   const mode = j.mode === 'avantage' ? ' [+]' : j.mode === 'desavantage' ? ' [–]' : '';
   const des = j.des.length > 1 && <small> ({j.des.map(deux).join(', ')})</small>;
+  if (j.type === 'degats') return (
+    <li className="degats">
+      <small>{heure(l, j.heure)}</small> <b>{nomJet(l, j)}</b>{j.des.length > 0 && <small> ({j.des.join(' + ')})</small>} · <span className="res">{verdict(l, j)}</span>
+    </li>
+  );
   const contre = j.type === 'panique' ? `${t(l, 'contre')} ${t(l, 'stress').toLowerCase()} ${j.cible}` : `${t(l, 'contre')} ${j.cible}`;
   return (
     <li className={j.ok ? 'ok' : 'ko'}>
@@ -66,6 +73,7 @@ export function FicheComplete({ f, table, portrait, glisser = false, onModif }: 
   const [lance, setLance] = useState<{ jet: Jet; id: number } | null>(null);
   const [voirTrauma, setVoirTrauma] = useState(false);
   const [choixTrop, setChoixTrop] = useState<CaracCle | ''>('');
+  const [erreurDegats, setErreurDegats] = useState(false);
 
   if (vue === 'materiel') return <Materiel f={f} l={l} onModif={onModif} onRetour={() => setVue('fiche')} />;
   if (vue === 'arbre') return <Arbre acquises={f.competences} l={l} onRetour={() => setVue('fiche')} />;
@@ -84,6 +92,7 @@ export function FicheComplete({ f, table, portrait, glisser = false, onModif }: 
     if (idChoix(c) === idChoix(choix)) { setChoix(null); setAvantage(false); setDesavantage(false); setComp(''); setLance(null); return; }
     setChoix(c);
     setLance(null);
+    setErreurDegats(false);
     if (c.type === 'arme') setComp(competenceDeLArme(f, c.index));
     else if (c.type !== 'carac') setComp('');
   }
@@ -99,6 +108,22 @@ export function FicheComplete({ f, table, portrait, glisser = false, onModif }: 
     const manque = choix.type === 'arme' && f.armes[choix.index]?.competence && !f.competences.includes(f.armes[choix.index].competence)
       ? ` (${t(l, 'sans')} ${nomCompetence(l, f.armes[choix.index].competence)})` : '';
     ligne = `${src} ${prepare.valeur}${prepare.competence ? ` + ${nomCompetence(l, prepare.competence)} ${prepare.bonus}` : manque}${modeTxt} → ${t(l, 'cible')} ${prepare.cible}`;
+    // Option B : chargeur vide, pas de tir.
+    if (choix.type === 'arme' && chargeurVide(f, choix.index)) ligne = t(l, 'chargeurVide');
+  }
+  if (lance?.jet.type === 'degats') {
+    const j = lance.jet;
+    ligne = t(l, 'degatsLigne', { a: j.arme ?? j.nom, f: `${j.formule ?? ''}${j.des.length ? ` = ${j.des.join(' + ')}` : ''}` });
+  }
+  const armeChoisie = choix?.type === 'arme' ? f.armes[choix.index] : undefined;
+
+  /** Option A : lance les dégâts de l'arme enfoncée et les révèle dans les tubes. */
+  function degats() {
+    if (choix?.type !== 'arme') return;
+    const m = jetDegats(f, choix.index);
+    if (!m) { setErreurDegats(true); return; }
+    onModif(m);
+    setLance({ jet: m.jets[0], id: Date.now() });
   }
 
   function entree() {
@@ -118,7 +143,7 @@ export function FicheComplete({ f, table, portrait, glisser = false, onModif }: 
   const traumaVisible = voirTrauma || pan;
   const eteint = { className: `eteignable${enConsole ? ' eteint' : ''}`, inert: enConsole };
   const peutJeter = !bloque && !aFaire;
-  const entreeOk = enConsole && !bloque && (!aFaire || pan);
+  const entreeOk = enConsole && !bloque && (!aFaire || pan) && !(choix?.type === 'arme' && chargeurVide(f, choix.index));
 
   const touchesCarac = (liste: typeof STATS | typeof SAUVEGARDES) => liste.map(([cle]) => (
     <Touche key={cle} className="carac" on={idChoix(choix) === `carac:${cle}`} disabled={!peutJeter}
@@ -232,6 +257,23 @@ export function FicheComplete({ f, table, portrait, glisser = false, onModif }: 
       </div>
 
       <Pupitre lance={lance} ligne={ligne} pret={enConsole} l={l} />
+      {armeChoisie && choix?.type === 'arme' && (
+        <div className="infos-arme">
+          <div className="caracteristiques">
+            {[nomPortee(l, armeChoisie.portee), armeChoisie.blessure, armeChoisie.max > 0 ? `${armeChoisie.munitions}/${armeChoisie.max}` : ''].filter(Boolean).join(' · ')}
+            {armeChoisie.aa && <span className="aa">{t(l, 'aaCourt')}</span>}
+            {armeChoisie.special && <small>{armeChoisie.special}</small>}
+            {erreurDegats && <small className="erreur">{t(l, 'degatsIllisibles')}</small>}
+          </div>
+          <div className="boutons">
+            {armeChoisie.max > 0 && (
+              <Touche disabled={armeChoisie.munitions === armeChoisie.max}
+                onClick={() => onModif({ armes: f.armes.map((a, k) => (k === choix.index ? { ...a, munitions: a.max } : a)) })}>{t(l, 'recharger')}</Touche>
+            )}
+            {armeChoisie.degats && <Touche className="degats" onClick={degats}>{t(l, 'degatsTouche')} {armeChoisie.degats}</Touche>}
+          </div>
+        </div>
+      )}
       <button type="button" className="touche entree" disabled={!entreeOk} onClick={entree}>{t(l, 'entree')}</button>
 
       <h2>{t(l, 'armes')}</h2>
@@ -240,17 +282,22 @@ export function FicheComplete({ f, table, portrait, glisser = false, onModif }: 
         {f.armes.map((a, i) => (
           <Touche key={`${a.nom}-${i}`} className="arme" on={idChoix(choix) === `arme:${i}`} disabled={!peutJeter}
             onClick={() => choisir({ type: 'arme', index: i })}>
-            <span>{a.nom}</span><span>{a.degats}</span>
+            <span>{a.nom}</span><span>{a.degats}{a.aa ? ' AA' : ''}</span>
             <small>{a.competence ? nomCompetence(l, a.competence) : ''}</small>
             <small>{a.max > 0 ? `${a.munitions}/${a.max}` : '–'}</small>
           </Touche>
         ))}
       </div>
 
-      {armures(f).length > 0 && (
+      {armuresPortees(f).length > 0 && (
         <div {...eteint}>
           <div className="armures">
-            {armures(f).map((a, i) => <div key={`${a.nom}-${i}`}><span>{t(l, 'armure')} · {a.nom}</span><b>PA {a.pa}</b></div>)}
+            {armuresPortees(f).map((a, i) => (
+              <div key={`${a.nom}-${i}`} className={a.detruite ? 'detruite' : ''}>
+                <span>{t(l, 'armure')} · {a.nom}{a.lourde ? <small> · {t(l, 'lourde')}</small> : null}</span>
+                <b>{a.detruite ? t(l, 'detruiteMaj') : `${t(l, 'pa')} ${a.pa}`}{a.rd ? ` · ${t(l, 'rd')} ${a.rd}` : ''}</b>
+              </div>
+            ))}
           </div>
         </div>
       )}

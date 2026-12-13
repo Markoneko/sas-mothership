@@ -97,11 +97,19 @@ describe('tables lues comme dans le livre', () => {
   });
 });
 
-describe("armure sous les armes", () => {
-  it("repère les points d'armure dans le nom ou la précision", async () => {
-    const { armures } = await import('../src/core/fiche');
-    expect(armures({ materiel: [
-      { nom: 'Armure de combat standard (PA 7)', detail: '' }, { nom: 'Lampe torche', detail: '' }, { nom: 'Treillis', detail: 'PA 2' },
-    ] })).toEqual([{ nom: 'Armure de combat standard', pa: 7 }, { nom: 'Treillis', pa: 2 }]);
+describe("anciennes armures « PA n »", () => {
+  it('deviennent des armures portées à la lecture de la fiche', async () => {
+    const { normaliserFiche } = await import('../src/core/fiche');
+    const f = normaliserFiche({ nom: 'Ripley', visage: 'x', materiel: [
+      { nom: 'Armure de combat standard (PA 7)', detail: '' }, { nom: 'Lampe torche', detail: '' }, { nom: 'Treillis', detail: 'PA 2 · kaki' },
+    ] });
+    expect(f.materiel).toEqual([{ nom: 'Lampe torche', detail: '' }]);
+    expect(f.armures.map((a) => [a.nom, a.pa, a.porte, a.special])).toEqual([['Armure de combat standard', 7, true, ''], ['Treillis', 2, true, 'kaki']]);
+  });
+  it("ne convertit plus rien quand la fiche a déjà une liste d'armures", async () => {
+    const { normaliserFiche } = await import('../src/core/fiche');
+    const f = normaliserFiche({ nom: 'R', visage: 'x', armures: [], materiel: [{ nom: 'Badge PA 3', detail: '' }] });
+    expect(f.armures).toEqual([]);
+    expect(f.materiel).toHaveLength(1);
   });
 });

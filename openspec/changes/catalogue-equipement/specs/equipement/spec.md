@@ -17,3 +17,28 @@ Dans l'écran matériel, le « + » des armes, des armures et des objets SHALL p
 #### Scenario: Ajouter un revolver
 - **WHEN** le joueur cherche « revol » et choisit le revolver
 - **THEN** le formulaire d'arme est rempli (dégâts, munitions 6/6, portée, blessure, compétence Armes à feu) et AJOUTER le met dans ses armes
+
+### Requirement: Payer avec ses crédits
+À l'ajout depuis le catalogue, une case « payer » SHALL retirer le coût des crédits du PJ. Elle MUST être grisée si le PJ n'a pas assez de crédits.
+
+#### Scenario: Acheter un revolver
+- **WHEN** le joueur a 900 crédits, choisit le revolver (750 cr), coche « payer » et ajoute
+- **THEN** il a le revolver et 150 crédits
+
+### Requirement: Dégâts et munitions
+Quand une arme est enfoncée en mode console, le pupitre SHALL afficher sa portée, sa blessure, ses munitions, son spécial et, si elle est anti-armure, « AA : ignore et détruit l'armure », avec un bouton RECHARGER et un bouton DÉGÂTS. DÉGÂTS MUST lancer la formule de l'arme (un d10 compte de 1 à 10), montrer le total dans les tubes et l'ajouter aux derniers jets. Un tir avec une arme à chargeur MUST retirer un coup ; chargeur vide, ENTRÉE est grisée et le pupitre affiche « CLIC — chargeur vide ».
+
+#### Scenario: Tir puis dégâts
+- **WHEN** le joueur tire au revolver (6/6), réussit, puis touche DÉGÂTS et obtient 4 au d10
+- **THEN** le revolver affiche 5/6 et le pupitre « 5 DÉGÂTS »
+
+#### Scenario: Chargeur vide
+- **WHEN** le fusil intelligent est à 0/3
+- **THEN** ENTRÉE est grisée jusqu'à RECHARGER
+
+### Requirement: Lots de départ complets
+À la création, chaque élément du lot tiré SHALL être reconnu : une armure (PA n) devient une armure portée, une arme ou un objet du catalogue arrive complet, « (comme scalpel) » prend les chiffres du scalpel, les coups indiqués sont chargés et le surplus ou les chargeurs vont en réserve dans le matériel.
+
+#### Scenario: Lot de Marine
+- **WHEN** le lot tiré est « Armure de combat standard (PA 7); Revolver (12 balles) »
+- **THEN** le PJ porte l'armure (PA 7), a un revolver chargé 6/6 et « Munitions Revolver · 6 balles » dans son matériel

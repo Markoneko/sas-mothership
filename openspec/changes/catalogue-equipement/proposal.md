@@ -35,6 +35,15 @@ Hors périmètre : marchand et achats en partie (n° 28, plus tard), jet génér
 5. **Le Warden peut-il ajouter ses propres objets au catalogue** (armes maison d'un scénario) ? Je propose non pour l'instant (backlog).
    R-MP : non. je suis d,accord avec toi. 
 
+## Décisions de Marko (13 déc. 2026)
+
+1. Catalogue dans Firebase (`tables/equipement`), importé par le Warden, comme les tables de création.
+2. Noms en français et en anglais, selon le bouton FR / EN (au moment de l'ajout ; le joueur peut renommer).
+3. Une coche « portée » sur chaque armure : les armures portées s'affichent sur la fiche, sous les armes (plusieurs possibles).
+4. Options A à E retenues.
+5. Pas d'objets maison du Warden pour l'instant.
+6. « Go » le 13 déc. 2026 (« bon courage pour le taff »).
+
 ## Capabilities
 
 ### New Capabilities
@@ -50,4 +59,4 @@ Hors périmètre : marchand et achats en partie (n° 28, plus tard), jet génér
 - Firestore : document `tables/equipement` ; `firestore.rules` à republier (nouveaux champs de la fiche aussi).
 - `src/ui/Materiel.tsx`, `src/ui/FicheComplete.tsx` (pupitre, armure sous les armes), `src/miro/panel.tsx` (ligne d'import).
 - Fichier privé `/mnt/project-files/sas-mothership/catalogue-equipement.json` (résumé FR, jamais dans le dépôt).
-- Estimation : environ 1,5 jour sans option ; jusqu'à 3,25 jours avec toutes.
+- Estimation : environ 1,5 jour sans option ; jusqu'à 3,25 jours avec toutes (retenues).
