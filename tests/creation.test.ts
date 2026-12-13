@@ -96,3 +96,12 @@ describe('tables lues comme dans le livre', () => {
     expect([tirerD100(() => 1).valeur, tirerD100(() => 100).valeur]).toEqual([0, 99]);
   });
 });
+
+describe("armure sous les armes", () => {
+  it("repère les points d'armure dans le nom ou la précision", async () => {
+    const { armures } = await import('../src/core/fiche');
+    expect(armures({ materiel: [
+      { nom: 'Armure de combat standard (PA 7)', detail: '' }, { nom: 'Lampe torche', detail: '' }, { nom: 'Treillis', detail: 'PA 2' },
+    ] })).toEqual([{ nom: 'Armure de combat standard', pa: 7 }, { nom: 'Treillis', pa: 2 }]);
+  });
+});

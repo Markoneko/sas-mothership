@@ -38,3 +38,17 @@ il faudrait que l,armure apparaisse aussi sous l,armement
 enfin pendant la création les compétences non prises sont trop foncees on a du mal à lire.
 il faudrait que dans la versin tel le badge soit en fait le lien vers le pwa... cela eviterait de le voir en permanence en bas... car un qrcode sur un téléphone cela n,a pas de sens.
 enfin il va falloir prévoir la possibilité de supprimer ses person.
+
+## 3. Classement par Claude (13 déc. 2026)
+
+| Remarque | Classement | Suite |
+| --- | --- | --- |
+| R2 : le bouton FERMER du dossier est difficile à atteindre | **Anomalie** | Corrigé : « × FERMER » collé en haut du dossier, et toucher le fond ferme aussi. |
+| Liste d'équipement standard pour pré-remplir | Évolution | Ajoutée au n° 39 (catalogue d'équipement, proposition C). |
+| Confirmation avant de supprimer un élément | **Anomalie** (petite) | Corrigé : × puis « Supprimer ? OUI » (objets, armes, notes du journal). |
+| L'armure doit apparaître sous l'armement | Évolution faite tout de suite | Les objets avec des points d'armure (« PA 7 ») s'affichent sous les armes : « ARMURE · … PA 7 ». |
+| Compétences non prises trop foncées pendant la création | **Anomalie** | Corrigé : plus claires, toujours distinctes des disponibles. |
+| Badge sur le téléphone : pas de QR code, pas visible en permanence | Évolution faite tout de suite | Badge replié (« MON BADGE ») avec le lien et COPIER LE LIEN, sans QR. Le lien vers la PWA viendra avec le n° 54. |
+| Supprimer ses PJ | Évolution | Backlog n° 57 (règles Firebase à changer : proposition à part). |
+
+À revérifier après fusion : R2, suppression confirmée, armure sous les armes, couleur des compétences, badge replié. Puis archivage de creation-guidee.

@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import QRCode from 'qrcode';
 import { FicheComplete } from '../ui/FicheComplete';
 import { Bandeau } from '../ui/Bandeau';
 import { Creation } from '../ui/Creation';
@@ -35,19 +34,21 @@ function SignalPerdu({ texte = 'Ce lien ne mène à aucun personnage.' }: { text
   return <main className="perdu"><h1>SIGNAL PERDU</h1><p className="note">{texte}</p><a className="note" href="mobile.html">Accueil</a></main>;
 }
 
-/** Lien et QR code du badge, à garder. */
+/**
+ * Lien du badge, replié par défaut (recette creation-guidee : pas de QR code sur le téléphone,
+ * le lien sert à rouvrir ses PJ ailleurs ; la PWA, n° 54, viendra plus tard).
+ */
 function CarteBadge({ joueur }: { joueur: Joueur }) {
-  const [qr, setQr] = useState('');
+  const [copie, setCopie] = useState(false);
   const lien = lienBadge(joueur.id, location.href);
-  useEffect(() => {
-    QRCode.toDataURL(lien, { margin: 1, width: 280, color: { dark: '#0b0d0a', light: '#f1e4c4' } }).then(setQr).catch(() => setQr(''));
-  }, [lien]);
+  const copier = () => navigator.clipboard?.writeText(lien).then(() => setCopie(true)).catch(() => undefined);
   return (
-    <div className="lien">
-      <span className="note">BADGE DE {joueur.nom.toUpperCase()} : garde ce lien, il ouvre tous tes PJ.</span>
-      {qr && <img src={qr} alt={`QR code du badge de ${joueur.nom}`} />}
+    <details className="lien badge-replie">
+      <summary className="note">MON BADGE · {joueur.nom}</summary>
+      <span className="note">Garde ce lien : il ouvre tous tes PJ, sur n’importe quel appareil.</span>
       <input readOnly value={lien} onFocus={(e) => e.currentTarget.select()} />
-    </div>
+      <button type="button" className="btn discret" onClick={copier}>{copie ? 'LIEN COPIÉ' : 'COPIER LE LIEN'}</button>
+    </details>
   );
 }
 

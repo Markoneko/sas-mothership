@@ -162,3 +162,8 @@ button.grand-portrait:disabled { cursor: default; }
 .titre-section { display: flex; justify-content: space-between; align-items: center; }
 .touche.plus { width: 36px; height: 32px; padding: 0; font-size: 18px; color: var(--amb); }
 .comlink-panel .fiche .case-verte input { background: transparent; border: 0; color: var(--com); }
+.confirmer { display: flex; gap: 6px; align-items: center; font-size: 11px; color: var(--red); flex: none; }
+.confirmer .oui { background: var(--red); color: var(--bg); border: 0; font: inherit; padding: 4px 8px; cursor: pointer; }
+.armures { display: grid; gap: 6px; }
+.armures > div { border: 1px solid var(--ln); padding: 6px 8px; display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
+.armures b { color: var(--amb); font-weight: normal; flex: none; }

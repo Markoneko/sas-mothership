@@ -5,7 +5,7 @@ Bonne taille d'une proposition : une chose testable en une séance. Le contexte 
 
 **Relu par Marko le 2 déc. 2026.** Priorités : `Indispensable`, `Ensuite`, `Plus tard` ou `Jamais`.
 
-**Numéros** : ils servent d'identifiant et ne changent plus. Une nouvelle ligne prend le prochain numéro libre, même si tu l'insères au milieu d'un bloc. Prochain numéro libre : 57.
+**Numéros** : ils servent d'identifiant et ne changent plus. Une nouvelle ligne prend le prochain numéro libre, même si tu l'insères au milieu d'un bloc. Prochain numéro libre : 58.
 
 État : ✅ fait dans la nouvelle version · ♻️ existe dans la V0, à reprendre · 🆕 nouveau
 
@@ -17,7 +17,7 @@ Bonne taille d'une proposition : une chose testable en une séance. Le contexte 
 | 2 | Jets d100 fluides : stats et sauvegardes, avantage/désavantage, bonus de compétence, critiques | ♻️ | Indispensable (1) |
 | 3 | Stress et panique : +1 stress sur échec, jet d20, effet tiré dans la table | ♻️ | Indispensable |
 | 4 | Compétences sur la fiche, bonus appliqué tout seul | 🆕 | Ensuite |
-| 39 | Catalogue d'équipement tiré du livre : description courte, règle d'utilisation ; pour les armes : portée, dégâts, munitions (coups), blessure, spécial | 🆕 | Ensuite (2) |
+| 39 | Catalogue d'équipement tiré du livre : description courte, règle d'utilisation ; pour les armes : portée, dégâts, munitions (coups), blessure, spécial. Dans Matériel, choisir un objet de la liste standard pour pré-remplir (recette création, 13 déc.) | 🆕 | Ensuite (2) |
 
 ## Fiche personnage (téléphone et Comlink)
 
@@ -92,6 +92,7 @@ Bonne taille d'une proposition : une chose testable en une séance. Le contexte 
 | 44 | Stress, PV et blessures affichés avec leur minimum ou maximum ; le stress ne se change plus d'un simple clic | 🆕 | |
 | 55 | Sons : petit clic des touches du mode console et grésillement des tubes nixie pendant le tirage (avec un bouton pour couper le son) | 🆕 | En dernier |
 | 56 | Interface en anglais partout (création, Comlink Warden, messages) ; le bouton FR / EN du bandeau arrive avec la fiche console | 🆕 | Plus tard |
+| 57 | Supprimer un de ses PJ (le portrait redevient libre ; confirmation par le nom) | 🆕 | Recette création |
 
 ## Images (cadrage du 3 déc. 2026 : PJ d'abord, images dans le dépôt, seul le Warden en ajoute)
 

@@ -77,3 +77,5 @@ fieldset.lecture:disabled { opacity: .55; }
 .bandeau header { align-items: center; }
 .bandeau .langue { flex: none; background: none; border: 1px solid var(--ln); color: var(--dim); font: inherit; font-size: 10px; letter-spacing: 1px; padding: 2px 4px; margin-right: 6px; cursor: pointer; }
 
+.badge-replie summary { cursor: pointer; letter-spacing: 1px; }
+.badge-replie[open] { display: grid; gap: 6px; }

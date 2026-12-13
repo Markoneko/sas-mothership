@@ -354,8 +354,9 @@ export function Creation({ catalogue, joueur = null, onCree, onAnnuler }: {
 /** Le dossier de recrutement par-dessus l'étape en cours (picto cerveau). */
 function Voile({ onFermer }: { onFermer: () => void }) {
   return (
-    <div className="voile" role="dialog" aria-modal="true" aria-label="Dossier de recrutement">
+    <div className="voile" role="dialog" aria-modal="true" aria-label="Dossier de recrutement" onClick={(e) => e.target === e.currentTarget && onFermer()}>
       <div className="voile-dossier">
+        <button type="button" className="btn fermer-haut" onClick={onFermer}>× FERMER</button>
         <Dossier />
         <button type="button" className="btn" onClick={onFermer}>FERMER</button>
       </div>

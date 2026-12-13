@@ -120,6 +120,10 @@ const TXT = {
   basculerPortrait: ['Toucher le portrait : normal / action', 'Tap the portrait: normal / action'],
   glisserPortrait: ['Toucher : normal / action. Glisser sur le tableau : poser le pion', 'Tap: normal / action. Drag onto the board: place the token'],
   sans: ['sans', 'without'],
+  supprimer: ['Supprimer ?', 'Delete?'],
+  oui: ['OUI', 'YES'],
+  non: ['non', 'no'],
+  armure: ['ARMURE', 'ARMOR'],
   ajouterObjet: ['Ajouter un objet', 'Add an item'],
   ajouterArme: ['Ajouter une arme', 'Add a weapon'],
 } satisfies Record<string, [string, string]>;

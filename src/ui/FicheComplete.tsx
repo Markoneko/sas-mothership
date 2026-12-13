@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  CLASSES, SAUVEGARDES, STATS, borner, retirerStressEnTrop,
+  CLASSES, SAUVEGARDES, STATS, armures, borner, retirerStressEnTrop,
   type CaracCle, type ClasseCle, type Fiche,
 } from '../core/fiche';
 import { bonusCompetence, COMPETENCES } from '../core/competences';
@@ -246,6 +246,14 @@ export function FicheComplete({ f, table, portrait, glisser = false, onModif }: 
           </Touche>
         ))}
       </div>
+
+      {armures(f).length > 0 && (
+        <div {...eteint}>
+          <div className="armures">
+            {armures(f).map((a, i) => <div key={`${a.nom}-${i}`}><span>{t(l, 'armure')} · {a.nom}</span><b>PA {a.pa}</b></div>)}
+          </div>
+        </div>
+      )}
 
       <div {...eteint}>
         {f.jets.length > 0 && (
