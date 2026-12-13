@@ -18,15 +18,15 @@ Chaque ligne vient d'un « Scenario » de `openspec/changes/creation-guidee/spec
 | R4 | Pas de relance | Retouche une ligne déjà lancée, ou fais RETOUR puis SUIVANT : la valeur ne change pas | ok| |
 | R5 | Mes propres dés | « J'AI LANCÉ MES PROPRES DÉS » : saisis une valeur pour une ligne pas encore lancée | ok| |
 | R6 | Marine | Choisis Marine : Combat +10, Corps +10, Peur +20 (en orange avec l'écart), 3 blessures max, trauma affiché | | |
-| R7 | Androïde / Scientifique | Choisis Androïde : choix de la stat à baisser de 10 ; Scientifique : stat à monter de 5 | | |
-| R8 | PV | Touche les tubes des PV (1d10 + 10) : SUIVANT ne s'active qu'après | | |
-| R9 | Budget du Marine | Compétences : Entraînement militaire et Athlétisme offertes ; prends Armes à feu : plus rien d'autre possible, SUIVANT actif | | |
-| R10 | Prérequis qui clignotent | Touche Commandement : Pilotage et Armes à feu clignotent en vert | | |
-| R11 | Retrait en cascade | Scientifique : Linguistique, Psychologie, Sophontologie ; retire Psychologie → Sophontologie part aussi | | |
-| R12 | Équipement | Étape 8 : lot, trinket, patch, crédits ligne par ligne ; les textes viennent des tables importées | | |
-| R13 | Tables absentes | (facultatif, avant l'import) l'étape 8 propose d'écrire l'équipement à la main et la création continue | | |
-| R14 | Création complète | Étape 9 : titre, nom, prénom, mot de sécurité, portrait, récapitulatif, CRÉER LE PJ → la fiche s'ouvre avec stats, compétences, équipement (Matériel), crédits, trinket, patch | | |
-| R15 | Création interrompue | ANNULER ou fermer la page en route : rien n'est créé, le portrait choisi redevient libre | | |
+| R7 | Androïde / Scientifique | Choisis Androïde : choix de la stat à baisser de 10 ; Scientifique : stat à monter de 5 | ok| |
+| R8 | PV | Touche les tubes des PV (1d10 + 10) : SUIVANT ne s'active qu'après |ok | |
+| R9 | Budget du Marine | Compétences : Entraînement militaire et Athlétisme offertes ; prends Armes à feu : plus rien d'autre possible, SUIVANT actif | ok| |
+| R10 | Prérequis qui clignotent | Touche Commandement : Pilotage et Armes à feu clignotent en vert | ok| |
+| R11 | Retrait en cascade | Scientifique : Linguistique, Psychologie, Sophontologie ; retire Psychologie → Sophontologie part aussi |ok | |
+| R12 | Équipement | Étape 8 : lot, trinket, patch, crédits ligne par ligne ; les textes viennent des tables importées | ok| |
+| R13 | Tables absentes | (facultatif, avant l'import) l'étape 8 propose d'écrire l'équipement à la main et la création continue |ok | |
+| R14 | Création complète | Étape 9 : titre, nom, prénom, mot de sécurité, portrait, récapitulatif, CRÉER LE PJ → la fiche s'ouvre avec stats, compétences, équipement (Matériel), crédits, trinket, patch | ok| |
+| R15 | Création interrompue | ANNULER ou fermer la page en route : rien n'est créé, le portrait choisi redevient libre | ok| |
 
 ## 2. Remarques libres
 
