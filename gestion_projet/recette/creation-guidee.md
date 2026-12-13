@@ -37,3 +37,4 @@ il faudrait une confirmation pour supprimer des éléments de,équipement
 il faudrait que l,armure apparaisse aussi sous l,armement
 enfin pendant la création les compétences non prises sont trop foncees on a du mal à lire.
 il faudrait que dans la versin tel le badge soit en fait le lien vers le pwa... cela eviterait de le voir en permanence en bas... car un qrcode sur un téléphone cela n,a pas de sens.
+enfin il va falloir prévoir la possibilité de supprimer ses person.
