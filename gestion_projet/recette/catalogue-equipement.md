@@ -12,7 +12,7 @@ Chaque ligne vient d'un « Scenario » de `openspec/changes/catalogue-equipement
 
 | N° | Scénario | Comment tester | Résultat | Remarque |
 | --- | --- | --- | --- | --- |
-| R1 | Import par le Warden | Importe le fichier dans le Comlink : le message donne le nombre d'armes, d'armures et d'objets | | |
+| R1 | Import par le Warden | Importe le fichier dans le Comlink : le message donne le nombre d'armes, d'armures et d'objets | ok| |
 | R2 | Pas de catalogue | (Avant l'import, ou sur un autre projet Firebase) le « + » ne propose que la saisie libre | | |
 | R3 | Ajouter un revolver | Matériel → « + » des ARMES → cherche « revol » → touche le revolver : formulaire rempli (1d10+1, 6, Proche, Balle, Armes à feu) → AJOUTER | | |
 | R4 | Noms FR / EN | Passe en EN, cherche « pulse » : « Pulse Rifle » ; ajouté en EN, il garde ce nom | | |
