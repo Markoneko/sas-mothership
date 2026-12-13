@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   ARBRE, BORNES, CLASSES_CREATION, acquises, appliquerClasse, budgetRempli, compteNiveaux, competencePossible,
-  libelleBudget, objetsDuLot, retirerCompetence, tirerCredits, tirerD100, tirerLot, tirerPV, tirerSauvegarde, tirerStat,
+  libelleBudget, retirerCompetence, tirerCredits, tirerD100, tirerLot, tirerPV, tirerSauvegarde, tirerStat,
   type TablesLivre, type Tirage,
 } from '../core/creation';
 import { bonusCompetence, competence, type Niveau } from '../core/competences';
@@ -11,6 +11,9 @@ import {
 import type { Visage } from '../core/portraits';
 import type { Joueur } from '../data/equipage';
 import { lireTablesLivre } from '../data/tables';
+import { equiperDuLot } from '../core/equipement';
+import { useCatalogue } from './useCatalogue';
+import { useLangue } from './langue';
 import { MotifHex, PictoCerveau, Touche, TubeNixie } from './Console';
 import { NouveauPJ } from './NouveauPJ';
 import './fiche.css';
@@ -119,6 +122,8 @@ export function Creation({ catalogue, joueur = null, onCree, onAnnuler }: {
   const [libre, setLibre] = useState({ materiel: '', trinket: '', patch: '' });
 
   useEffect(() => { lireTablesLivre().then(setTables).catch(() => setTables(null)); }, []);
+  const equipement = useCatalogue();
+  const langue = useLangue();
 
   const saisieManuelle = (valeur: number): Tirage => ({ des: [], valeur });
   const statsOk = STATS.every(([k]) => stats[k]);
@@ -188,7 +193,8 @@ export function Creation({ catalogue, joueur = null, onCree, onAnnuler }: {
       classe, stats: apres.stats, sauvegardes: apres.sauvegardes, pv: pv.valeur, pvMax: pv.valeur, blessures: 0,
       blessuresMax: apres.blessuresMax, stress: STRESS_MIN, stressMin: STRESS_MIN, competences: acquises(classe, choix),
       credits: equip.credits.valeur,
-      materiel: objetsDuLot(tables ? lotTexte : libre.materiel),
+      // Option D : le lot arrive complet (armes du catalogue, armures portées, objets décrits).
+      ...equiperDuLot(tables ? lotTexte : libre.materiel, equipement ?? null, langue),
       trinket: (tables ? trinketTexte : libre.trinket).slice(0, 80),
       patch: (tables ? patchTexte : libre.patch).slice(0, 80),
     };

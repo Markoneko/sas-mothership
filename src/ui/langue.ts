@@ -127,6 +127,37 @@ const TXT = {
   pointsArmure: ['Points d’armure (si c’est une armure)', 'Armor points (if it is armor)'],
   ajouterObjet: ['Ajouter un objet', 'Add an item'],
   ajouterArme: ['Ajouter une arme', 'Add a weapon'],
+  // Catalogue d'équipement
+  armures: ['ARMURES', 'ARMOR'],
+  ajouterArmure: ['Ajouter une armure', 'Add armor'],
+  nouvelleArmure: ['NOUVELLE ARMURE', 'NEW ARMOR'],
+  nouvelObjet: ['NOUVEL OBJET', 'NEW ITEM'],
+  catalogue: ['CATALOGUE DU LIVRE', 'RULEBOOK CATALOG'],
+  chercher: ['Chercher…', 'Search…'],
+  catalogueLecture: ['Lecture du catalogue…', 'Reading the catalog…'],
+  catalogueAbsent: ['Le Warden n’a pas encore importé le catalogue : saisie libre.', 'The Warden has not imported the catalog yet: free entry.'],
+  ouSaisie: ['… ou saisis à la main :', '… or type it in:'],
+  portee: ['Portée', 'Range'],
+  blessure: ['Blessure', 'Wound'],
+  special: ['Spécial', 'Special'],
+  aa: ['Anti-armure (AA)', 'Anti-Armor (AA)'],
+  aaCourt: ['AA : ignore et détruit l’armure', 'AA: ignores and destroys armor'],
+  pa: ['PA', 'AP'],
+  rd: ['RD', 'DR'],
+  o2: ['O2', 'O2'],
+  lourde: ['Lourde : Vitesse [–]', 'Heavy: Speed [-]'],
+  porte: ['Portée', 'Worn'],
+  detruite: ['Détruite', 'Destroyed'],
+  detruiteMaj: ['DÉTRUITE', 'DESTROYED'],
+  payer: ['Payer {c} cr (il restera {r} cr)', 'Pay {c}cr ({r}cr left)'],
+  pasAssez: ['Pas assez de crédits ({c} cr)', 'Not enough credits ({c}cr)'],
+  recharger: ['RECHARGER', 'RELOAD'],
+  chargeurVide: ['CLIC — chargeur vide : RECHARGER', 'CLICK — empty magazine: RELOAD'],
+  degatsTouche: ['DÉGÂTS', 'DAMAGE'],
+  degatsLigne: ['Dégâts {a} : {f}', '{a} damage: {f}'],
+  degatsResultat: ['{n} DÉGÂTS', '{n} DAMAGE'],
+  degatsIllisibles: ['Dégâts illisibles : corrige la formule dans le matériel', 'Unreadable damage: fix the formula in the gear screen'],
+  descriptionVoir: ['Toucher pour la description', 'Tap for the description'],
 } satisfies Record<string, [string, string]>;
 
 export type CleTexte = keyof typeof TXT;
@@ -151,6 +182,11 @@ const CLASSE: Record<ClasseCle, [string, string, string]> = {
 export const nomClasse = (l: Langue, c: ClasseCle) => CLASSE[c][l === 'en' ? 1 : 0];
 /** Réponse au trauma en anglais (reformulée, pas le texte du livre) ; en français, celle de src/core/fiche.ts. */
 export const traumaEn = (c: ClasseCle) => CLASSE[c][2];
+
+const PORTEE: Record<string, [string, string]> = {
+  adjacent: ['Contact', 'Adjacent'], proche: ['Proche', 'Close'], longue: ['Longue', 'Long'], extreme: ['Extrême', 'Extreme'],
+};
+export const nomPortee = (l: Langue, p: string | undefined) => (p && PORTEE[p] ? PORTEE[p][l === 'en' ? 1 : 0] : '');
 
 export const nomCompetence = (l: Langue, id: string) => {
   const c = competence(id);

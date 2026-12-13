@@ -3,8 +3,8 @@ import { d100 } from './dice';
 import { estStat, HISTORIQUE_MAX, libelleCarac, STRESS_MAX, STRESS_MIN, type CaracCle, type Fiche } from './fiche';
 import { bonusCompetence, competence as laCompetence } from './competences';
 
-/** Un jet de panique est à faire si le dernier jet est un échec critique. */
-export const paniqueAFaire = (f: Fiche): boolean => f.jets[0]?.panique === true;
+/** Un jet de panique est à faire si le dernier jet (hors dégâts) est un échec critique. */
+export const paniqueAFaire = (f: Fiche): boolean => f.jets.find((j) => j.type !== 'degats')?.panique === true;
 
 export interface RollResult {
   /** Valeur du d100, de 0 à 99. */
@@ -57,7 +57,7 @@ export const isPanic = (d20: number, stress: number): boolean => d20 <= stress;
 /** Un jet de l'historique : stat ou sauvegarde, panique (d20) ou repos. */
 export interface Jet {
   /** Absent sur les jets enregistrés avant la proposition B : 'carac'. */
-  type?: 'carac' | 'panique' | 'repos';
+  type?: 'carac' | 'panique' | 'repos' | 'degats';
   /** Stat ou sauvegarde du jet (pire sauvegarde pour le repos) ; absent pour la panique. */
   cle?: CaracCle;
   /** Nom affiché : « Force », « Peur »… */
@@ -78,6 +78,8 @@ export interface Jet {
   competence?: string;
   /** Nom de l'arme, pour une attaque. */
   arme?: string;
+  /** Dégâts : la formule lancée (« 3d10 »). */
+  formule?: string;
   /** Effets de panique tirés (jet de panique raté). */
   effets?: string[];
   /** Heure du jet (ms depuis 1970). */
@@ -96,6 +98,8 @@ export interface JetPrepare {
   bonus: number;
   cible: number;
   arme?: string;
+  /** Place de l'arme dans la liste, pour retirer un coup du chargeur. */
+  index?: number;
 }
 
 export const valeurCarac = (f: Fiche, cle: CaracCle): number =>
@@ -112,11 +116,12 @@ export const competenceDeLArme = (f: Fiche, index: number): string => {
  * Une arme = un jet de Combat. Renvoie null si la source n'existe plus.
  */
 export function preparerJet(f: Fiche, source: Source, competence = ''): JetPrepare | null {
-  let cle: CaracCle = 'combat', nom: string, arme: string | undefined;
+  let cle: CaracCle = 'combat', nom: string, arme: string | undefined, index: number | undefined;
   if (source.type === 'arme') {
     const a = f.armes[source.index];
     if (!a) return null;
     arme = a.nom;
+    index = source.index;
     nom = `${a.nom} (${libelleCarac('combat')})`;
   } else {
     cle = source.cle;
@@ -125,12 +130,24 @@ export function preparerJet(f: Fiche, source: Source, competence = ''): JetPrepa
   const valeur = valeurCarac(f, cle);
   const comp = competence && f.competences.includes(competence) && laCompetence(competence) ? competence : '';
   const bonus = comp ? bonusCompetence(comp) : 0;
-  return { cle, nom, valeur, competence: comp, bonus, cible: valeur + bonus, ...(arme ? { arme } : {}) };
+  return { cle, nom, valeur, competence: comp, bonus, cible: valeur + bonus, ...(arme ? { arme, index } : {}) };
 }
 
-/** Lance le jet préparé par le pupitre. */
-export const lancerJetPrepare = (f: Fiche, p: JetPrepare, mode: RollMode, tirer: () => number = d100, maintenant: number = Date.now()) =>
-  lancerJet(f, p.cle, { mode, bonus: p.bonus, nom: p.nom, competence: p.competence, arme: p.arme }, tirer, maintenant);
+/** Une arme à chargeur vide ne tire pas (« CLIC ») ; une arme sans munitions tire toujours. */
+export const chargeurVide = (f: Fiche, index: number): boolean => {
+  const a = f.armes[index];
+  return !!a && a.max > 0 && a.munitions <= 0;
+};
+
+/** Lance le jet préparé par le pupitre. Un tir avec une arme à chargeur retire un coup. */
+export function lancerJetPrepare(
+  f: Fiche, p: JetPrepare, mode: RollMode, tirer: () => number = d100, maintenant: number = Date.now(),
+): Pick<Fiche, 'jets' | 'stress' | 'stressEnTrop'> & { stressEnTropSur?: CaracCle; armes?: Fiche['armes'] } {
+  const r = lancerJet(f, p.cle, { mode, bonus: p.bonus, nom: p.nom, competence: p.competence, arme: p.arme }, tirer, maintenant);
+  const a = p.index !== undefined ? f.armes[p.index] : undefined;
+  if (!a || a.max <= 0) return r;
+  return { ...r, armes: f.armes.map((x, k) => (k === p.index ? { ...x, munitions: Math.max(0, x.munitions - 1) } : x)) };
+}
 
 /** Lance un jet sur une stat ou une sauvegarde et renvoie les champs de la fiche à mettre à jour. */
 export function lancerJet(

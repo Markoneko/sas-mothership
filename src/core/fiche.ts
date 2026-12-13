@@ -35,7 +35,11 @@ export const CLASSES = {
 } as const;
 export type ClasseCle = keyof typeof CLASSES;
 
-/** Arme saisie à la main dans Matériel (le catalogue viendra avec « C équipement »). */
+/** Portée d'une arme (livre p. 10) ; '' si non précisée. */
+export const PORTEES = ['adjacent', 'proche', 'longue', 'extreme'] as const;
+export type Portee = (typeof PORTEES)[number] | '';
+
+/** Arme du matériel, saisie à la main ou pré-remplie depuis le catalogue (capacité « equipement »). */
 export interface Arme {
   nom: string;
   /** Dégâts, tels quels : « 2d10 », « 1d10+2 ». */
@@ -45,10 +49,36 @@ export interface Arme {
   /** Munitions restantes et chargeur plein ; max 0 = arme sans munitions. */
   munitions: number;
   max: number;
+  portee?: Portee;
+  /** Colonne de la table des blessures : « Balle », « Hémorragie [+] »… */
+  blessure?: string;
+  special?: string;
+  /** Anti-armure : ignore et détruit l'armure (livre p. 28). */
+  aa?: boolean;
+  /** Identifiant de la ligne du catalogue d'où vient l'arme. */
+  ref?: string;
 }
 
-/** Objet du matériel : nom et petite précision (« PA 3 », « x3 »). */
-export interface Objet { nom: string; detail: string }
+/** Armure du matériel. Cochée « portée », elle s'affiche sous les armes de la fiche. */
+export interface Armure {
+  nom: string;
+  /** Points d'armure. */
+  pa: number;
+  /** Réduction de dégâts (armure de combat avancée : 3). */
+  rd: number;
+  /** Armure lourde : jets de Vitesse avec désavantage. */
+  lourde: boolean;
+  /** Réserve d'oxygène, telle quelle : « 12 h ». */
+  o2: string;
+  special: string;
+  porte: boolean;
+  /** Détruite quand un coup fait autant de dégâts que ses PA, ou par une arme anti-armure. */
+  detruite: boolean;
+  ref?: string;
+}
+
+/** Objet du matériel : nom et petite précision (« x3 »). */
+export interface Objet { nom: string; detail: string; ref?: string }
 
 /** Note du journal, datée. */
 export interface Note { texte: string; heure: number }
@@ -56,6 +86,7 @@ export interface Note { texte: string; heure: number }
 export const ARMES_MAX = 12;
 export const OBJETS_MAX = 40;
 export const NOTES_MAX = 60;
+export const ARMURES_MAX = 6;
 export const TEXTE_MAX = 300;
 
 export interface Fiche {
@@ -85,6 +116,7 @@ export interface Fiche {
   /** Ids des compétences acquises (src/core/competences.ts). */
   competences: string[];
   armes: Arme[];
+  armures: Armure[];
   materiel: Objet[];
   trinket: string;
   patch: string;
@@ -116,14 +148,49 @@ export const borner = (v: unknown, min: number, max: number): number => {
 
 const texte = (v: unknown, max = 40): string => (typeof v === 'string' ? v.slice(0, max) : '');
 
+const ref = (v: unknown) => (typeof v === 'string' && v ? { ref: v.slice(0, 40) } : {});
+
 const lireArme = (a: Partial<Arme>): Arme => {
   const max = borner(a.max ?? 0, 0, 999);
   return {
     nom: texte(a.nom), degats: texte(a.degats, 20),
     competence: typeof a.competence === 'string' && competence(a.competence) ? a.competence : '',
     munitions: borner(a.munitions ?? max, 0, max), max,
+    portee: (PORTEES as readonly string[]).includes(a.portee ?? '') ? a.portee : '',
+    blessure: texte(a.blessure, 40), special: texte(a.special, 120), aa: a.aa === true, ...ref(a.ref),
   };
 };
+
+const lireArmure = (a: Partial<Armure>): Armure => ({
+  nom: texte(a.nom), pa: borner(a.pa ?? 0, 0, 99), rd: borner(a.rd ?? 0, 0, 99), lourde: a.lourde === true,
+  o2: texte(a.o2, 20), special: texte(a.special, 120), porte: a.porte === true, detruite: a.detruite === true, ...ref(a.ref),
+});
+
+const lireObjet = (o: Partial<Objet>): Objet => ({ nom: texte(o.nom), detail: texte(o.detail, 20), ...ref(o.ref) });
+
+/** « Armure de combat (PA 7) » ou précision « PA 7 » : points d'armure d'un ancien objet, sinon null. */
+export const paDansLeTexte = (o: Pick<Objet, 'nom' | 'detail'>): number | null => {
+  const m = /\bPA\s*(\d+)/i.exec(`${o.nom} ${o.detail}`);
+  return m ? Number(m[1]) : null;
+};
+
+/**
+ * Matériel et armures d'une fiche. Avant le catalogue, une armure était un objet « PA n » :
+ * une fiche sans liste d'armures voit ces objets devenir des armures portées.
+ */
+function lireEquipement(d: Partial<Fiche>): Pick<Fiche, 'materiel' | 'armures'> {
+  const materiel = liste<Objet>(d.materiel, OBJETS_MAX, lireObjet, (o) => !!o.nom);
+  if (Array.isArray(d.armures)) return { materiel, armures: liste<Armure>(d.armures, ARMURES_MAX, lireArmure, (a) => !!a.nom) };
+  const armures: Armure[] = [];
+  const reste = materiel.filter((o) => {
+    const pa = paDansLeTexte(o);
+    if (pa === null || armures.length >= ARMURES_MAX) return true;
+    const special = o.detail.replace(/\bPA\s*\d+\s*(·\s*)?/i, '').trim();
+    armures.push(lireArmure({ nom: o.nom.replace(/\s*\(PA\s*\d+\)\s*/i, '').trim(), pa, special, porte: true }));
+    return false;
+  });
+  return { materiel: reste, armures };
+}
 
 const liste = <T>(v: unknown, n: number, lire: (x: Partial<T>) => T, garder: (x: T) => boolean): T[] =>
   (Array.isArray(v) ? v : []).filter((x) => typeof x === 'object' && x !== null).map((x) => lire(x as Partial<T>)).filter(garder).slice(0, n);
@@ -153,7 +220,7 @@ export function normaliserFiche(d: Partial<Fiche> & Pick<Fiche, 'nom' | 'visage'
     credits: borner(d.credits ?? 0, 0, 9999999),
     competences: nettoyerCompetences(d.competences),
     armes: liste<Arme>(d.armes, ARMES_MAX, lireArme, (a) => !!a.nom),
-    materiel: liste<Objet>(d.materiel, OBJETS_MAX, (o) => ({ nom: texte(o.nom), detail: texte(o.detail, 20) }), (o) => !!o.nom),
+    ...lireEquipement(d),
     trinket: texte(d.trinket, 80),
     patch: texte(d.patch, 80),
     journal: liste<Note>(d.journal, NOTES_MAX, (n) => ({ texte: texte(n.texte, TEXTE_MAX), heure: borner(n.heure ?? 0, 0, 9e15) }), (n) => !!n.texte),
@@ -174,15 +241,8 @@ export const nouvelleFiche = (
   c: Pick<Fiche, 'nom' | 'initiale' | 'visage' | 'motSecurite' | 'equipage' | 'joueur'>, extra: Partial<Fiche> = {},
 ): Fiche => normaliserFiche({ ...extra, ...c, etat: 'normal', jets: [], highScore: 0 });
 
-/**
- * Armures du matériel : les objets dont le nom ou la précision donne des points d'armure (« PA 7 »).
- * Elles s'affichent sous les armes, sur la fiche (recette creation-guidee).
- */
-export const armures = (f: Pick<Fiche, 'materiel'>): { nom: string; pa: number }[] =>
-  f.materiel.flatMap((o) => {
-    const m = /\bPA\s*(\d+)/i.exec(`${o.nom} ${o.detail}`);
-    return m ? [{ nom: o.nom.replace(/\s*\(PA\s*\d+\)\s*/i, '').trim(), pa: Number(m[1]) }] : [];
-  });
+/** Armures portées, affichées sous les armes de la fiche. */
+export const armuresPortees = (f: Pick<Fiche, 'armures'>): Armure[] => f.armures.filter((a) => a.porte);
 
 /** Ajoute une note en tête du journal (les plus anciennes au-delà de NOTES_MAX sont oubliées). */
 export const ajouterNote = (journal: Note[], txt: string, maintenant: number = Date.now()): Note[] => {

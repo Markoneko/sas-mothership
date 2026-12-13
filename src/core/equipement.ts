@@ -1,0 +1,209 @@
+// Catalogue d'équipement (capacité « equipement »), d'après le Player's Survival Guide 1E, p. 10-16.
+// Sans Miro ni Firebase. Le texte du catalogue n'est PAS dans le code (dépôt public) : il est importé
+// une fois par le Warden dans Firebase (tables/equipement), comme les tables de création.
+import { d } from './dice';
+import { competence } from './competences';
+import {
+  ARMES_MAX, ARMURES_MAX, HISTORIQUE_MAX, OBJETS_MAX, PORTEES, paDansLeTexte,
+  type Arme, type Armure, type Fiche, type Objet, type Portee,
+} from './fiche';
+import type { Jet } from './rules';
+
+/** Un texte dans les deux langues de l'interface. */
+export interface Texte2 { fr: string; en: string }
+type Langue = 'fr' | 'en';
+
+export interface LigneArme {
+  id: string; nom: Texte2; cout: number; portee: Portee;
+  /** « 3d10 », « 1d10+1 », « 1 », « For/10 ». */
+  degats: string;
+  /** Coups par chargeur ; 0 = arme sans munitions (corps à corps, soudeur). */
+  coups: number;
+  blessure: Texte2; special: Texte2;
+  /** Compétence proposée (id). */
+  competence: string;
+  aa: boolean;
+}
+export interface LigneArmure {
+  id: string; nom: Texte2; cout: number; pa: number; rd: number; lourde: boolean; o2: Texte2; special: Texte2;
+}
+export interface LigneObjet { id: string; nom: Texte2; cout: number; description: Texte2 }
+export interface Catalogue { armes: LigneArme[]; armures: LigneArmure[]; objets: LigneObjet[] }
+export type Ligne = LigneArme | LigneArmure | LigneObjet;
+
+// ---------- Validation du fichier importé ----------
+
+const estTexte2 = (x: unknown, vide = true): x is Texte2 => {
+  const o = x as Texte2;
+  return typeof o === 'object' && o !== null && typeof o.fr === 'string' && typeof o.en === 'string'
+    && (vide || (o.fr.trim() !== '' && o.en.trim() !== ''));
+};
+const nombre = (x: unknown, min: number, max: number) => typeof x === 'number' && Number.isInteger(x) && x >= min && x <= max;
+
+/** Vérifie un fichier de catalogue. Renvoie le catalogue, ou un message d'erreur qui dit où est le problème. */
+export function validerCatalogue(x: unknown): Catalogue | string {
+  if (typeof x !== 'object' || x === null) return 'Le fichier doit contenir un objet { armes, armures, objets }.';
+  const o = x as Record<string, unknown>;
+  const ids = new Set<string>();
+  const base = (l: Record<string, unknown>, ou: string): string | null => {
+    if (typeof l.id !== 'string' || !/^[a-z0-9-]{1,40}$/.test(l.id)) return `${ou} : « id » invalide.`;
+    if (ids.has(l.id)) return `${ou} : id « ${l.id} » en double.`;
+    ids.add(l.id);
+    if (!estTexte2(l.nom, false)) return `${ou} : « nom » doit avoir fr et en.`;
+    if (!nombre(l.cout, 0, 10_000_000)) return `${ou} : « cout » invalide.`;
+    return null;
+  };
+  const listes: [keyof Catalogue, number][] = [['armes', 60], ['armures', 30], ['objets', 150]];
+  for (const [cle, max] of listes)
+    if (!Array.isArray(o[cle]) || (o[cle] as unknown[]).length === 0 || (o[cle] as unknown[]).length > max)
+      return `« ${cle} » doit être une liste de 1 à ${max} lignes.`;
+  for (const [i, l] of (o.armes as Record<string, unknown>[]).entries()) {
+    const ou = `armes[${i}]`;
+    const e = base(l, ou); if (e) return e;
+    if (!(PORTEES as readonly string[]).includes(l.portee as string)) return `${ou} : « portee » invalide.`;
+    if (typeof l.degats !== 'string' || !l.degats.trim()) return `${ou} : « degats » manquant.`;
+    if (!nombre(l.coups, 0, 999)) return `${ou} : « coups » invalide.`;
+    if (!estTexte2(l.blessure) || !estTexte2(l.special)) return `${ou} : « blessure » et « special » doivent avoir fr et en.`;
+    if (typeof l.competence !== 'string' || (l.competence !== '' && !competence(l.competence))) return `${ou} : « competence » inconnue.`;
+    if (typeof l.aa !== 'boolean') return `${ou} : « aa » doit valoir true ou false.`;
+  }
+  for (const [i, l] of (o.armures as Record<string, unknown>[]).entries()) {
+    const ou = `armures[${i}]`;
+    const e = base(l, ou); if (e) return e;
+    if (!nombre(l.pa, 0, 99) || !nombre(l.rd, 0, 99)) return `${ou} : « pa » et « rd » invalides.`;
+    if (typeof l.lourde !== 'boolean') return `${ou} : « lourde » doit valoir true ou false.`;
+    if (!estTexte2(l.o2) || !estTexte2(l.special)) return `${ou} : « o2 » et « special » doivent avoir fr et en.`;
+  }
+  for (const [i, l] of (o.objets as Record<string, unknown>[]).entries()) {
+    const ou = `objets[${i}]`;
+    const e = base(l, ou); if (e) return e;
+    if (!estTexte2(l.description)) return `${ou} : « description » doit avoir fr et en.`;
+  }
+  return { armes: o.armes as LigneArme[], armures: o.armures as LigneArmure[], objets: o.objets as LigneObjet[] };
+}
+
+// ---------- Recherche et conversion ----------
+
+/** Sans accents ni majuscules ni ponctuation, pour comparer des noms. */
+export const normaliser = (s: string): string =>
+  s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+/** Lignes dont le nom (en français ou en anglais) contient la recherche. */
+export function chercher<T extends Ligne>(lignes: readonly T[], recherche: string): T[] {
+  const q = normaliser(recherche);
+  if (!q) return [...lignes];
+  return lignes.filter((x) => normaliser(x.nom.fr).includes(q) || normaliser(x.nom.en).includes(q));
+}
+
+export const coupe = (s: string, n: number) => s.trim().slice(0, n);
+
+/** Arme pré-remplie depuis une ligne du catalogue, chargeur plein. */
+export const armeDuCatalogue = (x: LigneArme, l: Langue): Arme => ({
+  nom: coupe(x.nom[l], 40), degats: coupe(x.degats, 20), competence: x.competence, munitions: x.coups, max: x.coups,
+  portee: x.portee, blessure: coupe(x.blessure[l], 40), special: coupe(x.special[l], 120), aa: x.aa, ref: x.id,
+});
+
+export const armureDuCatalogue = (x: LigneArmure, l: Langue): Armure => ({
+  nom: coupe(x.nom[l], 40), pa: x.pa, rd: x.rd, lourde: x.lourde, o2: coupe(x.o2[l], 20), special: coupe(x.special[l], 120),
+  porte: false, detruite: false, ref: x.id,
+});
+
+export const objetDuCatalogue = (x: LigneObjet, l: Langue): Objet => {
+  // « Automed (x5) » : la quantité passe dans la précision.
+  const m = /^(.*?)\s*\((x\d+|\d+\s*m)\)\s*$/i.exec(x.nom[l]);
+  return { nom: coupe(m ? m[1] : x.nom[l], 40), detail: m ? m[2] : '', ref: x.id };
+};
+
+/** Description d'un objet du matériel, s'il vient du catalogue. */
+export const descriptionObjet = (c: Catalogue | null, o: Objet, l: Langue): string =>
+  (o.ref && c?.objets.find((x) => x.id === o.ref)?.description[l]) || '';
+
+/** Achat (option C) : nouveaux crédits, ou null si le PJ n'a pas assez. */
+export const payer = (credits: number, cout: number): number | null => (cout > credits ? null : credits - cout);
+
+// ---------- Lots de départ reliés au catalogue (option D) ----------
+
+const SANS_PARENTHESE = (s: string) => s.replace(/\s*\([^)]*\)\s*/g, ' ').trim();
+
+/** Trouve une ligne du catalogue par son nom (les quantités entre parenthèses sont ignorées). */
+function trouver<T extends Ligne>(lignes: readonly T[], nom: string): T | undefined {
+  const n = normaliser(SANS_PARENTHESE(nom));
+  if (!n) return undefined;
+  return lignes.find((x) => normaliser(SANS_PARENTHESE(x.nom.fr)) === n || normaliser(SANS_PARENTHESE(x.nom.en)) === n);
+}
+
+/**
+ * Équipe un PJ avec un lot de départ : « Armure de combat standard (PA 7); Revolver (12 balles); Lampe torche ».
+ * Une armure (PA n) devient une armure portée ; une arme ou un objet reconnu dans le catalogue arrive complet ;
+ * « Cutter (comme scalpel) » prend les chiffres du scalpel ; le reste devient un objet. Sans catalogue,
+ * seules les armures sont reconnues (grâce aux PA).
+ */
+export function equiperDuLot(lot: string, c: Catalogue | null, l: Langue = 'fr'): Pick<Fiche, 'armes' | 'armures' | 'materiel'> {
+  const armes: Arme[] = [], armures: Armure[] = [], materiel: Objet[] = [];
+  for (const brut of lot.split(/[;\n]/).map((s) => s.trim()).filter(Boolean)) {
+    const nom = coupe(SANS_PARENTHESE(brut), 40) || coupe(brut, 40);
+    const paren = /\(([^)]*)\)/.exec(brut)?.[1]?.trim() ?? '';
+    const pa = paDansLeTexte({ nom: brut, detail: '' });
+    if (pa !== null) {
+      const x = c && trouver(c.armures, brut);
+      armures.push(x ? { ...armureDuCatalogue(x, l), nom, porte: true }
+        : { nom, pa, rd: 0, lourde: false, o2: '', special: '', porte: true, detruite: false });
+      continue;
+    }
+    const comme = /^(?:comme|like)\s+([^,]+)/i.exec(paren)?.[1] ?? '';
+    const arme = c && (trouver(c.armes, brut) ?? (comme ? trouver(c.armes, comme) : undefined));
+    if (arme) {
+      const a: Arme = { ...armeDuCatalogue(arme, l), nom };
+      if (comme) a.special = coupe(paren, 120);
+      // « (1 balle) », « (12 balles) » : coups chargés, le surplus en réserve ; « (3 chargeurs) » : en réserve.
+      const coups = /^(\d+)\s*(balles?|cartouches?|tirs?|charges?|clous?|fusees?|fusées?|rounds?|shots?)\b/i.exec(paren);
+      let reserve = comme ? '' : paren;
+      if (coups && a.max > 0) {
+        const n = Number(coups[1]);
+        a.munitions = Math.min(n, a.max);
+        reserve = n > a.max ? `${n - a.max} ${coups[2]}` : '';
+      }
+      armes.push(a);
+      if (reserve) materiel.push({ nom: coupe(`${l === 'en' ? 'Ammo' : 'Munitions'} ${nom}`, 40), detail: coupe(reserve, 20) });
+      continue;
+    }
+    const objet = c && (trouver(c.objets, brut) ?? (comme ? trouver(c.objets, comme) : undefined));
+    if (objet) { materiel.push({ ...objetDuCatalogue(objet, l), nom, detail: coupe(paren, 20) }); continue; }
+    materiel.push({ nom, detail: coupe(paren, 20) });
+  }
+  return { armes: armes.slice(0, ARMES_MAX), armures: armures.slice(0, ARMURES_MAX), materiel: materiel.slice(0, OBJETS_MAX) };
+}
+
+// ---------- Jet de dégâts (option A) ----------
+
+export interface Degats { des: number[]; total: number }
+
+/**
+ * Lance les dégâts d'une arme : « 3d10 », « 1d10+1 », « 2d10 + 5 », « 1 », « For/10 » (mains nues).
+ * Un d10 va de 1 à 10 (le 0 compte 10), un d100 de 1 à 100. Renvoie null si la formule n'est pas lisible.
+ */
+export function lancerDegats(formule: string, force: number, de: (faces: number) => number = d): Degats | null {
+  const f = formule.toLowerCase().replace(/\s+/g, '');
+  if (/^(str|for|force)\/10/.test(f)) return { des: [], total: Math.floor(force / 10) };
+  const fixe = /^(\d+)(?:dmg|dég|deg)?$/.exec(f);
+  if (fixe) return { des: [], total: Number(fixe[1]) };
+  const m = /^(\d*)d(\d+)([+-]\d+)?/.exec(f);
+  if (!m) return null;
+  const n = Math.min(20, Number(m[1] || 1)), faces = Number(m[2]);
+  if (n < 1 || faces < 2) return null;
+  const des = Array.from({ length: n }, () => de(faces));
+  return { des, total: Math.max(0, des.reduce((a, b) => a + b, 0) + Number(m[3] ?? 0)) };
+}
+
+/** Jet de dégâts d'une arme de la fiche, enregistré dans les derniers jets. */
+export function jetDegats(f: Fiche, index: number, de: (faces: number) => number = d, maintenant = Date.now()): Pick<Fiche, 'jets'> | null {
+  const a = f.armes[index];
+  if (!a) return null;
+  const r = lancerDegats(a.degats, f.stats.force, de);
+  if (!r) return null;
+  const jet: Jet = {
+    type: 'degats', nom: a.nom, arme: a.nom, formule: a.degats, valeur: r.total, bonus: 0, cible: 0, mode: 'normal',
+    des: r.des, n: r.total, ok: true, crit: false, panique: false, heure: maintenant,
+  };
+  return { jets: [jet, ...f.jets].slice(0, HISTORIQUE_MAX) };
+}
