@@ -51,4 +51,4 @@ enfin il va falloir prévoir la possibilité de supprimer ses person.
 | Badge sur le téléphone : pas de QR code, pas visible en permanence | Évolution faite tout de suite | Badge replié (« MON BADGE ») avec le lien et COPIER LE LIEN, sans QR. Le lien vers la PWA viendra avec le n° 54. |
 | Supprimer ses PJ | Évolution | Backlog n° 57 (règles Firebase à changer : proposition à part). |
 
-À revérifier après fusion : R2, suppression confirmée, armure sous les armes, couleur des compétences, badge replié. Puis archivage de creation-guidee.
+Revérifié par Marko le 13 déc. (PR #27) : OK. Derniers ajustements demandés et faits : plus de FERMER en bas du dossier (seulement « × FERMER » en haut) ; champ PA à l'ajout d'un objet dans Matériel (une armure saisie à la main s'affiche alors sous les armes). creation-guidee archivé.

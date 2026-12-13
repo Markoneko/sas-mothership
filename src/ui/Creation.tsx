@@ -358,7 +358,6 @@ function Voile({ onFermer }: { onFermer: () => void }) {
       <div className="voile-dossier">
         <button type="button" className="btn fermer-haut" onClick={onFermer}>× FERMER</button>
         <Dossier />
-        <button type="button" className="btn" onClick={onFermer}>FERMER</button>
       </div>
     </div>
   );
