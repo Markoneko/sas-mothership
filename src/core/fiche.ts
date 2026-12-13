@@ -174,6 +174,16 @@ export const nouvelleFiche = (
   c: Pick<Fiche, 'nom' | 'initiale' | 'visage' | 'motSecurite' | 'equipage' | 'joueur'>, extra: Partial<Fiche> = {},
 ): Fiche => normaliserFiche({ ...extra, ...c, etat: 'normal', jets: [], highScore: 0 });
 
+/**
+ * Armures du matériel : les objets dont le nom ou la précision donne des points d'armure (« PA 7 »).
+ * Elles s'affichent sous les armes, sur la fiche (recette creation-guidee).
+ */
+export const armures = (f: Pick<Fiche, 'materiel'>): { nom: string; pa: number }[] =>
+  f.materiel.flatMap((o) => {
+    const m = /\bPA\s*(\d+)/i.exec(`${o.nom} ${o.detail}`);
+    return m ? [{ nom: o.nom.replace(/\s*\(PA\s*\d+\)\s*/i, '').trim(), pa: Number(m[1]) }] : [];
+  });
+
 /** Ajoute une note en tête du journal (les plus anciennes au-delà de NOTES_MAX sont oubliées). */
 export const ajouterNote = (journal: Note[], txt: string, maintenant: number = Date.now()): Note[] => {
   const t = txt.trim().slice(0, TEXTE_MAX);

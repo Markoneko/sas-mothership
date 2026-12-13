@@ -11,7 +11,7 @@
 .dossier .titre-dossier { font-family: var(--big); font-size: 22px; letter-spacing: 2px; }
 .dossier .gris { color: #5f8f5b; }
 .dossier .profil .nom { font-family: var(--big); font-size: 19px; }
-.voile-dossier { width: min(420px, 100%); max-height: 90vh; overflow-y: auto; display: grid; gap: 8px; }
+.voile-dossier { width: min(420px, 100%); max-height: 85vh; max-height: 85dvh; overflow-y: auto; display: grid; gap: 8px; }
 .cerveau-texte { color: var(--com); vertical-align: middle; display: inline-block; }
 .cerveau-texte svg { width: 20px; height: 20px; }
 
@@ -33,9 +33,10 @@
 .valeurs-classe b { display: block; font-family: var(--big); font-weight: normal; font-size: 24px; line-height: 1; }
 .valeurs-classe .change b, .valeurs-classe .change small:last-child { color: var(--amb); }
 
-.noeud.impossible { opacity: .45; background: #0f110d; color: #5d5340; box-shadow: none; }
+.noeud.impossible { opacity: .75; background: #12140f; color: #a8987a; border-color: #2e2819; box-shadow: none; }
 .noeud.impossible.prerequis { opacity: 1; }
 .legende .carre.choisie { background: #3d2b08; border: 1px solid var(--amb); }
 
 .recap { border: 1px solid var(--amb2); background: #100d06; padding: 8px; font-size: 12px; line-height: 1.5; display: grid; gap: 4px; }
 .creation .nouveau-pj label { display: grid; }
+.voile-dossier .fermer-haut { position: sticky; top: 0; z-index: 1; justify-self: end; background: var(--bg); }

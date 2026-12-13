@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ARMES_MAX, OBJETS_MAX, ajouterNote, borner, type Arme, type Fiche } from '../core/fiche';
 import { COMPETENCES } from '../core/competences';
 import type { ModifFiche } from '../data/equipage';
@@ -8,6 +8,24 @@ const date = (l: Langue, ms: number) =>
   new Date(ms).toLocaleString(l === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 const ARME_VIDE: Arme = { nom: '', degats: '', competence: '', munitions: 0, max: 0 };
+
+/** Croix de suppression avec confirmation (recette creation-guidee) : × puis « Supprimer ? OUI ». */
+function Supprimer({ l, label, onOui }: { l: Langue; label: string; onOui: () => void }) {
+  const [demande, setDemande] = useState(false);
+  useEffect(() => {
+    if (!demande) return;
+    const m = setTimeout(() => setDemande(false), 4000);
+    return () => clearTimeout(m);
+  }, [demande]);
+  if (!demande) return <button type="button" className="croix" aria-label={label} onClick={() => setDemande(true)}>×</button>;
+  return (
+    <span className="confirmer">
+      {t(l, 'supprimer')}
+      <button type="button" className="oui" onClick={() => { setDemande(false); onOui(); }}>{t(l, 'oui')}</button>
+      <button type="button" className="croix" onClick={() => setDemande(false)}>{t(l, 'non')}</button>
+    </span>
+  );
+}
 
 /** Matériel et journal (capacité « fiche-personnage ») : objets, armes, trinket, patch, notes datées. */
 export function Materiel({ f, l, onModif, onRetour }: { f: Fiche; l: Langue; onModif: (m: ModifFiche) => void; onRetour: () => void }) {
@@ -52,8 +70,7 @@ export function Materiel({ f, l, onModif, onRetour }: { f: Fiche; l: Langue; onM
       <ul className="objets">
         {f.materiel.map((o, i) => (
           <li key={`${o.nom}-${i}`}><span>{o.nom}</span><span className="detail">{o.detail}</span>
-            <button type="button" className="croix" aria-label={`${t(l, 'retirer')} ${o.nom}`}
-              onClick={() => onModif({ materiel: f.materiel.filter((_, k) => k !== i) })}>×</button></li>
+            <Supprimer l={l} label={`${t(l, 'retirer')} ${o.nom}`} onOui={() => onModif({ materiel: f.materiel.filter((_, k) => k !== i) })} /></li>
         ))}
       </ul>
       {ouvert === 'objet' && <form className="ajout" onSubmit={(e) => { e.preventDefault(); ajouterObjet(); }}>
@@ -74,8 +91,7 @@ export function Materiel({ f, l, onModif, onRetour }: { f: Fiche; l: Langue; onM
                 <button type="button" onClick={() => munitions(i, +1)} aria-label="+1">+</button>
               </span>
             )}
-            <button type="button" className="croix" aria-label={`${t(l, 'retirer')} ${a.nom}`}
-              onClick={() => onModif({ armes: f.armes.filter((_, k) => k !== i) })}>×</button>
+            <Supprimer l={l} label={`${t(l, 'retirer')} ${a.nom}`} onOui={() => onModif({ armes: f.armes.filter((_, k) => k !== i) })} />
           </li>
         ))}
       </ul>
@@ -115,8 +131,7 @@ export function Materiel({ f, l, onModif, onRetour }: { f: Fiche; l: Langue; onM
       <ol className="journal">
         {f.journal.map((n, i) => (
           <li key={`${n.heure}-${i}`}><small>{date(l, n.heure)}</small>
-            <button type="button" className="croix" aria-label={`${t(l, 'retirer')}`}
-              onClick={() => onModif({ journal: f.journal.filter((_, k) => k !== i) })}>×</button>
+            <Supprimer l={l} label={t(l, 'retirer')} onOui={() => onModif({ journal: f.journal.filter((_, k) => k !== i) })} />
             <br />{n.texte}</li>
         ))}
       </ol>
