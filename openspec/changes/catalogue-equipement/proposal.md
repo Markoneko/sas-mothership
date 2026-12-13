@@ -25,15 +25,15 @@ Hors périmètre : marchand et achats en partie (n° 28, plus tard), jet génér
 ## Questions pour Marko (réponds sous chaque question, préfixe R-MP)
 
 1. **Où vit le catalogue ?** Je propose Firebase, importé par le Warden comme les tables de création (dépôt public). Autre possibilité : seulement les chiffres (dégâts, PA, coûts) dans le code, sans descriptions. Ton choix ?
-   R-MP :
+   R-MP : on met les tables dans firebase comme le reste.
 2. **Noms** : noms français (« Fusil à impulsions ») ou noms du livre en anglais (« Pulse Rifle ») ? Ou les deux selon le bouton FR/EN ?
-   R-MP :
+   R-MP : les deux selon le bouton fr/en
 3. **Armure portée** : une seule armure portée à la fois (le livre ne cumule pas) ?
-   R-MP :
+   R-MP : on met une Coche des armures. "Portée" ainsi les portees apparaissent sur la fiche sous les armes
 4. **Options A à E** : lesquelles prends-tu ?
-   R-MP :
+   R-MP : on tente A à E
 5. **Le Warden peut-il ajouter ses propres objets au catalogue** (armes maison d'un scénario) ? Je propose non pour l'instant (backlog).
-   R-MP :
+   R-MP : non. je suis d,accord avec toi. 
 
 ## Capabilities
 
