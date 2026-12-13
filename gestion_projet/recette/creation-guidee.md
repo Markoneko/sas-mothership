@@ -17,7 +17,7 @@ Chaque ligne vient d'un « Scenario » de `openspec/changes/creation-guidee/spec
 | R3 | Dés de création | Étape 1 : touche les tubes de chaque stat (2d10 + 25), puis étape 2 pour les sauvegardes (2d10 + 10) |ok | |
 | R4 | Pas de relance | Retouche une ligne déjà lancée, ou fais RETOUR puis SUIVANT : la valeur ne change pas | ok| |
 | R5 | Mes propres dés | « J'AI LANCÉ MES PROPRES DÉS » : saisis une valeur pour une ligne pas encore lancée | ok| |
-| R6 | Marine | Choisis Marine : Combat +10, Corps +10, Peur +20 (en orange avec l'écart), 3 blessures max, trauma affiché | | |
+| R6 | Marine | Choisis Marine : Combat +10, Corps +10, Peur +20 (en orange avec l'écart), 3 blessures max, trauma affiché | ok| |
 | R7 | Androïde / Scientifique | Choisis Androïde : choix de la stat à baisser de 10 ; Scientifique : stat à monter de 5 | ok| |
 | R8 | PV | Touche les tubes des PV (1d10 + 10) : SUIVANT ne s'active qu'après |ok | |
 | R9 | Budget du Marine | Compétences : Entraînement militaire et Athlétisme offertes ; prends Armes à feu : plus rien d'autre possible, SUIVANT actif | ok| |
