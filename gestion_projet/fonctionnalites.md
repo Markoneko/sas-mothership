@@ -17,7 +17,7 @@ Bonne taille d'une proposition : une chose testable en une séance. Le contexte 
 | 2 | Jets d100 fluides : stats et sauvegardes, avantage/désavantage, bonus de compétence, critiques | ♻️ | Indispensable (1) |
 | 3 | Stress et panique : +1 stress sur échec, jet d20, effet tiré dans la table | ♻️ | Indispensable |
 | 4 | Compétences sur la fiche, bonus appliqué tout seul | 🆕 | Ensuite |
-| 39 | Catalogue d'équipement tiré du livre : description courte, règle d'utilisation ; pour les armes : portée, dégâts, munitions (coups), blessure, spécial. Dans Matériel, choisir un objet de la liste standard pour pré-remplir (recette création, 13 déc.) | 🆕 | Ensuite (2) |
+| 39 | Catalogue d'équipement tiré du livre : description courte, règle d'utilisation ; pour les armes : portée, dégâts, munitions (coups), blessure, spécial. Dans Matériel, choisir un objet de la liste standard pour pré-remplir (recette création, 13 déc.) | ✅ | Fait (14 déc., catalogue-equipement) |
 
 ## Fiche personnage (téléphone et Comlink)
 
@@ -91,7 +91,7 @@ Bonne taille d'une proposition : une chose testable en une séance. Le contexte 
 | 47 | Mise en scène du tirage : un hasard visible, à l'allure SF, qui « tourne » avant de révéler le résultat (le plaisir de voir le dé rouler), avec un message bref sur le portrait (« Tu gardes ton sang-froid ») ; à trancher avec la fenêtre de jet (n° 40) | 🆕 | |
 | 44 | Stress, PV et blessures affichés avec leur minimum ou maximum ; le stress ne se change plus d'un simple clic | 🆕 | |
 | 55 | Sons : petit clic des touches du mode console et grésillement des tubes nixie pendant le tirage (avec un bouton pour couper le son) | 🆕 | En dernier |
-| 56 | Interface en anglais partout (création, Comlink Warden, messages) ; le bouton FR / EN du bandeau arrive avec la fiche console | 🆕 | Plus tard |
+| 56 | Interface en anglais partout (création, Comlink Warden, messages) ; le bouton FR / EN du bandeau arrive avec la fiche console. Demandé par Marko à la recette du catalogue (14 déc.) : création en FR / EN | 🆕 | Ensuite |
 | 57 | Supprimer un de ses PJ (le portrait redevient libre ; confirmation par le nom) | 🆕 | Recette création |
 
 ## Images (cadrage du 3 déc. 2026 : PJ d'abord, images dans le dépôt, seul le Warden en ajoute)
