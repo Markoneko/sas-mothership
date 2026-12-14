@@ -31,7 +31,23 @@ Hors périmètre : mort du PJ en jeu (jet de mort, mémorial), gestion des joueu
 4. **Options A, B, C** : lesquelles prends-tu ?
    R-MP : La C
 
-## Capabilities
+## Décisions de Marko (14 déc. 2026)
+
+1. Suppression douce : on garde une trace dans la base.
+2. Seulement dans « Modifier la fiche ».
+3. Quiconque a le lien peut supprimer (table d'amis).
+4. Option C retenue (mort du PJ) ; pas A ni B.
+
+## Option C détaillée (proposition de Claude, à valider avec le « go »)
+
+- **Déclarer la mort** : dans « Modifier la fiche », un bouton LE PJ EST MORT, confirmé par le nom comme la suppression. On peut l'annuler depuis la même page (erreur de clic, sauvetage in extremis) : bouton RAMENER À LA VIE.
+- **Sur la fiche** : portrait en noir et blanc barré d'une croix rouge, mention « MORT » et date ; fiche en lecture seule (pupitre et touches éteints, ENTRÉE grisée), matériel et journal consultables.
+- **Dans les listes** : le PJ mort reste dans « Mes PJ » (marqué †) et dans la barre d'équipage comme mémorial ; il ne compte plus parmi les vivants.
+- **Portrait** : il reste pris (le visage appartient au mort). Le libérer = supprimer le PJ.
+- **Pion Miro** : le Comlink passe le pion en image « panique » grisée ? (non : hors périmètre, le pion ne change pas).
+- Le jet de mort lui-même (table de mort, p. 29) reste au Warden : backlog si tu le veux un jour.
+
+
 
 ### New Capabilities
 - aucune

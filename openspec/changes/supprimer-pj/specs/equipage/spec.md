@@ -14,3 +14,14 @@
 #### Scenario: Mauvais nom
 - **WHEN** le joueur tape « Davis » pour « Cpl. Davis »
 - **THEN** le bouton SUPPRIMER reste grisé
+
+### Requirement: Mort d'un PJ
+« Modifier la fiche » SHALL proposer LE PJ EST MORT, confirmé en tapant le nom du PJ, et RAMENER À LA VIE pour l'annuler. Un PJ mort MUST garder son portrait ; sa fiche SHALL afficher le portrait barré, « MORT » et la date, et MUST être en lecture seule (aucun jet). Il SHALL rester dans « Mes PJ » (marqué †) et dans la barre d'équipage comme mémorial.
+
+#### Scenario: Mort au combat
+- **WHEN** le joueur déclare « Cpl. Davis » mort en tapant son nom
+- **THEN** sa fiche montre le portrait barré et « MORT », et ENTRÉE reste grisée
+
+#### Scenario: Erreur
+- **WHEN** le joueur touche RAMENER À LA VIE
+- **THEN** la fiche redevient normale
