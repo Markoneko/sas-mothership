@@ -37,3 +37,11 @@ Quand on clique sur une arme le jet est predefine, c,est bien, mais dans l,ideal
 
 | Remarque | Classement | Suite |
 | --- | --- | --- |
+| R4 : traduire les noms communs d'une langue à l'autre, pas les noms propres | Évolution faite tout de suite | Un objet du catalogue dont le nom n'a pas été changé s'affiche dans la langue du bouton ; un nom donné par le joueur (« Cutter », « Vera ») reste tel quel |
+| Création seulement en français : bouton FR / EN là aussi | Évolution | Backlog n° 56 (interface en anglais partout), à prendre dans une prochaine proposition |
+| Les téléphones proposent le nom civil du joueur dans les champs Nom | Anomalie, corrigée | Saisie automatique coupée sur les champs d'identité (nom de champ neutre, autocomplete off) |
+| Préciser que les initiales sont celles du joueur | Anomalie, corrigée | « Initiales du joueur (les tiennes, pas celles du PJ) » |
+| Titre, nom… se vident après RETOUR | Anomalie, corrigée | L'identité est gardée par la création ; seul le portrait se libère au RETOUR (comme prévu) |
+| Arme touchée : Combat et la compétence enfoncés, modifiables | Anomalie, corrigée | Combat s'enfonce avec l'arme ; toucher une autre stat la remplace pour ce tir ; la compétence se change comme avant |
+| R2 et R11 sans résultat | À confirmer | R2 se voit seulement avant l'import ; R11 (tir puis DÉGÂTS) à cocher |
+

@@ -1,6 +1,6 @@
 // Règles de jet (capacité « jets »), d'après le Player's Survival Guide 1E, p. 18-20.
 import { d100 } from './dice';
-import { estStat, HISTORIQUE_MAX, libelleCarac, STRESS_MAX, STRESS_MIN, type CaracCle, type Fiche } from './fiche';
+import { estStat, HISTORIQUE_MAX, libelleCarac, STRESS_MAX, STRESS_MIN, type CaracCle, type Fiche, type StatCle } from './fiche';
 import { bonusCompetence, competence as laCompetence } from './competences';
 
 /** Un jet de panique est à faire si le dernier jet (hors dégâts) est un échec critique. */
@@ -87,7 +87,7 @@ export interface Jet {
 }
 
 /** Source d'un jet en mode console : une stat, une sauvegarde, ou une arme (par sa place dans la liste). */
-export type Source = { type: 'carac'; cle: CaracCle } | { type: 'arme'; index: number };
+export type Source = { type: 'carac'; cle: CaracCle } | { type: 'arme'; index: number; cle?: StatCle };
 
 export interface JetPrepare {
   cle: CaracCle;
@@ -113,7 +113,7 @@ export const competenceDeLArme = (f: Fiche, index: number): string => {
 
 /**
  * Calcul affiché par le pupitre : source + bonus de la compétence (seulement si le PJ l'a).
- * Une arme = un jet de Combat. Renvoie null si la source n'existe plus.
+ * Une arme = un jet de Combat, ou de la stat que le joueur a enfoncée. Renvoie null si la source n'existe plus.
  */
 export function preparerJet(f: Fiche, source: Source, competence = ''): JetPrepare | null {
   let cle: CaracCle = 'combat', nom: string, arme: string | undefined, index: number | undefined;
@@ -122,7 +122,9 @@ export function preparerJet(f: Fiche, source: Source, competence = ''): JetPrepa
     if (!a) return null;
     arme = a.nom;
     index = source.index;
-    nom = `${a.nom} (${libelleCarac('combat')})`;
+    // Combat par défaut ; le joueur peut enfoncer une autre stat (recette catalogue-equipement).
+    cle = source.cle ?? 'combat';
+    nom = `${a.nom} (${libelleCarac(cle)})`;
   } else {
     cle = source.cle;
     nom = libelleCarac(cle);

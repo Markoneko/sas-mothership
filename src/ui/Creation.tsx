@@ -15,7 +15,7 @@ import { equiperDuLot } from '../core/equipement';
 import { useCatalogue } from './useCatalogue';
 import { useLangue } from './langue';
 import { MotifHex, PictoCerveau, Touche, TubeNixie } from './Console';
-import { NouveauPJ } from './NouveauPJ';
+import { IDENTITE_VIDE, NouveauPJ, type Identite } from './NouveauPJ';
 import './fiche.css';
 import './creation.css';
 
@@ -120,6 +120,8 @@ export function Creation({ catalogue, joueur = null, onCree, onAnnuler }: {
   const [equip, setEquip] = useState<Lignes<'lot' | 'trinket' | 'patch' | 'credits'>>({});
   const [tables, setTables] = useState<TablesLivre | null | undefined>(undefined);
   const [libre, setLibre] = useState({ materiel: '', trinket: '', patch: '' });
+  // Identité gardée si on revient à l'étape précédente (recette catalogue-equipement).
+  const [identite, setIdentite] = useState<Identite>(IDENTITE_VIDE);
 
   useEffect(() => { lireTablesLivre().then(setTables).catch(() => setTables(null)); }, []);
   const equipement = useCatalogue();
@@ -209,7 +211,7 @@ export function Creation({ catalogue, joueur = null, onCree, onAnnuler }: {
     return (
       <section className="fiche creation">
         {entete}
-        <NouveauPJ catalogue={catalogue} joueur={joueur} extra={extra} recap={recap} onCree={onCree}
+        <NouveauPJ catalogue={catalogue} joueur={joueur} extra={extra} recap={recap} onCree={onCree} identite={identite} onIdentite={setIdentite}
           onRetour={() => setEtape(5)} onAnnuler={onAnnuler} />
         {aide && <Voile onFermer={() => setAide(false)} />}
       </section>
