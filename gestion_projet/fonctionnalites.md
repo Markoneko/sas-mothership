@@ -5,7 +5,7 @@ Bonne taille d'une proposition : une chose testable en une séance. Le contexte 
 
 **Relu par Marko le 2 déc. 2026.** Priorités : `Indispensable`, `Ensuite`, `Plus tard` ou `Jamais`.
 
-**Numéros** : ils servent d'identifiant et ne changent plus. Une nouvelle ligne prend le prochain numéro libre, même si tu l'insères au milieu d'un bloc. Prochain numéro libre : 58.
+**Numéros** : ils servent d'identifiant et ne changent plus. Une nouvelle ligne prend le prochain numéro libre, même si tu l'insères au milieu d'un bloc. Prochain numéro libre : 59.
 
 État : ✅ fait dans la nouvelle version · ♻️ existe dans la V0, à reprendre · 🆕 nouveau
 
@@ -93,6 +93,7 @@ Bonne taille d'une proposition : une chose testable en une séance. Le contexte 
 | 55 | Sons : petit clic des touches du mode console et grésillement des tubes nixie pendant le tirage (avec un bouton pour couper le son) | 🆕 | En dernier |
 | 56 | Interface en anglais partout (création, Comlink Warden, messages) ; le bouton FR / EN du bandeau arrive avec la fiche console. Demandé par Marko à la recette du catalogue (14 déc.) : création en FR / EN | 🆕 | Ensuite |
 | 57 | Supprimer un de ses PJ (le portrait redevient libre ; confirmation par le nom) | 🆕 | Recette création |
+| 58 | Mort d'un PJ : à la mort, saisir la date, les conditions et ses « famous last words » (restent en anglais dans les deux langues), affichés sous le portrait barré | 🆕 | Recette supprimer-pj |
 
 ## Images (cadrage du 3 déc. 2026 : PJ d'abord, images dans le dépôt, seul le Warden en ajoute)
 
