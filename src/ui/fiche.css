@@ -221,7 +221,9 @@ button.grand-portrait:disabled { cursor: default; }
 .grand-portrait.mort::after { transform: translate(-50%, -50%) rotate(-57deg); }
 .grand-portrait.mort { overflow: hidden; filter: none; }
 .grand-portrait.mort img { filter: grayscale(1) brightness(.65); }
-.fiche-morte .touche:disabled { opacity: .25; }
+.fiche-morte .touche:disabled { opacity: 1; color: var(--dim); border-color: var(--ln); }
+/* Fiche d'un mort : en lecture seule mais lisible (recette supprimer-pj R8). */
+fieldset.sans-cadre:disabled :is(input, select, textarea, button) { color: var(--dim); opacity: 1; -webkit-text-fill-color: var(--dim); }
 .zone-danger { display: grid; gap: 8px; border-top: 1px dashed var(--red); padding-top: 10px; margin-top: 10px; }
 .zone-danger h2 { color: var(--red) !important; }
 .btn.danger { color: var(--red); border-color: var(--red); background: transparent; }

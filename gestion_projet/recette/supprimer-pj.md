@@ -25,3 +25,13 @@ Chaque ligne vient d'un « Scenario » de `openspec/changes/supprimer-pj/specs/`
 
 ## 2. Remarques libres
 il faudrait ajouter des champs au moment de la mort. "date" "conditions" et "famous last word" (ce champs reste en anglais rt apparaît ensuite sous le porrait barré
+
+## 3. Classement par Claude (15 déc.)
+
+| Remarque | Classement | Suite |
+| --- | --- | --- |
+| R8 : parties grisées (sauvegardes…) trop foncées, illisibles | Anomalie | Corrigée : sur la fiche d'un mort, touches et matériel restent lisibles (couleur atténuée, plus d'assombrissement) |
+| R5 : pas testé | À vérifier | Facultatif, couvert par le code |
+| R6 : pas testable sans équipage | À vérifier | Le Comlink d'un tableau sans équipage propose déjà « CRÉER L'ÉQUIPAGE (Warden) » ; à retester quand un PJ est embarqué |
+| Champs à la mort : date, conditions, « famous last words » sous le portrait barré | Évolution | Backlog n° 58 |
+
