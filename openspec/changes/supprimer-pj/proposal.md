@@ -23,13 +23,13 @@ Hors périmètre : mort du PJ en jeu (jet de mort, mémorial), gestion des joueu
 ## Questions pour Marko (réponds sous chaque question, préfixe R-MP)
 
 1. **Suppression douce** (fiche gardée dans la base, invisible partout) plutôt qu'un vrai effacement : d'accord ?
-   R-MP :
+   R-MP : oui c'est mieux, on garde une trace dans la base ainsi.
 2. **Où** : seulement dans « Modifier la fiche » (téléphone et Comlink), ou aussi une croix dans la liste « Mes PJ » du badge ?
-   R-MP :
+   R-MP : juste dans modifier la fiche, cela parait pertinent
 3. **Qui** : quiconque a le lien de la fiche peut la supprimer (comme pour la modifier aujourd'hui). Ça te va pour une table d'amis ?
-   R-MP :
+   R-MP : tout à fait, c'est simple et efficace.
 4. **Options A, B, C** : lesquelles prends-tu ?
-   R-MP :
+   R-MP : La C
 
 ## Capabilities
 
