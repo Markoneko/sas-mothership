@@ -22,11 +22,11 @@ Le bouton FR / EN traduit la fiche, le matériel et l'arbre, mais pas la créati
 ## Questions pour Marko (réponds sous chaque question, préfixe R-MP)
 
 1. **Noms des classes en anglais** : Marine, Android, Scientist, Teamster ; « PJ » devient « PC ». D'accord ?
-   R-MP :
+   R-MP : ok
 2. **Comlink du Warden** : le traduire aussi, ou seulement la création et l'écran du joueur ?
-   R-MP :
+   R-MP : oui tout. j'aurais des joueurs anglais 
 3. **Options A, B, C** : lesquelles prends-tu ?
-   R-MP :
+   R-MP : les trois
 
 ## Capabilities
 
