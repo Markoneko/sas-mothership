@@ -5,11 +5,11 @@ import {
 } from '../core/fiche';
 import { COMPETENCES } from '../core/competences';
 import {
-  armeAffichee, armeDuCatalogue, armureAffichee, armureDuCatalogue, chercher, descriptionObjet, objetAffiche, objetDuCatalogue, payer, type Ligne,
+  armeAffichee, armeDuCatalogue, armureAffichee, armureDuCatalogue, chercher, descriptionObjet, objetAffiche, objetDuCatalogue, payer, trinketAffiche, type Ligne,
 } from '../core/equipement';
 import type { ModifFiche } from '../data/equipage';
 import { nomCompetence, nomPortee, t, type Langue } from './langue';
-import { useCatalogue } from './useCatalogue';
+import { useTraductions } from './useCatalogue';
 
 const date = (l: Langue, ms: number) =>
   new Date(ms).toLocaleString(l === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -75,7 +75,7 @@ type Section = '' | 'objet' | 'arme' | 'armure';
 
 /** Matériel et journal (capacités « fiche-personnage », « equipement ») : objets, armes, armures, trinket, patch, notes. */
 export function Materiel({ f, l, onModif, onRetour }: { f: Fiche; l: Langue; onModif: (m: ModifFiche) => void; onRetour: () => void }) {
-  const cat = useCatalogue();
+  const { cat, dico } = useTraductions();
   const [objet, setObjet] = useState<Objet>(OBJET_VIDE);
   const [arme, setArme] = useState<Arme>(ARME_VIDE);
   const [armure, setArmure] = useState<Armure>(ARMURE_VIDE);
@@ -83,8 +83,11 @@ export function Materiel({ f, l, onModif, onRetour }: { f: Fiche; l: Langue; onM
   const [paye, setPaye] = useState(false);
   const [voir, setVoir] = useState(-1);
   const [note, setNote] = useState('');
-  const [trinket, setTrinket] = useState(f.trinket);
-  const [patch, setPatch] = useState(f.patch);
+  // Trinket et patch tirés dans les tables suivent la langue tant que le joueur ne les modifie pas.
+  const trinketVu = trinketAffiche(f, 'trinket', l, dico), patchVu = trinketAffiche(f, 'patch', l, dico);
+  const [trinket, setTrinket] = useState(trinketVu);
+  const [patch, setPatch] = useState(patchVu);
+  useEffect(() => { setTrinket(trinketVu); setPatch(patchVu); }, [trinketVu, patchVu]);
   // Les formulaires d'ajout restent repliés derrière un « + » (recette R18 : page plus légère).
   const [ouvert, setOuvert] = useState<Section>('');
   const fermer = () => { setOuvert(''); setPrix(null); setPaye(false); setObjet(OBJET_VIDE); setArme(ARME_VIDE); setArmure(ARMURE_VIDE); };
@@ -147,7 +150,7 @@ export function Materiel({ f, l, onModif, onRetour }: { f: Fiche; l: Langue; onM
       </form>}
       <ul className="objets">
         {f.materiel.map((x, i) => {
-          const o = objetAffiche(cat, x, l);
+          const o = objetAffiche(cat, x, l, dico);
           const desc = descriptionObjet(cat ?? null, o, l);
           return (
             <li key={`${o.nom}-${i}`} className={desc ? 'avec-description' : ''}>
@@ -193,7 +196,7 @@ export function Materiel({ f, l, onModif, onRetour }: { f: Fiche; l: Langue; onM
         <button className="btn" type="submit">{t(l, 'ajouter')}</button>
       </form>}
       <ul className="objets">
-        {f.armes.map((x) => armeAffichee(cat, x, l)).map((a, i) => (
+        {f.armes.map((x) => armeAffichee(cat, x, l, dico)).map((a, i) => (
           <li key={`${a.nom}-${i}`} className="ligne-arme">
             <span>{a.nom} <small>{[a.degats, a.aa ? 'AA' : '', nomPortee(l, a.portee), a.blessure, a.competence ? nomCompetence(l, a.competence) : ''].filter(Boolean).join(' · ')}</small>
               {a.special && <small className="special">{a.special}</small>}</span>
@@ -227,7 +230,7 @@ export function Materiel({ f, l, onModif, onRetour }: { f: Fiche; l: Langue; onM
         <button className="btn" type="submit">{t(l, 'ajouter')}</button>
       </form>}
       <ul className="objets">
-        {f.armures.map((x) => armureAffichee(cat, x, l)).map((a, i) => (
+        {f.armures.map((x) => armureAffichee(cat, x, l, dico)).map((a, i) => (
           <li key={`${a.nom}-${i}`} className={`ligne-armure${a.detruite ? ' detruite' : ''}`}>
             <span>{a.nom} <small>{[`${t(l, 'pa')} ${a.pa}`, a.rd ? `${t(l, 'rd')} ${a.rd}` : '', a.o2 && `${t(l, 'o2')} ${a.o2}`, a.lourde ? t(l, 'lourde') : ''].filter(Boolean).join(' · ')}</small>
               {a.special && <small className="special">{a.special}</small>}</span>
@@ -242,10 +245,10 @@ export function Materiel({ f, l, onModif, onRetour }: { f: Fiche; l: Langue; onM
 
       <div className="deux-cases">
         <label className="case-verte">{t(l, 'trinket')}
-          <input value={trinket} maxLength={80} onChange={(e) => setTrinket(e.target.value)} onBlur={() => trinket !== f.trinket && onModif({ trinket })} />
+          <input value={trinket} maxLength={80} onChange={(e) => setTrinket(e.target.value)} onBlur={() => trinket !== trinketVu && onModif({ trinket })} />
         </label>
         <label className="case-verte">{t(l, 'patch')}
-          <input value={patch} maxLength={80} onChange={(e) => setPatch(e.target.value)} onBlur={() => patch !== f.patch && onModif({ patch })} />
+          <input value={patch} maxLength={80} onChange={(e) => setPatch(e.target.value)} onBlur={() => patch !== patchVu && onModif({ patch })} />
         </label>
       </div>
 

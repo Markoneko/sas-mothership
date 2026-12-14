@@ -11,7 +11,7 @@ import {
 import type { Visage } from '../core/portraits';
 import type { Joueur } from '../data/equipage';
 import { lireTablesLivre } from '../data/tables';
-import { equiperDuLot } from '../core/equipement';
+import { equiperDuLotBilingue } from '../core/equipement';
 import { useCatalogue } from './useCatalogue';
 import { useLangue } from './langue';
 import { MotifHex, PictoCerveau, Touche, TubeNixie } from './Console';
@@ -139,6 +139,9 @@ export function Creation({ catalogue, joueur = null, onCree, onAnnuler }: {
   const lotTexte = classe && tables && equip.lot ? tables.lots[classe][equip.lot.valeur] : '';
   const trinketTexte = tables && equip.trinket ? tables.trinkets[equip.trinket.valeur] : '';
   const patchTexte = tables && equip.patch ? tables.patchs[equip.patch.valeur] : '';
+  const lotEn = classe && tables?.en && equip.lot ? tables.en.lots[classe][equip.lot.valeur] : undefined;
+  const trinketEn = tables?.en && equip.trinket ? tables.en.trinkets[equip.trinket.valeur] : '';
+  const patchEn = tables?.en && equip.patch ? tables.en.patchs[equip.patch.valeur] : '';
   const equipOk = !!(equip.lot && equip.trinket && equip.patch && equip.credits);
 
   const peutSuivre = [true, statsOk, sauvOk, !!(classe && pv), !!classe && budgetRempli(classe, choix), equipOk][etape] ?? false;
@@ -196,9 +199,11 @@ export function Creation({ catalogue, joueur = null, onCree, onAnnuler }: {
       blessuresMax: apres.blessuresMax, stress: STRESS_MIN, stressMin: STRESS_MIN, competences: acquises(classe, choix),
       credits: equip.credits.valeur,
       // Option D : le lot arrive complet (armes du catalogue, armures portées, objets décrits).
-      ...equiperDuLot(tables ? lotTexte : libre.materiel, equipement ?? null, langue),
-      trinket: (tables ? trinketTexte : libre.trinket).slice(0, 80),
-      patch: (tables ? patchTexte : libre.patch).slice(0, 80),
+      // Avec les tables anglaises, chaque élément garde ses deux langues (bouton FR / EN).
+      ...equiperDuLotBilingue(tables ? lotTexte : libre.materiel, tables ? lotEn : undefined, equipement ?? null, langue),
+      trinket: (tables ? (langue === 'en' && trinketEn ? trinketEn : trinketTexte) : libre.trinket).slice(0, 80),
+      patch: (tables ? (langue === 'en' && patchEn ? patchEn : patchTexte) : libre.patch).slice(0, 80),
+      ...(trinketEn && patchEn ? { trad: { trinket: { fr: trinketTexte, en: trinketEn }, patch: { fr: patchTexte, en: patchEn } } } : {}),
     };
     const recap = (
       <div className="recap">

@@ -132,6 +132,8 @@ export interface TablesLivre {
   trinkets: string[];
   /** 100 patchs (1d100, de 00 à 99). */
   patchs: string[];
+  /** Les mêmes tables en anglais (bouton FR / EN) ; les inscriptions restent en anglais dans les deux. */
+  en?: Omit<TablesLivre, 'en'>;
 }
 
 const listeTextes = (x: unknown, n: number): x is string[] =>
@@ -147,7 +149,13 @@ export function validerTablesLivre(x: unknown): TablesLivre | string {
     if (!listeTextes(lots[c], 10)) return `« lots.${c} » doit contenir 10 textes.`;
   if (!listeTextes(o.trinkets, 100)) return '« trinkets » doit contenir 100 textes.';
   if (!listeTextes(o.patchs, 100)) return '« patchs » doit contenir 100 textes.';
-  return { lots: lots as TablesLivre['lots'], trinkets: o.trinkets as string[], patchs: o.patchs as string[] };
+  let en: TablesLivre['en'];
+  if (o.en !== undefined) {
+    const e = validerTablesLivre({ ...(o.en as object), en: undefined });
+    if (typeof e === 'string') return `en : ${e}`;
+    en = { lots: e.lots, trinkets: e.trinkets, patchs: e.patchs };
+  }
+  return { lots: lots as TablesLivre['lots'], trinkets: o.trinkets as string[], patchs: o.patchs as string[], ...(en ? { en } : {}) };
 }
 
 /** Objets d'un lot : « Armure de combat (PA 3); Fusil d'assaut » → deux objets. */

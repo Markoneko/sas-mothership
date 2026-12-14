@@ -35,6 +35,14 @@ export const CLASSES = {
 } as const;
 export type ClasseCle = keyof typeof CLASSES;
 
+/** Un texte dans les deux langues de l'interface. */
+export interface Texte2 { fr: string; en: string }
+/**
+ * Traductions d'un élément venu des tables du livre (lot de départ) : par champ, le texte en français et en anglais.
+ * À l'affichage, un champ que le joueur n'a pas modifié suit le bouton FR / EN (recette catalogue-equipement).
+ */
+export type Trad = Partial<Record<'nom' | 'detail' | 'special', Texte2>>;
+
 /** Portée d'une arme (livre p. 10) ; '' si non précisée. */
 export const PORTEES = ['adjacent', 'proche', 'longue', 'extreme'] as const;
 export type Portee = (typeof PORTEES)[number] | '';
@@ -57,6 +65,7 @@ export interface Arme {
   aa?: boolean;
   /** Identifiant de la ligne du catalogue d'où vient l'arme. */
   ref?: string;
+  trad?: Trad;
 }
 
 /** Armure du matériel. Cochée « portée », elle s'affiche sous les armes de la fiche. */
@@ -75,10 +84,11 @@ export interface Armure {
   /** Détruite quand un coup fait autant de dégâts que ses PA, ou par une arme anti-armure. */
   detruite: boolean;
   ref?: string;
+  trad?: Trad;
 }
 
 /** Objet du matériel : nom et petite précision (« x3 »). */
-export interface Objet { nom: string; detail: string; ref?: string }
+export interface Objet { nom: string; detail: string; ref?: string; trad?: Trad }
 
 /** Note du journal, datée. */
 export interface Note { texte: string; heure: number }
@@ -120,6 +130,8 @@ export interface Fiche {
   materiel: Objet[];
   trinket: string;
   patch: string;
+  /** Trinket et patch tirés dans les tables : leur texte dans les deux langues. */
+  trad?: Partial<Record<'trinket' | 'patch', Texte2>>;
   /** Du plus récent au plus ancien. */
   journal: Note[];
   stats: Record<StatCle, number>;
@@ -150,6 +162,20 @@ const texte = (v: unknown, max = 40): string => (typeof v === 'string' ? v.slice
 
 const ref = (v: unknown) => (typeof v === 'string' && v ? { ref: v.slice(0, 40) } : {});
 
+/** Traductions relues et bornées : seulement les champs prévus, des textes courts. */
+function lireTrad<K extends string>(v: unknown, cles: readonly K[], max = 120): Partial<Record<K, Texte2>> | undefined {
+  if (typeof v !== 'object' || v === null) return undefined;
+  const o = v as Record<string, Partial<Texte2>>;
+  const r: Partial<Record<K, Texte2>> = {};
+  for (const k of cles) {
+    const t = o[k];
+    if (t && typeof t.fr === 'string' && typeof t.en === 'string') r[k] = { fr: t.fr.slice(0, max), en: t.en.slice(0, max) };
+  }
+  return Object.keys(r).length ? r : undefined;
+}
+const CHAMPS_TRAD = ['nom', 'detail', 'special'] as const;
+const trad = (v: unknown) => { const t = lireTrad(v, CHAMPS_TRAD); return t ? { trad: t } : {}; };
+
 const lireArme = (a: Partial<Arme>): Arme => {
   const max = borner(a.max ?? 0, 0, 999);
   return {
@@ -157,20 +183,20 @@ const lireArme = (a: Partial<Arme>): Arme => {
     competence: typeof a.competence === 'string' && competence(a.competence) ? a.competence : '',
     munitions: borner(a.munitions ?? max, 0, max), max,
     portee: (PORTEES as readonly string[]).includes(a.portee ?? '') ? a.portee : '',
-    blessure: texte(a.blessure, 40), special: texte(a.special, 120), aa: a.aa === true, ...ref(a.ref),
+    blessure: texte(a.blessure, 40), special: texte(a.special, 120), aa: a.aa === true, ...ref(a.ref), ...trad(a.trad),
   };
 };
 
 const lireArmure = (a: Partial<Armure>): Armure => ({
   nom: texte(a.nom), pa: borner(a.pa ?? 0, 0, 99), rd: borner(a.rd ?? 0, 0, 99), lourde: a.lourde === true,
-  o2: texte(a.o2, 20), special: texte(a.special, 120), porte: a.porte === true, detruite: a.detruite === true, ...ref(a.ref),
+  o2: texte(a.o2, 20), special: texte(a.special, 120), porte: a.porte === true, detruite: a.detruite === true, ...ref(a.ref), ...trad(a.trad),
 });
 
-const lireObjet = (o: Partial<Objet>): Objet => ({ nom: texte(o.nom), detail: texte(o.detail, 20), ...ref(o.ref) });
+const lireObjet = (o: Partial<Objet>): Objet => ({ nom: texte(o.nom), detail: texte(o.detail, 20), ...ref(o.ref), ...trad(o.trad) });
 
 /** « Armure de combat (PA 7) » ou précision « PA 7 » : points d'armure d'un ancien objet, sinon null. */
 export const paDansLeTexte = (o: Pick<Objet, 'nom' | 'detail'>): number | null => {
-  const m = /\bPA\s*(\d+)/i.exec(`${o.nom} ${o.detail}`);
+  const m = /\b(?:PA|AP)\s*(\d+)/i.exec(`${o.nom} ${o.detail}`);
   return m ? Number(m[1]) : null;
 };
 
@@ -223,6 +249,7 @@ export function normaliserFiche(d: Partial<Fiche> & Pick<Fiche, 'nom' | 'visage'
     ...lireEquipement(d),
     trinket: texte(d.trinket, 80),
     patch: texte(d.patch, 80),
+    ...((t) => (t ? { trad: t } : {}))(lireTrad(d.trad, ['trinket', 'patch'] as const, 80)),
     journal: liste<Note>(d.journal, NOTES_MAX, (n) => ({ texte: texte(n.texte, TEXTE_MAX), heure: borner(n.heure ?? 0, 0, 9e15) }), (n) => !!n.texte),
     stats: Object.fromEntries(STATS.map(([k]) => [k, borner(stats[k] ?? 0, 0, 99)])) as Fiche['stats'],
     sauvegardes: Object.fromEntries(SAUVEGARDES.map(([k]) => [k, borner(sauv[k] ?? 0, 0, 99)])) as Fiche['sauvegardes'],

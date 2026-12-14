@@ -50,7 +50,7 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['etat', 'stress', 'maj', 'equipage', 'joueur',
           'classe', 'highScore', 'stats', 'sauvegardes', 'pv', 'pvMax', 'blessures', 'blessuresMax',
           'jets', 'stressEnTrop', 'stressEnTropSur', 'stressMin', 'conditions', 'motSecurite',
-          'titre', 'prenom', 'credits', 'competences', 'armes', 'armures', 'materiel', 'trinket', 'patch', 'journal']);
+          'titre', 'prenom', 'credits', 'competences', 'armes', 'armures', 'materiel', 'trinket', 'patch', 'trad', 'journal']);
       allow delete: if false;
     }
 
@@ -60,7 +60,7 @@ service cloud.firestore {
     match /tables/{table} {
       allow get: if request.auth != null;
       allow create, update: if request.auth != null && ((table == 'livre'
-        && request.resource.data.keys().hasOnly(['lots', 'trinkets', 'patchs'])
+        && request.resource.data.keys().hasOnly(['lots', 'trinkets', 'patchs', 'en'])
         && request.resource.data.trinkets is list && request.resource.data.trinkets.size() == 100
         && request.resource.data.patchs is list && request.resource.data.patchs.size() == 100)
         || (table == 'equipement'

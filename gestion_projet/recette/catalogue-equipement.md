@@ -43,5 +43,7 @@ Quand on clique sur une arme le jet est predefine, c,est bien, mais dans l,ideal
 | Préciser que les initiales sont celles du joueur | Anomalie, corrigée | « Initiales du joueur (les tiennes, pas celles du PJ) » |
 | Titre, nom… se vident après RETOUR | Anomalie, corrigée | L'identité est gardée par la création ; seul le portrait se libère au RETOUR (comme prévu) |
 | Arme touchée : Combat et la compétence enfoncés, modifiables | Anomalie, corrigée | Combat s'enfonce avec l'arme ; toucher une autre stat la remplace pour ce tir ; la compétence se change comme avant |
-| R2 et R11 sans résultat | À confirmer | R2 se voit seulement avant l'import ; R11 (tir puis DÉGÂTS) à cocher |
+| R2 et R11 sans résultat | Fait | R11 confirmé par Marko le 14 déc. (les dégâts marchent) |
+| R4 (14 déc.) : « Tournevis » et les autres noms communs du lot restent en français | Anomalie, corrigée | Tables du livre en anglais ajoutées (lots, trinkets, patchs) ; chaque élément du lot garde ses deux langues, et les PJ déjà créés sont retrouvés grâce aux tables. Les inscriptions (patchs, tasse, brochures) restent en anglais dans les deux langues. À faire : republier les règles et réimporter `tables-livre.json` |
+| Libellés de l'identité trop longs | Anomalie, corrigée | « Nom », « Prénom », « Initiales du joueur » |
 
