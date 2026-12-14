@@ -85,11 +85,19 @@ Depuis la fiche, le joueur SHALL pouvoir consulter l'arbre des compétences du l
 - **THEN** l'arbre indique « Disponible », coche Armes à feu, et Pilotage et Armes à feu clignotent en vert
 
 ### Requirement: Matériel et journal
-Un picto « tablette » à côté des crédits SHALL ouvrir un écran matériel et journal : objets, armes (nom, dégâts, compétence, munitions), trinket, patch et notes datées, avec un retour vers la fiche.
+Un picto « tablette » à côté des crédits SHALL ouvrir un écran matériel et journal : objets, armes (nom, dégâts, compétence, munitions, portée, blessure, spécial), armures (nom, PA, O2, vitesse, spécial, portée, détruite), trinket, patch et notes datées, avec un retour vers la fiche. Une arme à munitions SHALL avoir un bouton RECHARGER qui remet le chargeur plein. Chaque armure SHALL avoir une coche « portée » ; la fiche MUST afficher les armures portées sous les armes, avec leurs PA (et RD), ou « DÉTRUITE ». Une fiche dont les armures étaient des objets « PA n » MUST les retrouver en armures portées.
 
 #### Scenario: Ajouter une note
 - **WHEN** le joueur écrit « Carte d'accès niveau 2 » dans le journal
 - **THEN** la note apparaît en tête du journal avec sa date, sur le téléphone et dans le Comlink
+
+#### Scenario: Porter une armure
+- **WHEN** le joueur a une combinaison spatiale (PA 3) et la marque portée
+- **THEN** la fiche affiche « PA 3 » sous les armes
+
+#### Scenario: Recharger
+- **WHEN** une arme a 1 coup sur 6 et le joueur touche RECHARGER
+- **THEN** elle affiche 6/6
 
 ### Requirement: Langue de l'interface
 Un petit bouton à droite du bandeau SHALL afficher la langue en cours (« FR » ou « EN ») et la changer au toucher. Le choix MUST être gardé sur l'appareil. Le bandeau, la fiche, l'écran matériel et journal et l'arbre des compétences (noms des compétences compris) SHALL suivre la langue choisie ; ce que le joueur a saisi (noms, notes, armes) et la table de panique importée restent tels quels.
