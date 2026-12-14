@@ -13,12 +13,25 @@ import { abonnements } from './usePJ';
  * qu'on change de portrait ou qu'on ferme la page. Le PJ naît toujours libre : il embarque ensuite
  * depuis le bandeau (décision de Marko, recette du 7 déc. 2026).
  */
-export function NouveauPJ({ catalogue, joueur = null, extra, recap, onCree, onAnnuler, onRetour }: {
+/** Champs d'identité, gardés par la création guidée quand on revient en arrière (recette catalogue-equipement). */
+export interface Identite { nom: string; titre: string; prenom: string; initiale: string; mot: string }
+export const IDENTITE_VIDE: Identite = { nom: '', titre: '', prenom: '', initiale: '', mot: '' };
+
+/**
+ * Les téléphones proposent les nom et prénom du joueur dans un champ « Nom » : on coupe la saisie automatique
+ * (autocomplete off et un nom de champ qui ne ressemble pas à un état civil).
+ */
+const sansAuto = (champ: string) => ({ autoComplete: 'off', name: `sas-pj-${champ}`, autoCorrect: 'off', spellCheck: false, 'data-lpignore': 'true', 'data-1p-ignore': 'true' });
+
+export function NouveauPJ({ catalogue, joueur = null, extra, recap, identite, onIdentite, onCree, onAnnuler, onRetour }: {
   catalogue: Visage[];
   /** Création guidée : tout ce que les étapes 1 à 8 ont rempli. Ajoute titre et prénom (étape 9, identité). */
   extra?: Partial<Fiche>;
   /** Récapitulatif affiché avant CRÉER LE PJ. */
   recap?: ReactNode;
+  /** Identité déjà saisie (création guidée), et où la garder à chaque frappe. */
+  identite?: Identite;
+  onIdentite?: (i: Identite) => void;
   /** Retour à l'étape précédente (création guidée). */
   onRetour?: () => void;
   /** Joueur du badge : le PJ lui appartient et reprend ses initiales. Sans badge, on demande les initiales. */
@@ -27,11 +40,13 @@ export function NouveauPJ({ catalogue, joueur = null, extra, recap, onCree, onAn
   onAnnuler?: () => void;
 }) {
   const [persoId, setPersoId] = useState('');
-  const [nom, setNom] = useState('');
-  const [titre, setTitre] = useState('');
-  const [prenom, setPrenom] = useState('');
-  const [initiale, setInitiale] = useState('');
-  const [mot, setMot] = useState('');
+  const [id, setId] = useState<Identite>(identite ?? IDENTITE_VIDE);
+  const { nom, titre, prenom, initiale, mot } = id;
+  const maj = (champ: keyof Identite) => (e: { target: { value: string } }) => {
+    const n = { ...id, [champ]: e.target.value };
+    setId(n);
+    onIdentite?.(n);
+  };
   const [visage, setVisage] = useState('');
   const [reservations, setReservations] = useState<Map<string, Reservation>>(new Map());
   const [maintenant, setMaintenant] = useState(Date.now());
@@ -103,11 +118,11 @@ export function NouveauPJ({ catalogue, joueur = null, extra, recap, onCree, onAn
   return (
     <form className="nouveau-pj" onSubmit={(e) => { e.preventDefault(); creer(); }}>
       <h2>{extra ? 'ÉTAPE 9 / 9 · IDENTITÉ' : 'NOUVEAU PJ'}</h2>
-      {extra && <label>Titre<input value={titre} maxLength={40} onChange={(e) => setTitre(e.target.value)} placeholder="Caporal" /></label>}
-      <label>Nom du PJ<input value={nom} maxLength={40} onChange={(e) => setNom(e.target.value)} placeholder="Cpl. Davis" /></label>
-      {extra && <label>Prénom<input value={prenom} maxLength={40} onChange={(e) => setPrenom(e.target.value)} placeholder="Ivo" /></label>}
-      {!joueur && <label>Tes initiales<input value={initiale} maxLength={5} onChange={(e) => setInitiale(e.target.value)} placeholder="MP" className="court" /></label>}
-      <label>Mot de sécurité<input value={mot} maxLength={40} onChange={(e) => setMot(e.target.value)} autoComplete="off" /></label>
+      {extra && <label>Titre<input value={titre} maxLength={40} onChange={maj('titre')} placeholder="Caporal" {...sansAuto('grade')} /></label>}
+      <label>Nom du PJ<input value={nom} maxLength={40} onChange={maj('nom')} placeholder="Cpl. Davis" {...sansAuto('indicatif')} /></label>
+      {extra && <label>Prénom du PJ<input value={prenom} maxLength={40} onChange={maj('prenom')} placeholder="Ivo" {...sansAuto('appel')} /></label>}
+      {!joueur && <label>Initiales du joueur (les tiennes, pas celles du PJ)<input value={initiale} maxLength={5} onChange={maj('initiale')} placeholder="MP" className="court" {...sansAuto('joueur')} /></label>}
+      <label>Mot de sécurité<input value={mot} maxLength={40} onChange={maj('mot')} {...sansAuto('mot')} /></label>
       <p className="note">Le mot de sécurité te sortira de la panique. Garde-le pour toi.</p>
 
       <h2>PORTRAIT</h2>

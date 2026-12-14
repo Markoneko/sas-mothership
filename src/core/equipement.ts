@@ -207,3 +207,29 @@ export function jetDegats(f: Fiche, index: number, de: (faces: number) => number
   };
   return { jets: [jet, ...f.jets].slice(0, HISTORIQUE_MAX) };
 }
+
+// ---------- Traduction à l'affichage (recette catalogue-equipement, R4) ----------
+
+/** Texte du catalogue dans la langue choisie, s'il n'a pas été modifié par le joueur ; sinon tel quel. */
+export const traduire = (texte: string, t2: Texte2 | undefined, l: Langue): string =>
+  t2 && (texte === t2.fr || texte === t2.en) ? t2[l] : texte;
+
+/** Arme affichée dans la langue choisie : les noms communs du catalogue se traduisent, un nom propre reste. */
+export function armeAffichee(c: Catalogue | null | undefined, a: Arme, l: Langue): Arme {
+  const x = a.ref ? c?.armes.find((y) => y.id === a.ref) : undefined;
+  if (!x) return a;
+  return { ...a, nom: traduire(a.nom, x.nom, l), blessure: traduire(a.blessure ?? '', x.blessure, l), special: traduire(a.special ?? '', x.special, l) };
+}
+
+export function armureAffichee(c: Catalogue | null | undefined, a: Armure, l: Langue): Armure {
+  const x = a.ref ? c?.armures.find((y) => y.id === a.ref) : undefined;
+  if (!x) return a;
+  return { ...a, nom: traduire(a.nom, x.nom, l), o2: traduire(a.o2, x.o2, l), special: traduire(a.special, x.special, l) };
+}
+
+export function objetAffiche(c: Catalogue | null | undefined, o: Objet, l: Langue): Objet {
+  const x = o.ref ? c?.objets.find((y) => y.id === o.ref) : undefined;
+  if (!x) return o;
+  const fr = objetDuCatalogue(x, 'fr').nom, en = objetDuCatalogue(x, 'en').nom;
+  return { ...o, nom: traduire(o.nom, { fr, en }, l) };
+}

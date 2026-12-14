@@ -5,7 +5,7 @@ import {
 } from '../core/fiche';
 import { COMPETENCES } from '../core/competences';
 import {
-  armeDuCatalogue, armureDuCatalogue, chercher, descriptionObjet, objetDuCatalogue, payer, type Ligne,
+  armeAffichee, armeDuCatalogue, armureAffichee, armureDuCatalogue, chercher, descriptionObjet, objetAffiche, objetDuCatalogue, payer, type Ligne,
 } from '../core/equipement';
 import type { ModifFiche } from '../data/equipage';
 import { nomCompetence, nomPortee, t, type Langue } from './langue';
@@ -146,7 +146,8 @@ export function Materiel({ f, l, onModif, onRetour }: { f: Fiche; l: Langue; onM
         <button className="btn" type="submit">{t(l, 'ajouter')}</button>
       </form>}
       <ul className="objets">
-        {f.materiel.map((o, i) => {
+        {f.materiel.map((x, i) => {
+          const o = objetAffiche(cat, x, l);
           const desc = descriptionObjet(cat ?? null, o, l);
           return (
             <li key={`${o.nom}-${i}`} className={desc ? 'avec-description' : ''}>
@@ -192,7 +193,7 @@ export function Materiel({ f, l, onModif, onRetour }: { f: Fiche; l: Langue; onM
         <button className="btn" type="submit">{t(l, 'ajouter')}</button>
       </form>}
       <ul className="objets">
-        {f.armes.map((a, i) => (
+        {f.armes.map((x) => armeAffichee(cat, x, l)).map((a, i) => (
           <li key={`${a.nom}-${i}`} className="ligne-arme">
             <span>{a.nom} <small>{[a.degats, a.aa ? 'AA' : '', nomPortee(l, a.portee), a.blessure, a.competence ? nomCompetence(l, a.competence) : ''].filter(Boolean).join(' · ')}</small>
               {a.special && <small className="special">{a.special}</small>}</span>
@@ -226,7 +227,7 @@ export function Materiel({ f, l, onModif, onRetour }: { f: Fiche; l: Langue; onM
         <button className="btn" type="submit">{t(l, 'ajouter')}</button>
       </form>}
       <ul className="objets">
-        {f.armures.map((a, i) => (
+        {f.armures.map((x) => armureAffichee(cat, x, l)).map((a, i) => (
           <li key={`${a.nom}-${i}`} className={`ligne-armure${a.detruite ? ' detruite' : ''}`}>
             <span>{a.nom} <small>{[`${t(l, 'pa')} ${a.pa}`, a.rd ? `${t(l, 'rd')} ${a.rd}` : '', a.o2 && `${t(l, 'o2')} ${a.o2}`, a.lourde ? t(l, 'lourde') : ''].filter(Boolean).join(' · ')}</small>
               {a.special && <small className="special">{a.special}</small>}</span>

@@ -98,3 +98,18 @@ describe('munitions', () => {
     expect(chargeurVide(f, 0)).toBe(false);
   });
 });
+
+describe('traduction des noms du catalogue', () => {
+  it('un nom commun du catalogue suit la langue, un nom donné par le joueur reste', async () => {
+    const { armeAffichee, objetAffiche } = await import('../src/core/equipement');
+    const fusil = armeDuCatalogue(CAT.armes[2], 'fr');
+    expect(armeAffichee(CAT, fusil, 'en').nom).toBe('Ray gun');
+    expect(armeAffichee(CAT, { ...fusil, nom: 'Vera' }, 'en').nom).toBe('Vera');
+    expect(objetAffiche(CAT, objetDuCatalogue(CAT.objets[0], 'en'), 'fr').nom).toBe('Lampe torche');
+  });
+  it('une arme peut se tirer avec une autre stat que Combat', () => {
+    const f = fiche({ armes: [armeDuCatalogue(CAT.armes[1], 'fr')] });
+    expect(preparerJet(f, { type: 'arme', index: 0 })).toMatchObject({ cle: 'combat', valeur: 40 });
+    expect(preparerJet(f, { type: 'arme', index: 0, cle: 'force' })).toMatchObject({ cle: 'force', valeur: 34, nom: 'Scalpel (Force)' });
+  });
+});
