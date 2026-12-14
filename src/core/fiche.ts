@@ -146,6 +146,10 @@ export interface Fiche {
   supprime: boolean;
   /** Heure de la mort du PJ (ms), 0 s'il est vivant : fiche en lecture seule, mémorial dans les listes. */
   mort: number;
+  /** Date de la mort saisie par le joueur (date du jeu), conditions et derniers mots (proposition derniers-mots). */
+  mortDate: string;
+  mortConditions: string;
+  derniersMots: string;
   /** Points de stress au-delà de 20, que le joueur doit encore retirer à une stat ou sauvegarde. */
   stressEnTrop: number;
   /** Stat ou sauvegarde proposée pour retirer ces points (celle du jet raté). */
@@ -265,6 +269,9 @@ export function normaliserFiche(d: Partial<Fiche> & Pick<Fiche, 'nom' | 'visage'
     stressEnTrop: borner(d.stressEnTrop ?? 0, 0, 99),
     supprime: d.supprime === true,
     mort: borner(d.mort ?? 0, 0, 9e15),
+    mortDate: texte(d.mortDate, 40),
+    mortConditions: texte(d.mortConditions, 120),
+    derniersMots: texte(d.derniersMots, 120),
     ...(d.stressEnTropSur ? { stressEnTropSur: d.stressEnTropSur } : {}),
   };
 }

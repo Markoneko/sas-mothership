@@ -51,12 +51,16 @@ service cloud.firestore {
         && !(resource.data.get('supprime', false) == true && request.resource.data.get('supprime', false) != true)
         && request.resource.data.get('supprime', false) is bool
         && request.resource.data.get('mort', 0) is int
+        && request.resource.data.get('mortDate', '') is string && request.resource.data.get('mortDate', '').size() <= 40
+        && request.resource.data.get('mortConditions', '') is string && request.resource.data.get('mortConditions', '').size() <= 120
+        && request.resource.data.get('derniersMots', '') is string && request.resource.data.get('derniersMots', '').size() <= 120
         // Le joueur ne se fixe qu'une fois (rattachement d'un PJ créé sans badge).
         && (request.resource.data.joueur == resource.data.get('joueur', '') || resource.data.get('joueur', '') == '')
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['etat', 'stress', 'maj', 'equipage', 'joueur',
           'classe', 'highScore', 'stats', 'sauvegardes', 'pv', 'pvMax', 'blessures', 'blessuresMax',
           'jets', 'stressEnTrop', 'stressEnTropSur', 'stressMin', 'conditions', 'motSecurite',
-          'titre', 'prenom', 'credits', 'competences', 'armes', 'armures', 'materiel', 'trinket', 'patch', 'trad', 'journal', 'supprime', 'mort']);
+          'titre', 'prenom', 'credits', 'competences', 'armes', 'armures', 'materiel', 'trinket', 'patch', 'trad', 'journal', 'supprime', 'mort',
+          'mortDate', 'mortConditions', 'derniersMots']);
       allow delete: if false;
     }
 

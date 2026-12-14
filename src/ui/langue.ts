@@ -171,6 +171,9 @@ const TXT = {
   tapeLeNom: ['Tape « {n} » pour confirmer', 'Type “{n}” to confirm'],
   annuler: ['ANNULER', 'CANCEL'],
   mortLe: ['MORT · {d}', 'DEAD · {d}'],
+  mortDate: ['Date de la mort', 'Date of death'],
+  mortConditions: ['Conditions', 'Circumstances'],
+  memorial: ['IN MEMORIAM', 'IN MEMORIAM'],
 } satisfies Record<string, [string, string]>;
 
 export type CleTexte = keyof typeof TXT;

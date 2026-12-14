@@ -79,3 +79,6 @@ fieldset.lecture:disabled { opacity: .55; }
 
 .badge-replie summary { cursor: pointer; letter-spacing: 1px; }
 .badge-replie[open] { display: grid; gap: 6px; }
+/* IN MEMORIAM (proposition derniers-mots, option A). */
+.memorial summary { cursor: pointer; padding: 4px 0; }
+.memorial .mort-memorial { border-left: 2px solid var(--red); padding: 4px 8px; margin: 6px 0; font-size: 12px; }

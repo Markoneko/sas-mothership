@@ -1,0 +1,22 @@
+# Recette : derniers mots
+
+Chaque ligne vient d'un « Scenario » de `openspec/changes/derniers-mots/specs/`. Avec un PJ de test, sur le téléphone (`…/dev/mobile.html`) et dans le Comlink SAS-dev.
+
+**Avant de commencer** : republier `firestore.rules` dans la console Firebase (champs `mortDate`, `mortConditions`, `derniersMots`).
+
+**Comment remplir** : `OK` ou `KO` dans *Résultat*, ce que tu as vu dans *Remarque*. Le reste en bas.
+
+## 1. À tester à la main
+
+| N° | Scénario | Comment tester | Résultat | Remarque |
+| --- | --- | --- | --- | --- |
+| R1 | Fenêtre de mort | « Modifier la fiche » → LE PJ EST MORT : champs Date (préremplie avec la date du jour), Conditions, FAMOUS LAST WORDS, puis le nom à taper | | |
+| R2 | Mort racontée | Mets « 2187-03-12 », « Dévoré dans la soute B », « It's just a cat » → confirme : bandeau « MORT · 2187-03-12 », conditions et derniers mots sous le portrait barré | | |
+| R3 | Pas traduit | Passe en EN : les textes saisis restent tels quels, « FAMOUS LAST WORDS » aussi | | |
+| R4 | Mort sans texte | Déclare la mort en vidant les champs (sauf la date) : rien d'autre sous le portrait | | |
+| R5 | Corriger | Sur le mort, « Modifier la fiche » montre les 3 champs : change les derniers mots, la fiche suit | | |
+| R6 | Retour à la vie | RAMENER À LA VIE puis LE PJ EST MORT : les champs reviennent préremplis avec l'ancien récit | | |
+| R7 | IN MEMORIAM | Dans le Comlink d'un tableau avec équipage, la ligne « † IN MEMORIAM (n) » liste les morts de l'équipage avec date, conditions et derniers mots | | |
+
+## 2. Remarques libres
+
