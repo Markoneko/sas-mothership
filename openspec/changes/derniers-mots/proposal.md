@@ -25,13 +25,13 @@ Hors périmètre : la table de mort du livre (p. 29, reste au Warden), le pion M
 ## Questions pour Marko (réponds sous chaque question, préfixe R-MP)
 
 1. **Date** : texte libre prérempli avec la date du jour (pour pouvoir mettre la date du jeu). D'accord, ou juste la date réelle ?
-   R-MP :
+   R-MP : ok pre rempli date du keu
 2. **Champs facultatifs** : on peut déclarer la mort sans rien remplir. D'accord ?
-   R-MP :
+   R-MP : ok
 3. **Longueur** : 120 caractères pour les conditions et les derniers mots, ça te va ?
-   R-MP :
+   R-MP : ok
 4. **Options A, B** : lesquelles prends-tu ?
-   R-MP :
+   R-MP :A
 
 ## Capabilities
 
