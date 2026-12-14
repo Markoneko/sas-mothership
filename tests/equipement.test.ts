@@ -113,3 +113,30 @@ describe('traduction des noms du catalogue', () => {
     expect(preparerJet(f, { type: 'arme', index: 0, cle: 'force' })).toMatchObject({ cle: 'force', valeur: 34, nom: 'Scalpel (Force)' });
   });
 });
+
+describe('lots et tables dans les deux langues', () => {
+  it("chaque élément du lot garde l'autre langue et suit le bouton FR / EN", async () => {
+    const { equiperDuLotBilingue, objetAffiche, armeAffichee } = await import('../src/core/equipement');
+    const r = equiperDuLotBilingue('Revolver (12 balles); Tournevis (comme scalpel); Chat', 'Revolver (12 rounds); Screwdriver (as Scalpel); Cat', CAT, 'fr');
+    expect(r.materiel.map((o) => objetAffiche(CAT, o, 'en'))).toMatchObject([{ nom: 'Ammo Revolver', detail: '6 rounds' }, { nom: 'Cat' }]);
+    expect(armeAffichee(CAT, r.armes[1], 'en').nom).toBe('Screwdriver');
+    // Un nom changé par le joueur ne se traduit plus.
+    expect(objetAffiche(CAT, { ...r.materiel[1], nom: 'Minou' }, 'en').nom).toBe('Minou');
+  });
+  it("retrouve les traductions d'un ancien PJ grâce aux tables", async () => {
+    const { dictionnaire, objetAffiche, trinketAffiche } = await import('../src/core/equipement');
+    const lots = (x: string) => ({ marine: Array(10).fill(x), androide: Array(10).fill(x), scientifique: Array(10).fill(x), teamster: Array(10).fill(x) });
+    const cent = (p: string) => Array.from({ length: 100 }, (_, i) => `${p} ${i}`);
+    const t = { lots: lots('Tournevis'), trinkets: cent('Dé'), patchs: cent('Coeur'), en: { lots: lots('Screwdriver'), trinkets: cent('Die'), patchs: cent('Heart') } };
+    const d = dictionnaire(t, CAT);
+    expect(objetAffiche(CAT, { nom: 'Tournevis', detail: '' }, 'en', d).nom).toBe('Screwdriver');
+    expect(trinketAffiche({ trinket: 'Dé 7', patch: '' }, 'trinket', 'en', d)).toBe('Die 7');
+  });
+  it('les tables anglaises sont facultatives mais vérifiées', async () => {
+    const { validerTablesLivre } = await import('../src/core/creation');
+    const lots = { marine: Array(10).fill('x'), androide: Array(10).fill('x'), scientifique: Array(10).fill('x'), teamster: Array(10).fill('x') };
+    const cent = Array(100).fill('y');
+    expect(validerTablesLivre({ lots, trinkets: cent, patchs: cent, en: { lots, trinkets: cent, patchs: [] } })).toMatch(/^en : /);
+    expect(validerTablesLivre({ lots, trinkets: cent, patchs: cent, en: { lots, trinkets: cent, patchs: cent } })).toHaveProperty('en');
+  });
+});

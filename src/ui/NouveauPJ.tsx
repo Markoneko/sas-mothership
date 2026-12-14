@@ -119,9 +119,9 @@ export function NouveauPJ({ catalogue, joueur = null, extra, recap, identite, on
     <form className="nouveau-pj" onSubmit={(e) => { e.preventDefault(); creer(); }}>
       <h2>{extra ? 'ÉTAPE 9 / 9 · IDENTITÉ' : 'NOUVEAU PJ'}</h2>
       {extra && <label>Titre<input value={titre} maxLength={40} onChange={maj('titre')} placeholder="Caporal" {...sansAuto('grade')} /></label>}
-      <label>Nom du PJ<input value={nom} maxLength={40} onChange={maj('nom')} placeholder="Cpl. Davis" {...sansAuto('indicatif')} /></label>
-      {extra && <label>Prénom du PJ<input value={prenom} maxLength={40} onChange={maj('prenom')} placeholder="Ivo" {...sansAuto('appel')} /></label>}
-      {!joueur && <label>Initiales du joueur (les tiennes, pas celles du PJ)<input value={initiale} maxLength={5} onChange={maj('initiale')} placeholder="MP" className="court" {...sansAuto('joueur')} /></label>}
+      <label>Nom<input value={nom} maxLength={40} onChange={maj('nom')} placeholder="Cpl. Davis" {...sansAuto('indicatif')} /></label>
+      {extra && <label>Prénom<input value={prenom} maxLength={40} onChange={maj('prenom')} placeholder="Ivo" {...sansAuto('appel')} /></label>}
+      {!joueur && <label>Initiales du joueur<input value={initiale} maxLength={5} onChange={maj('initiale')} placeholder="MP" className="court" {...sansAuto('joueur')} /></label>}
       <label>Mot de sécurité<input value={mot} maxLength={40} onChange={maj('mot')} {...sansAuto('mot')} /></label>
       <p className="note">Le mot de sécurité te sortira de la panique. Garde-le pour toi.</p>
 

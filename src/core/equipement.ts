@@ -5,12 +5,13 @@ import { d } from './dice';
 import { competence } from './competences';
 import {
   ARMES_MAX, ARMURES_MAX, HISTORIQUE_MAX, OBJETS_MAX, PORTEES, paDansLeTexte,
-  type Arme, type Armure, type Fiche, type Objet, type Portee,
+  type Arme, type Armure, type Fiche, type Objet, type Portee, type Texte2, type Trad,
 } from './fiche';
 import type { Jet } from './rules';
+import type { TablesLivre } from './creation';
 
-/** Un texte dans les deux langues de l'interface. */
-export interface Texte2 { fr: string; en: string }
+export type { Texte2 };
+
 type Langue = 'fr' | 'en';
 
 export interface LigneArme {
@@ -150,7 +151,7 @@ export function equiperDuLot(lot: string, c: Catalogue | null, l: Langue = 'fr')
         : { nom, pa, rd: 0, lourde: false, o2: '', special: '', porte: true, detruite: false });
       continue;
     }
-    const comme = /^(?:comme|like)\s+([^,]+)/i.exec(paren)?.[1] ?? '';
+    const comme = /^(?:comme|like|as)\s+([^,]+)/i.exec(paren)?.[1] ?? '';
     const arme = c && (trouver(c.armes, brut) ?? (comme ? trouver(c.armes, comme) : undefined));
     if (arme) {
       const a: Arme = { ...armeDuCatalogue(arme, l), nom };
@@ -210,26 +211,91 @@ export function jetDegats(f: Fiche, index: number, de: (faces: number) => number
 
 // ---------- Traduction à l'affichage (recette catalogue-equipement, R4) ----------
 
-/** Texte du catalogue dans la langue choisie, s'il n'a pas été modifié par le joueur ; sinon tel quel. */
+/** Texte dans la langue choisie, s'il n'a pas été modifié par le joueur ; sinon tel quel. */
 export const traduire = (texte: string, t2: Texte2 | undefined, l: Langue): string =>
   t2 && (texte === t2.fr || texte === t2.en) ? t2[l] : texte;
 
-/** Arme affichée dans la langue choisie : les noms communs du catalogue se traduisent, un nom propre reste. */
-export function armeAffichee(c: Catalogue | null | undefined, a: Arme, l: Langue): Arme {
+/**
+ * Dictionnaire tiré des tables du livre (FR et EN) : retrouve les traductions des PJ créés avant qu'elles
+ * ne soient enregistrées sur la fiche (un « Tournevis » d'un ancien lot passe en « Screwdriver »).
+ */
+export interface Dico { elements: Map<string, Trad>; textes: Map<string, Texte2> }
+
+export function dictionnaire(t: TablesLivre | null | undefined, c: Catalogue | null | undefined): Dico | null {
+  if (!t?.en) return null;
+  const elements = new Map<string, Trad>(), textes = new Map<string, Texte2>();
+  for (const classe of Object.keys(t.lots) as (keyof TablesLivre['lots'])[])
+    t.lots[classe].forEach((fr, i) => {
+      const r = equiperDuLotBilingue(fr, t.en!.lots[classe][i], c ?? null, 'fr');
+      for (const x of [...r.armes, ...r.armures, ...r.materiel] as { nom: string; trad?: Trad }[]) {
+        if (!x.trad) continue;
+        if (!elements.has(x.nom)) elements.set(x.nom, x.trad);
+        if (x.trad.nom && !elements.has(x.trad.nom.en)) elements.set(x.trad.nom.en, x.trad);
+      }
+    });
+  const paires = (fr: string[], en: string[]) => fr.forEach((x, i) => { const t2 = { fr: x, en: en[i] }; textes.set(x, t2); textes.set(en[i], t2); });
+  paires(t.trinkets, t.en.trinkets);
+  paires(t.patchs, t.en.patchs);
+  return { elements, textes };
+}
+
+/** Applique les traductions d'un élément venu d'un lot (champ par champ). */
+function selonTrad<T extends { nom: string; trad?: Trad }>(x: T, l: Langue, d?: Dico | null): T {
+  const tr = x.trad ?? d?.elements.get(x.nom);
+  if (!tr) return x;
+  const r: Record<string, unknown> = { ...x };
+  for (const [k, t2] of Object.entries(tr)) if (typeof r[k] === 'string') r[k] = traduire(r[k] as string, t2, l);
+  return r as T;
+}
+
+/** Arme affichée dans la langue choisie : les noms communs se traduisent, un nom donné par le joueur reste. */
+export function armeAffichee(c: Catalogue | null | undefined, a0: Arme, l: Langue, d?: Dico | null): Arme {
+  const a = selonTrad(a0, l, d);
   const x = a.ref ? c?.armes.find((y) => y.id === a.ref) : undefined;
   if (!x) return a;
   return { ...a, nom: traduire(a.nom, x.nom, l), blessure: traduire(a.blessure ?? '', x.blessure, l), special: traduire(a.special ?? '', x.special, l) };
 }
 
-export function armureAffichee(c: Catalogue | null | undefined, a: Armure, l: Langue): Armure {
+export function armureAffichee(c: Catalogue | null | undefined, a0: Armure, l: Langue, d?: Dico | null): Armure {
+  const a = selonTrad(a0, l, d);
   const x = a.ref ? c?.armures.find((y) => y.id === a.ref) : undefined;
   if (!x) return a;
   return { ...a, nom: traduire(a.nom, x.nom, l), o2: traduire(a.o2, x.o2, l), special: traduire(a.special, x.special, l) };
 }
 
-export function objetAffiche(c: Catalogue | null | undefined, o: Objet, l: Langue): Objet {
+export function objetAffiche(c: Catalogue | null | undefined, o0: Objet, l: Langue, d?: Dico | null): Objet {
+  const o = selonTrad(o0, l, d);
   const x = o.ref ? c?.objets.find((y) => y.id === o.ref) : undefined;
   if (!x) return o;
   const fr = objetDuCatalogue(x, 'fr').nom, en = objetDuCatalogue(x, 'en').nom;
   return { ...o, nom: traduire(o.nom, { fr, en }, l) };
+}
+
+/** Trinket ou patch dans la langue choisie (les inscriptions restent en anglais dans les deux tables). */
+export const trinketAffiche = (f: Pick<Fiche, 'trinket' | 'patch' | 'trad'>, champ: 'trinket' | 'patch', l: Langue, d?: Dico | null): string =>
+  traduire(f[champ], f.trad?.[champ] ?? d?.textes.get(f[champ]), l);
+
+/** Ajoute à chaque élément de `a` (langue l) les textes de son jumeau `b` (autre langue), champ par champ. */
+function jumeler<T extends { trad?: Trad }>(a: T[], b: T[], l: Langue): T[] {
+  if (a.length !== b.length) return a;
+  return a.map((x, i) => {
+    const t: Trad = {};
+    for (const k of CHAMPS) {
+      const va = (x as Record<string, unknown>)[k], vb = (b[i] as Record<string, unknown>)[k];
+      if (typeof va === 'string' && typeof vb === 'string' && va && vb && va !== vb) t[k] = l === 'fr' ? { fr: va, en: vb } : { fr: vb, en: va };
+    }
+    return Object.keys(t).length ? { ...x, trad: t } : x;
+  });
+}
+const CHAMPS = ['nom', 'detail', 'special'] as const;
+
+/**
+ * Lot de départ dans les deux langues : on équipe avec le lot de la langue choisie, et chaque élément
+ * garde le texte de l'autre langue pour suivre le bouton FR / EN. Sans lot anglais, comme `equiperDuLot`.
+ */
+export function equiperDuLotBilingue(fr: string, en: string | undefined, c: Catalogue | null, l: Langue = 'fr') {
+  const ici = equiperDuLot(l === 'en' && en ? en : fr, c, l === 'en' && en ? 'en' : 'fr');
+  if (!en) return ici;
+  const autre = l === 'en' ? equiperDuLot(fr, c, 'fr') : equiperDuLot(en, c, 'en');
+  return { armes: jumeler(ici.armes, autre.armes, l), armures: jumeler(ici.armures, autre.armures, l), materiel: jumeler(ici.materiel, autre.materiel, l) };
 }

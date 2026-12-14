@@ -35,3 +35,10 @@ export async function importerCatalogue(c: Catalogue) {
   await setDoc(doc(await base(), 'tables', 'equipement'), c);
   catalogue = Promise.resolve(c);
 }
+
+let livre: Promise<TablesLivre | null> | null = null;
+/** Tables du livre lues une fois par page (affichage du matériel dans les deux langues). */
+export function lireTablesLivreUneFois(): Promise<TablesLivre | null> {
+  livre ??= lireTablesLivre().catch(() => { livre = null; return null; });
+  return livre;
+}

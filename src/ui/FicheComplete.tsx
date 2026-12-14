@@ -5,7 +5,7 @@ import {
 } from '../core/fiche';
 import { bonusCompetence, COMPETENCES } from '../core/competences';
 import { armeAffichee, armureAffichee, jetDegats } from '../core/equipement';
-import { useCatalogue } from './useCatalogue';
+import { useTraductions } from './useCatalogue';
 import { lancerPanique, lancerRepos, pireSauvegarde, type TablePanique } from '../core/panique';
 import {
   chargeurVide, competenceDeLArme, lancerJetPrepare, modeDuJet, paniqueAFaire, preparerJet, valeurCarac, type Jet, type Source,
@@ -66,7 +66,7 @@ export function FicheComplete({ f, table, portrait, glisser = false, onModif }: 
   onModif: (m: ModifFiche) => void;
 }) {
   const l = useLangue();
-  const cat = useCatalogue();
+  const { cat, dico } = useTraductions();
   const [vue, setVue] = useState<'fiche' | 'edition' | 'materiel' | 'arbre'>('fiche');
   const [choix, setChoix] = useState<Choix | null>(null);
   const [avantage, setAvantage] = useState(false);
@@ -105,7 +105,7 @@ export function FicheComplete({ f, table, portrait, glisser = false, onModif }: 
   if (pan) ligne = t(l, 'paniqueLigne', { s: f.stress }) + modeTxt;
   else if (repos) { const k = pireSauvegarde(f); ligne = t(l, 'reposLigne', { n: nomCarac(l, k), v: f.sauvegardes[k] }) + modeTxt; }
   else if (prepare && choix) {
-    const src = choix.type === 'arme' ? `${armeAffichee(cat, f.armes[choix.index], l).nom} (${nomCarac(l, prepare.cle)})` : nomCarac(l, prepare.cle);
+    const src = choix.type === 'arme' ? `${armeAffichee(cat, f.armes[choix.index], l, dico).nom} (${nomCarac(l, prepare.cle)})` : nomCarac(l, prepare.cle);
     // Arme dont le PJ n'a pas la compétence : jet de Combat seul (livre), on le signale.
     const manque = choix.type === 'arme' && f.armes[choix.index]?.competence && !f.competences.includes(f.armes[choix.index].competence)
       ? ` (${t(l, 'sans')} ${nomCompetence(l, f.armes[choix.index].competence)})` : '';
@@ -117,7 +117,7 @@ export function FicheComplete({ f, table, portrait, glisser = false, onModif }: 
     const j = lance.jet;
     ligne = t(l, 'degatsLigne', { a: j.arme ?? j.nom, f: `${j.formule ?? ''}${j.des.length ? ` = ${j.des.join(' + ')}` : ''}` });
   }
-  const armeChoisie = choix?.type === 'arme' && f.armes[choix.index] ? armeAffichee(cat, f.armes[choix.index], l) : undefined;
+  const armeChoisie = choix?.type === 'arme' && f.armes[choix.index] ? armeAffichee(cat, f.armes[choix.index], l, dico) : undefined;
 
   /** Option A : lance les dégâts de l'arme enfoncée et les révèle dans les tubes. */
   function degats() {
@@ -286,7 +286,7 @@ export function FicheComplete({ f, table, portrait, glisser = false, onModif }: 
       <h2>{t(l, 'armes')}</h2>
       {f.armes.length === 0 && <p className="note">{t(l, 'aucuneArme')}</p>}
       <div className="armes">
-        {f.armes.map((x) => armeAffichee(cat, x, l)).map((a, i) => (
+        {f.armes.map((x) => armeAffichee(cat, x, l, dico)).map((a, i) => (
           <Touche key={`${a.nom}-${i}`} className="arme" on={idChoix(choix) === `arme:${i}`} disabled={!peutJeter}
             onClick={() => choisir({ type: 'arme', index: i })}>
             <span>{a.nom}</span><span>{a.degats}{a.aa ? ' AA' : ''}</span>
@@ -299,7 +299,7 @@ export function FicheComplete({ f, table, portrait, glisser = false, onModif }: 
       {armuresPortees(f).length > 0 && (
         <div {...eteint}>
           <div className="armures">
-            {armuresPortees(f).map((x) => armureAffichee(cat, x, l)).map((a, i) => (
+            {armuresPortees(f).map((x) => armureAffichee(cat, x, l, dico)).map((a, i) => (
               <div key={`${a.nom}-${i}`} className={a.detruite ? 'detruite' : ''}>
                 <span>{t(l, 'armure')} · {a.nom}{a.lourde ? <small> · {t(l, 'lourde')}</small> : null}</span>
                 <b>{a.detruite ? t(l, 'detruiteMaj') : `${t(l, 'pa')} ${a.pa}`}{a.rd ? ` · ${t(l, 'rd')} ${a.rd}` : ''}</b>
