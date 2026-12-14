@@ -74,7 +74,11 @@ function CasePayer({ l, credits, cout, coche, onCoche }: { l: Langue; credits: n
 type Section = '' | 'objet' | 'arme' | 'armure';
 
 /** Matériel et journal (capacités « fiche-personnage », « equipement ») : objets, armes, armures, trinket, patch, notes. */
-export function Materiel({ f, l, onModif, onRetour }: { f: Fiche; l: Langue; onModif: (m: ModifFiche) => void; onRetour: () => void }) {
+export function Materiel({ f, l, lecture = false, onModif, onRetour }: {
+  f: Fiche; l: Langue; onModif: (m: ModifFiche) => void; onRetour: () => void;
+  /** PJ mort : tout se consulte, rien ne se modifie. */
+  lecture?: boolean;
+}) {
   const { cat, dico } = useTraductions();
   const [objet, setObjet] = useState<Objet>(OBJET_VIDE);
   const [arme, setArme] = useState<Arme>(ARME_VIDE);
@@ -134,6 +138,7 @@ export function Materiel({ f, l, onModif, onRetour }: { f: Fiche; l: Langue; onM
         <button type="button" className="touche retour" onClick={onRetour}>{t(l, 'retourFiche')}</button>
         <h2 className="titre-ecran">{t(l, 'materielTitre')}</h2>
       </div>
+      <fieldset className="sans-cadre" disabled={lecture}>
 
       <div className="titre-section"><h2>{t(l, 'materiel')}</h2>{plus('objet', t(l, 'ajouterObjet'))}</div>
       {ouvert === 'objet' && <form className="formulaire" onSubmit={(e) => { e.preventDefault(); ajouterObjet(); }}>
@@ -266,6 +271,7 @@ export function Materiel({ f, l, onModif, onRetour }: { f: Fiche; l: Langue; onM
             <br />{n.texte}</li>
         ))}
       </ol>
+      </fieldset>
     </section>
   );
 }

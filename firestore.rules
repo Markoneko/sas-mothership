@@ -33,7 +33,9 @@ service cloud.firestore {
       allow get, list: if request.auth != null;
       allow create: if request.auth != null && request.resource.data.personnage is string;
       allow update: if request.auth != null && resource.data.pris == false && request.resource.data.personnage is string;
-      allow delete: if request.auth != null && resource.data.pris == false;
+      // Un visage pris se libère quand son PJ est supprimé, dans la même transaction (proposition supprimer-pj).
+      allow delete: if request.auth != null && (resource.data.pris == false
+        || getAfter(/databases/$(database)/documents/personnages/$(resource.data.personnage)).data.get('supprime', false) == true);
     }
 
     match /personnages/{persoId} {
@@ -45,12 +47,16 @@ service cloud.firestore {
         // Embarquer seulement dans un équipage actif ; quitter (vers '') toujours possible.
         && (request.resource.data.equipage == resource.data.get('equipage', '')
             || equipageOuvert(request.resource.data.equipage))
+        // Un PJ supprimé le reste (la fiche est gardée comme trace).
+        && !(resource.data.get('supprime', false) == true && request.resource.data.get('supprime', false) != true)
+        && request.resource.data.get('supprime', false) is bool
+        && request.resource.data.get('mort', 0) is int
         // Le joueur ne se fixe qu'une fois (rattachement d'un PJ créé sans badge).
         && (request.resource.data.joueur == resource.data.get('joueur', '') || resource.data.get('joueur', '') == '')
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['etat', 'stress', 'maj', 'equipage', 'joueur',
           'classe', 'highScore', 'stats', 'sauvegardes', 'pv', 'pvMax', 'blessures', 'blessuresMax',
           'jets', 'stressEnTrop', 'stressEnTropSur', 'stressMin', 'conditions', 'motSecurite',
-          'titre', 'prenom', 'credits', 'competences', 'armes', 'armures', 'materiel', 'trinket', 'patch', 'trad', 'journal']);
+          'titre', 'prenom', 'credits', 'competences', 'armes', 'armures', 'materiel', 'trinket', 'patch', 'trad', 'journal', 'supprime', 'mort']);
       allow delete: if false;
     }
 

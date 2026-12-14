@@ -8,7 +8,7 @@ import {
   writeBatch, type Unsubscribe,
 } from 'firebase/firestore';
 import { normaliserFiche, nouvelleFiche, type Fiche } from '../core/fiche';
-import { nettoyerNom, normaliserInitiale, visageLibre, type Equipage, type Reservation } from '../core/equipage';
+import { nettoyerNom, normaliserInitiale, visageLibre, visibles, type Equipage, type Reservation } from '../core/equipage';
 import { validerTable, type TablePanique } from '../core/panique';
 import { base } from './firebase';
 
@@ -43,7 +43,24 @@ export async function majPersonnage(persoId: string, modif: ModifFiche) {
 export async function suivreMembres(equipageId: string, rappel: (p: Personnage[]) => void): Promise<Unsubscribe> {
   const db = await base();
   return onSnapshot(query(collection(db, 'personnages'), where('equipage', '==', equipageId)), (snap) =>
-    rappel(snap.docs.map((d) => lirePerso(d.id, d.data())).sort((a, b) => a.nom.localeCompare(b.nom))));
+    rappel(visibles(snap.docs.map((d) => lirePerso(d.id, d.data()))).sort((a, b) => a.nom.localeCompare(b.nom))));
+}
+
+/**
+ * Supprime un PJ (proposition supprimer-pj) : la fiche reste dans la base, marquée supprimée et sans équipage,
+ * et son portrait redevient libre tout de suite, en une seule transaction.
+ */
+export async function supprimerPJ(persoId: string): Promise<void> {
+  const db = await base();
+  await runTransaction(db, async (t) => {
+    const ref = doc(db, 'personnages', persoId);
+    const d = await t.get(ref);
+    if (!d.exists()) return;
+    const visage = (d.data() as Fiche).visage;
+    const v = visage ? await t.get(doc(db, 'visages', visage)) : null;
+    t.update(ref, { supprime: true, equipage: '', maj: serverTimestamp() });
+    if (v?.exists() && (v.data() as Reservation).personnage === persoId) t.delete(v.ref);
+  });
 }
 
 /**
@@ -119,7 +136,7 @@ export async function lireJoueurParId(id: string): Promise<Joueur | null> {
 export async function suivreMesPJ(joueurId: string, rappel: (p: Personnage[]) => void): Promise<Unsubscribe> {
   const db = await base();
   return onSnapshot(query(collection(db, 'personnages'), where('joueur', '==', joueurId)), (snap) =>
-    rappel(snap.docs.map((d) => lirePerso(d.id, d.data())).sort((a, b) => a.nom.localeCompare(b.nom))));
+    rappel(visibles(snap.docs.map((d) => lirePerso(d.id, d.data()))).sort((a, b) => a.nom.localeCompare(b.nom))));
 }
 
 /** Rattache un PJ créé sans badge à un joueur. Refusé si le PJ n'existe pas ou a déjà un joueur. */

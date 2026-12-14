@@ -4,10 +4,10 @@ import { FicheComplete } from '../ui/FicheComplete';
 import { Bandeau } from '../ui/Bandeau';
 import { Creation } from '../ui/Creation';
 import { abonnements, usePJ } from '../ui/usePJ';
-import { lienBadge, nettoyerNom, normaliserInitiale } from '../core/equipage';
+import { lienBadge, nettoyerNom, nomListe, normaliserInitiale } from '../core/equipage';
 import { chargerCatalogue, type Visage } from '../core/portraits';
 import { firebaseConfigure } from '../data/firebase';
-import { creerJoueur, lireJoueurParId, majPersonnage, suivreMesPJ, type Joueur, type ModifFiche, type Personnage } from '../data/equipage';
+import { creerJoueur, lireJoueurParId, majPersonnage, suivreMesPJ, supprimerPJ, type Joueur, type ModifFiche, type Personnage } from '../data/equipage';
 import '../ui/theme.css';
 import '../ui/comlink.css';
 
@@ -58,6 +58,7 @@ function Fiche({ visages, joueur, mesPJ }: { visages: Map<string, Visage>; joueu
 
   if (p === undefined) return <main className="perdu"><p className="note">Connexion…</p></main>;
   if (p === null) return <SignalPerdu />;
+  if (p.supprime) return <SignalPerdu texte="PJ supprimé." />;
   const v = visages.get(p.visage);
   const changer = (modif: ModifFiche) => majPersonnage(p.id, modif).catch(() => setMessage('Modification refusée'));
 
@@ -66,7 +67,8 @@ function Fiche({ visages, joueur, mesPJ }: { visages: Map<string, Visage>; joueu
       <Bandeau p={p} equipage={equipage} membres={membres} pjs={joueur ? mesPJ : [p]}
         titrePJs={joueur ? `MES PJ · ${joueur.nom} (${[...joueur.initiales].join('.')}.)` : 'PJ'} joueur={joueur}
         onChoisirPJ={ouvrirPJ} onNouveauPJ={joueur ? () => aller({ j: joueur.id, nouveau: '1' }) : undefined} />
-      <FicheComplete f={p} table={table} portrait={v?.images[p.etat]} onModif={changer} />
+      <FicheComplete f={p} table={table} portrait={v?.images[p.etat]} onModif={changer}
+        onSupprimer={() => supprimerPJ(p.id).then(() => aller(joueur ? { j: joueur.id } : {}))} />
       {message && <p className="note">{message}</p>}
     </main>
   );
@@ -81,7 +83,7 @@ function Badge({ catalogue, joueur, mesPJ }: { catalogue: Visage[]; joueur: Joue
       {!creation && (
         <div className="actions">
           <p className="note">MES PJ</p>
-          {mesPJ.map((x) => <button type="button" key={x.id} onClick={() => ouvrirPJ(x.id)}>{x.nom}</button>)}
+          {mesPJ.map((x) => <button type="button" key={x.id} onClick={() => ouvrirPJ(x.id)}>{nomListe(x)}</button>)}
           <button type="button" className="btn" onClick={() => aller({ j: joueur.id, nouveau: '1' })}>+ NOUVEAU PJ</button>
         </div>
       )}

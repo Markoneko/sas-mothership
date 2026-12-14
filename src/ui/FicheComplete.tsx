@@ -11,6 +11,7 @@ import {
   chargeurVide, competenceDeLArme, lancerJetPrepare, modeDuJet, paniqueAFaire, preparerJet, valeurCarac, type Jet, type Source,
 } from '../core/rules';
 import type { ModifFiche } from '../data/equipage';
+import { nomConfirme } from '../core/equipage';
 import { Arbre } from './Arbre';
 import {
   MotifHex, PictoArbre, PictoCerveau, PictoTablette, Pupitre, Touche, verdict,
@@ -59,8 +60,10 @@ function LigneJet({ j, l }: { j: Jet; l: Langue }) {
  * commune au téléphone et au Comlink. Toucher une source de jet grise le reste ; ENTRÉE tire, enregistre,
  * puis les tubes nixie révèlent le résultat.
  */
-export function FicheComplete({ f, table, portrait, glisser = false, onModif }: {
+export function FicheComplete({ f, table, portrait, glisser = false, onModif, onSupprimer }: {
   f: Fiche; table: TablePanique | null; portrait?: string;
+  /** Supprime le PJ (proposition supprimer-pj), après confirmation par le nom. */
+  onSupprimer?: () => Promise<void>;
   /** Dans Miro : le portrait se glisse sur le tableau pour poser le pion. */
   glisser?: boolean;
   onModif: (m: ModifFiche) => void;
@@ -77,9 +80,9 @@ export function FicheComplete({ f, table, portrait, glisser = false, onModif }: 
   const [choixTrop, setChoixTrop] = useState<CaracCle | ''>('');
   const [erreurDegats, setErreurDegats] = useState(false);
 
-  if (vue === 'materiel') return <Materiel f={f} l={l} onModif={onModif} onRetour={() => setVue('fiche')} />;
+  if (vue === 'materiel') return <Materiel f={f} l={l} lecture={!!f.mort} onModif={onModif} onRetour={() => setVue('fiche')} />;
   if (vue === 'arbre') return <Arbre acquises={f.competences} l={l} onRetour={() => setVue('fiche')} />;
-  if (vue === 'edition') return <Edition f={f} l={l} onModif={onModif} onFin={() => setVue('fiche')} />;
+  if (vue === 'edition') return <Edition f={f} l={l} onModif={onModif} onSupprimer={onSupprimer} onFin={() => setVue('fiche')} />;
 
   const aFaire = paniqueAFaire(f);
   const bloque = f.stressEnTrop > 0;
@@ -144,8 +147,10 @@ export function FicheComplete({ f, table, portrait, glisser = false, onModif }: 
   const traumaTexte = f.classe ? (l === 'en' ? traumaEn(f.classe) : CLASSES[f.classe].trauma) : '';
   const traumaVisible = voirTrauma || pan;
   const eteint = { className: `eteignable${enConsole ? ' eteint' : ''}`, inert: enConsole };
-  const peutJeter = !bloque && !aFaire;
-  const entreeOk = enConsole && !bloque && (!aFaire || pan) && !(choix?.type === 'arme' && chargeurVide(f, choix.index));
+  // Un PJ mort ne lance plus rien (fiche en lecture seule, proposition supprimer-pj, option C).
+  const mort = f.mort > 0;
+  const peutJeter = !bloque && !aFaire && !mort;
+  const entreeOk = enConsole && !bloque && !mort && (!aFaire || pan) && !(choix?.type === 'arme' && chargeurVide(f, choix.index));
 
   // Avec une arme enfoncée, sa stat (Combat par défaut) s'enfonce aussi ; une autre stat la remplace
   // (recette catalogue-equipement). Une sauvegarde reste une autre source de jet.
@@ -160,19 +165,20 @@ export function FicheComplete({ f, table, portrait, glisser = false, onModif }: 
   ));
 
   return (
-    <section className={`fiche${enConsole ? ' en-console' : ''}`}>
+    <section className={`fiche${enConsole ? ' en-console' : ''}${mort ? ' fiche-morte' : ''}`}>
       <MotifHex />
+      {mort && <div className="bandeau-mort">✝ {t(l, 'mortLe', { d: new Date(f.mort).toLocaleDateString(l === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) })}</div>}
       <div className="entete">
         <div className="gauche">
           <div {...eteint}>
-            <button type="button" className="grand-portrait" disabled={f.etat === 'panique'}
+            <button type="button" className={`grand-portrait${mort ? ' mort' : ''}`} disabled={f.etat === 'panique' || mort}
               onClick={() => onModif({ etat: f.etat === 'action' ? 'normal' : 'action' })}
               aria-label={t(l, 'basculerPortrait')} title={t(l, glisser ? 'glisserPortrait' : 'basculerPortrait')}>
               {portrait ? <img src={portrait} alt={f.nom} className={glisser ? 'miro-draggable' : undefined} data-perso={f.nom} />
                 : <span className="vide">SIGNAL<br />ABSENT</span>}
             </button>
             <div className="classe">{f.classe ? nomClasse(l, f.classe).toUpperCase() : t(l, 'sansClasse')}</div>
-            <EtatPortrait etat={f.etat} motSecurite={f.motSecurite} onEtat={(etat) => onModif({ etat })} />
+            {!mort && <EtatPortrait etat={f.etat} motSecurite={f.motSecurite} onEtat={(etat) => onModif({ etat })} />}
           </div>
         </div>
         <div className="droite">
@@ -191,7 +197,7 @@ export function FicheComplete({ f, table, portrait, glisser = false, onModif }: 
             </div>
           </div>
           <div className="ligne-trauma">
-            <Touche rouge className={`picto cerveau${aFaire ? ' alerte' : ''}`} on={pan} disabled={bloque}
+            <Touche rouge className={`picto cerveau${aFaire ? ' alerte' : ''}`} on={pan} disabled={bloque || mort}
               label={t(l, 'jetPanique')} onClick={() => choisir({ type: 'panique' })}>
               <PictoCerveau />
             </Touche>
@@ -209,7 +215,7 @@ export function FicheComplete({ f, table, portrait, glisser = false, onModif }: 
               {f.conditions.length === 0 && <span className="aucun">{t(l, 'aucun')}</span>}
               {f.conditions.map((c) => (
                 <span key={c} className="condition">{c}
-                  <button type="button" onClick={() => onModif({ conditions: f.conditions.filter((x) => x !== c) })} aria-label={`${t(l, 'retirer')} ${c}`}>×</button>
+                  {!mort && <button type="button" onClick={() => onModif({ conditions: f.conditions.filter((x) => x !== c) })} aria-label={`${t(l, 'retirer')} ${c}`}>×</button>}
                 </span>
               ))}
             </div>
@@ -342,8 +348,66 @@ function ChampNombre({ valeur, max, onValeur, label }: { valeur: number; max: nu
 }
 
 /** « Modifier la fiche » : tout reste modifiable pour l'instant (décision de Marko, 7 déc.). */
-function Edition({ f, l, onModif, onFin }: { f: Fiche; l: Langue; onModif: (m: ModifFiche) => void; onFin: () => void }) {
+/**
+ * Confirmation par le nom (proposition supprimer-pj) : le bouton reste grisé tant que le nom tapé
+ * n'est pas celui du PJ (majuscules, accents et espaces autour ignorés).
+ */
+function ConfirmerNom({ l, nom, titre, bouton, onOui, onNon }: {
+  l: Langue; nom: string; titre: string; bouton: string; onOui: () => void; onNon: () => void;
+}) {
+  const [saisi, setSaisi] = useState('');
+  const ok = nomConfirme(saisi, nom);
+  return (
+    <form className="confirmer-nom" onSubmit={(e) => { e.preventDefault(); if (ok) onOui(); }}>
+      <p>{titre}</p>
+      <label className="champ">{t(l, 'tapeLeNom', { n: nom })}
+        <input value={saisi} onChange={(e) => setSaisi(e.target.value)} autoComplete="off" name="sas-confirmation" autoFocus /></label>
+      <div className="grille g2">
+        <button type="button" className="btn discret" onClick={onNon}>{t(l, 'annuler')}</button>
+        <button type="submit" className="btn danger" disabled={!ok}>{bouton}</button>
+      </div>
+    </form>
+  );
+}
+
+/** Mort et suppression du PJ, en bas de « Modifier la fiche ». */
+function ZoneDanger({ f, l, onModif, onSupprimer }: { f: Fiche; l: Langue; onModif: (m: ModifFiche) => void; onSupprimer?: () => Promise<void> }) {
+  const [demande, setDemande] = useState<'' | 'mort' | 'supprimer'>('');
+  const [erreur, setErreur] = useState('');
+  if (demande === 'mort') return (
+    <ConfirmerNom l={l} nom={f.nom} titre={t(l, 'mortTitre')} bouton={t(l, 'mortBouton')}
+      onOui={() => { onModif({ mort: Date.now() }); setDemande(''); }} onNon={() => setDemande('')} />
+  );
+  if (demande === 'supprimer' && onSupprimer) return (
+    <ConfirmerNom l={l} nom={f.nom} titre={t(l, 'supprimerTitre')} bouton={t(l, 'supprimerBouton')}
+      onOui={() => { onSupprimer().catch(() => { setErreur(t(l, 'supprimerRefus')); setDemande(''); }); }} onNon={() => setDemande('')} />
+  );
+  return (
+    <div className="zone-danger">
+      <h2>{t(l, 'zoneDanger')}</h2>
+      {f.mort
+        ? <button type="button" className="btn discret" onClick={() => onModif({ mort: 0 })}>{t(l, 'ramener')}</button>
+        : <button type="button" className="btn danger" onClick={() => setDemande('mort')}>{t(l, 'pjMort')}</button>}
+      {onSupprimer && <button type="button" className="btn danger" onClick={() => setDemande('supprimer')}>{t(l, 'supprimerPJ')}</button>}
+      {erreur && <p className="refus">{erreur}</p>}
+    </div>
+  );
+}
+
+function Edition({ f, l, onModif, onSupprimer, onFin }: {
+  f: Fiche; l: Langue; onModif: (m: ModifFiche) => void; onSupprimer?: () => Promise<void>; onFin: () => void;
+}) {
   const [voirMot, setVoirMot] = useState(false);
+  // Un PJ mort n'est plus modifiable : seuls RAMENER À LA VIE et SUPPRIMER restent.
+  if (f.mort) return (
+    <section className="fiche edition">
+      <div className="entete-ecran">
+        <button type="button" className="touche retour" onClick={onFin}>{t(l, 'terminer')}</button>
+        <h2 className="titre-ecran">† {f.nom}</h2>
+      </div>
+      <ZoneDanger f={f} l={l} onModif={onModif} onSupprimer={onSupprimer} />
+    </section>
+  );
   const nombre = (val: number, max: number, set: (n: number) => void, label: string) => (
     <ChampNombre valeur={val} max={max} onValeur={set} label={label} />
   );
@@ -409,6 +473,7 @@ function Edition({ f, l, onModif, onFin }: { f: Fiche; l: Langue; onModif: (m: M
         </div>
       ))}
       <button type="button" className="btn" onClick={onFin}>{t(l, 'terminer')}</button>
+      <ZoneDanger f={f} l={l} onModif={onModif} onSupprimer={onSupprimer} />
     </section>
   );
 }

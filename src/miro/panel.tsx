@@ -13,7 +13,7 @@ import { lienBadge, lienTelephone, nettoyerNom, type Equipage } from '../core/eq
 import { chargerCatalogue, type Visage } from '../core/portraits';
 import { firebaseConfigure } from '../data/firebase';
 import {
-  creerEquipage, lireJoueurParId, majPersonnage, majTablePanique, suivreEquipage, suivreMembres, suivrePersonnage, suivreTablePanique,
+  creerEquipage, lireJoueurParId, majPersonnage, majTablePanique, suivreEquipage, suivreMembres, suivrePersonnage, suivreTablePanique, supprimerPJ,
   type Joueur, type ModifFiche, type Personnage,
 } from '../data/equipage';
 import { ajouterPJTableau, dansMiro, equipageDuTableau, lierEquipage, pjsDuTableau, poserPion, surSelectionPion } from './pions';
@@ -114,8 +114,8 @@ function Comlink() {
   }, [idsTableau.join(','), fbOk, miroOk]);
 
   // Liste du Comlink : l'équipage du tableau, puis les autres PJ du tableau.
-  const liste = [...pjs, ...[...pjsTableau.values()].filter((x) => !pjs.some((m) => m.id === x.id)).sort((a, b) => a.nom.localeCompare(b.nom))];
-  useEffect(() => { setId((cur) => cur || liste[0]?.id || ''); }, [liste[0]?.id]);
+  const liste = [...pjs, ...[...pjsTableau.values()].filter((x) => !x.supprime && !pjs.some((m) => m.id === x.id)).sort((a, b) => a.nom.localeCompare(b.nom))];
+  useEffect(() => { setId((cur) => cur || liste[0]?.id || ''); }, [liste[0]?.id, id]);
 
   const tablePanique = table && typeof table !== 'string' ? table : null;
   const v = p ? visages.get(p.visage) : undefined;
@@ -237,7 +237,8 @@ function Comlink() {
 
       {!creation && pAffiche && (
         <>
-          <FicheComplete f={pAffiche} table={tablePanique} portrait={v?.images[pAffiche.etat]} glisser onModif={changer} />
+          <FicheComplete f={pAffiche} table={tablePanique} portrait={v?.images[pAffiche.etat]} glisser onModif={changer}
+            onSupprimer={() => supprimerPJ(pAffiche.id).then(() => { setId(''); setMessage(`${pAffiche.nom} supprimé`); })} />
           <button className="btn discret" onClick={() => poser()}>POSER LE PION (ou glisse le portrait sur le tableau)</button>
           <div className="lien">
             <span className="note">Fiche téléphone de {pAffiche.nom}</span>

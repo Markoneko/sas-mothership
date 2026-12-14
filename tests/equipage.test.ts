@@ -80,3 +80,26 @@ describe('création et disparition', () => {
     expect(confirmationDisparition('Prométhée', 'Nostromo')).toBe(false);
   });
 });
+
+describe('supprimer et mort d\'un PJ', async () => {
+  const { nomConfirme, visibles, nomListe } = await import('../src/core/equipage');
+  const { normaliserFiche } = await import('../src/core/fiche');
+  it('Confirmation par le nom : accents et casse ignorés, nom vide refusé', () => {
+    expect(nomConfirme('  davis ', 'Davis')).toBe(true);
+    expect(nomConfirme('Hélène', 'HELENE')).toBe(true);
+    expect(nomConfirme('Davi', 'Davis')).toBe(false);
+    expect(nomConfirme('', '')).toBe(false);
+  });
+  it('PJ supprimé : absent des listes', () => {
+    expect(visibles([{ id: 'a', supprime: true }, { id: 'b', supprime: false }, { id: 'c' }]).map((x) => x.id)).toEqual(['b', 'c']);
+  });
+  it('PJ mort : † devant le nom', () => {
+    expect(nomListe({ nom: 'Davis', mort: 123 } as never)).toMatch(/^† /);
+    expect(nomListe({ nom: 'Davis', mort: 0 } as never)).not.toMatch(/†/);
+  });
+  it('Anciennes fiches : ni supprimées ni mortes', () => {
+    const f = normaliserFiche({ nom: 'X', visage: 'v' } as never);
+    expect(f.supprime).toBe(false);
+    expect(f.mort).toBe(0);
+  });
+});
