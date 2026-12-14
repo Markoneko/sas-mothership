@@ -30,11 +30,13 @@ Hors périmètre : sons (n° 55, en dernier), effets de panique restants (n° 49
 1. **n° 40 et n° 47** : d'accord pour considérer la fenêtre de jet comme faite par le mode console, et la mise en scène comme faite par les tubes nixie (sauf le message) ?
    R-MP :
 2. **Raccourcis** : 1d5, 1d10, 2d10, 1d20, 1d100 + formule libre. Il en manque ?
-   R-MP :
-3. **Messages sur le portrait** : une douzaine de phrases courtes par langue, que tu corriges ensuite. D'accord ? Des exemples que tu veux voir ?
-   R-MP :
-4. **Options A, B, C** : lesquelles prends-tu ?
-   R-MP :
+   R-MP :alors nous n'avons besoin que de 4 des d5 d10 d20 d100. je propose que cela se fasse d'une manipulation de la barre entre. en cliquant sur une petite icône dans le coin, elle se scinde en faisant apparaitre 4 carré a gauche d5 D10 D20 D100. le renter est réduit a droite. on appuie autant de fois que le nombre de des nécessaire et on appuie sur enter pour lancer le jet. en refaisant la manip de départ le des refusuinnent en une barre complete. je te laisse trouver le modus pour l'activation d'as un sens comme dans l'autre. un truc simple dans l'esprit du reste. tu peux me faire une proposition avant de coder 
+4. **Messages sur le portrait** : une douzaine de phrases courtes par langue, que tu corriges ensuite. D'accord ? Des exemples que tu veux voir ?
+   R-MP : je 'e vois pas ce que cela a pourrait donner
+5. **Options A, B, C** : lesquelles prends-tu ?
+   R-MP : A et C
+
+   il faudra faire en sorte que les jets parraisaant dans les. otes globales su groupe sur le plateau miro. mais c'est bien de l'avoir un court temps sur le pion. 
 
 ## Capabilities
 
