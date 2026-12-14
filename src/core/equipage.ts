@@ -43,9 +43,21 @@ export function normaliserInitiale(saisi: string): string {
   return (saisi.match(/\p{L}/gu) ?? []).slice(0, 3).join('').toUpperCase();
 }
 
+/** Nom d'un PJ dans les listes : « † Cpl. Davis » s'il est mort (mémorial). */
+export const nomListe = (p: { nom: string; mort?: number }): string => (p.mort ? `† ${p.nom}` : p.nom);
+
 /** Libellé d'un membre dans le menu de l'équipage : « Cpl. Davis (M.P.) ». */
-export const libelleMembre = (p: { nom: string; initiale?: string }): string =>
-  p.initiale ? `${p.nom} (${[...p.initiale].join('.')}.)` : p.nom;
+export const libelleMembre = (p: { nom: string; initiale?: string; mort?: number }): string =>
+  p.initiale ? `${nomListe(p)} (${[...p.initiale].join('.')}.)` : nomListe(p);
+
+/** PJ encore visibles : un PJ supprimé disparaît de toutes les listes. */
+export const visibles = <T extends { supprime?: boolean }>(pjs: T[]): T[] => pjs.filter((p) => !p.supprime);
+
+/** Confirmation par le nom (supprimer, déclarer mort) : sans tenir compte des majuscules, accents ni espaces autour. */
+export const nomConfirme = (saisi: string, nom: string): boolean => {
+  const n = (x: string) => nettoyerNom(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  return n(nom) !== '' && n(saisi) === n(nom);
+};
 
 /** Texte du bandeau : « SAS// Strasius // Nostromo », ou « // libre » sans équipage actif. */
 export const titreBandeau = (pj: string, e: Pick<Equipage, 'nom' | 'statut'> | null | undefined): string =>

@@ -209,3 +209,23 @@ button.grand-portrait:disabled { cursor: default; }
 .fiche .jets li.degats { border-color: var(--amb2); } .fiche .jets li.degats .res { color: var(--amb); }
 .objets li.ligne-arme > span:first-child { flex-basis: 100%; }
 .ligne-arme .munitions { margin-left: auto; }
+
+/* Mort et suppression du PJ (proposition supprimer-pj). */
+.bandeau-mort { border: 1px solid var(--red); color: var(--red); text-align: center; font-family: var(--big); font-size: 22px; letter-spacing: 3px; padding: 2px; }
+.grand-portrait.mort { position: relative; filter: grayscale(1) brightness(.7); }
+.grand-portrait.mort::before, .grand-portrait.mort::after {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 130%; height: 4px; background: var(--red);
+  transform-origin: center; pointer-events: none;
+}
+.grand-portrait.mort::before { transform: translate(-50%, -50%) rotate(57deg); }
+.grand-portrait.mort::after { transform: translate(-50%, -50%) rotate(-57deg); }
+.grand-portrait.mort { overflow: hidden; filter: none; }
+.grand-portrait.mort img { filter: grayscale(1) brightness(.65); }
+.fiche-morte .touche:disabled { opacity: .25; }
+.zone-danger { display: grid; gap: 8px; border-top: 1px dashed var(--red); padding-top: 10px; margin-top: 10px; }
+.zone-danger h2 { color: var(--red) !important; }
+.btn.danger { color: var(--red); border-color: var(--red); background: transparent; }
+.btn.danger:disabled { opacity: .35; }
+.confirmer-nom { display: grid; gap: 8px; border: 1px solid var(--red); padding: 10px; margin-top: 10px; }
+.confirmer-nom p { margin: 0; font-size: 13px; }
+fieldset.sans-cadre { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 10px; }

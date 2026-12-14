@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { confirmationDisparition, idDepuisLien, libelleMembre, type Equipage } from '../core/equipage';
+import { confirmationDisparition, idDepuisLien, libelleMembre, nomListe, type Equipage } from '../core/equipage';
 import {
   embarquer, faireDisparaitre, rattacherPJ, reactiverEquipage, renommerEquipage, suivreEquipagesActifs,
   type Joueur, type Personnage,
@@ -101,7 +101,7 @@ export function Bandeau({ p, equipage, membres, pjs, titrePJs, joueur, warden = 
             <div className="actions">
               {pjs.map((x) => (
                 <button type="button" key={x.id} className={x.id === p?.id ? 'on' : ''} onClick={() => { onChoisirPJ(x.id); fermer(); }}>
-                  {x.nom}<small>{x.equipage ? (x.id === p?.id && actif ? actif.nom : tr('embarqué', 'aboard')) : tr('libre', 'free')}</small>
+                  {nomListe(x)}<small>{x.equipage ? (x.id === p?.id && actif ? actif.nom : tr('embarqué', 'aboard')) : tr('libre', 'free')}</small>
                 </button>
               ))}
             </div>

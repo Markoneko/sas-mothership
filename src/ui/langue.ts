@@ -158,6 +158,19 @@ const TXT = {
   degatsResultat: ['{n} DÉGÂTS', '{n} DAMAGE'],
   degatsIllisibles: ['Dégâts illisibles : corrige la formule dans le matériel', 'Unreadable damage: fix the formula in the gear screen'],
   descriptionVoir: ['Toucher pour la description', 'Tap for the description'],
+  // Supprimer un PJ, mort du PJ
+  zoneDanger: ['FIN DU PJ', 'END OF THE PC'],
+  pjMort: ['LE PJ EST MORT', 'THE PC IS DEAD'],
+  ramener: ['RAMENER À LA VIE', 'BRING BACK TO LIFE'],
+  supprimerPJ: ['SUPPRIMER CE PJ', 'DELETE THIS PC'],
+  mortTitre: ['Le PJ meurt : sa fiche passe en lecture seule et reste dans l’équipage comme mémorial.', 'The PC dies: the sheet becomes read-only and stays in the crew as a memorial.'],
+  mortBouton: ['MORT', 'DEAD'],
+  supprimerTitre: ['Le PJ disparaît de partout et son portrait redevient libre.', 'The PC vanishes everywhere and the portrait becomes free again.'],
+  supprimerBouton: ['SUPPRIMER', 'DELETE'],
+  supprimerRefus: ['Suppression refusée (connexion ?)', 'Deletion refused (connection?)'],
+  tapeLeNom: ['Tape « {n} » pour confirmer', 'Type “{n}” to confirm'],
+  annuler: ['ANNULER', 'CANCEL'],
+  mortLe: ['MORT · {d}', 'DEAD · {d}'],
 } satisfies Record<string, [string, string]>;
 
 export type CleTexte = keyof typeof TXT;

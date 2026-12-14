@@ -142,6 +142,10 @@ export interface Fiche {
   blessuresMax: number;
   /** Les derniers jets, du plus récent au plus ancien. */
   jets: Jet[];
+  /** PJ supprimé par son joueur : la fiche reste dans la base, invisible partout (proposition supprimer-pj). */
+  supprime: boolean;
+  /** Heure de la mort du PJ (ms), 0 s'il est vivant : fiche en lecture seule, mémorial dans les listes. */
+  mort: number;
   /** Points de stress au-delà de 20, que le joueur doit encore retirer à une stat ou sauvegarde. */
   stressEnTrop: number;
   /** Stat ou sauvegarde proposée pour retirer ces points (celle du jet raté). */
@@ -259,6 +263,8 @@ export function normaliserFiche(d: Partial<Fiche> & Pick<Fiche, 'nom' | 'visage'
     blessuresMax,
     jets: (d.jets ?? []).slice(0, HISTORIQUE_MAX),
     stressEnTrop: borner(d.stressEnTrop ?? 0, 0, 99),
+    supprime: d.supprime === true,
+    mort: borner(d.mort ?? 0, 0, 9e15),
     ...(d.stressEnTropSur ? { stressEnTropSur: d.stressEnTropSur } : {}),
   };
 }
