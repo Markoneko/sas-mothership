@@ -17,4 +17,4 @@
 ## 4. Vérification
 
 - [x] 4.1 `npm run typecheck && npm test && npm run build`
-- [ ] 4.2 Recette `gestion_projet/recette/supprimer-pj.md` par Marko
+- [x] 4.2 Recette `gestion_projet/recette/supprimer-pj.md` par Marko
