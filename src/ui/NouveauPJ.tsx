@@ -6,6 +6,12 @@ import {
   creerPersonnage, libererVisage, nouvelIdPersonnage, reserverVisage, suivreVisages, type Joueur,
 } from '../data/equipage';
 import { abonnements } from './usePJ';
+import { t, useLangue, type CleTexte } from './langue';
+
+/** Champs manquants (texte du cœur, en français) → clé du dictionnaire. */
+const MANQUE: Record<string, CleTexte> = {
+  'nom du PJ': 'npManqueNom', 'initiale du joueur': 'npManqueInitiale', portrait: 'npManquePortrait', 'mot de sécurité': 'npManqueMot',
+};
 
 /**
  * Création d'un PJ (capacité « equipage »), commune au téléphone et au Comlink.
@@ -39,6 +45,7 @@ export function NouveauPJ({ catalogue, joueur = null, extra, recap, identite, on
   onCree: (persoId: string) => void;
   onAnnuler?: () => void;
 }) {
+  const l = useLangue();
   const [persoId, setPersoId] = useState('');
   const [id, setId] = useState<Identite>(identite ?? IDENTITE_VIDE);
   const { nom, titre, prenom, initiale, mot } = id;
@@ -56,7 +63,7 @@ export function NouveauPJ({ catalogue, joueur = null, extra, recap, identite, on
   const reserve = useRef({ visage: '', persoId: '', cree: false });
 
   useEffect(() => {
-    nouvelIdPersonnage().then((id) => { setPersoId(id); reserve.current.persoId = id; }).catch(() => setMessage('Connexion à la base impossible'));
+    nouvelIdPersonnage().then((id) => { setPersoId(id); reserve.current.persoId = id; }).catch(() => setMessage(t(l, 'npConnexion')));
     const ab = abonnements();
     suivreVisages(setReservations).then(ab.garder).catch(() => undefined);
     const horloge = setInterval(() => setMaintenant(Date.now()), 5_000);
@@ -81,7 +88,7 @@ export function NouveauPJ({ catalogue, joueur = null, extra, recap, identite, on
     if (!persoId || id === visage) return;
     setMessage('');
     const ancien = visage;
-    if (!(await reserverVisage(id, persoId).catch(() => false))) { setMessage('Ce portrait vient d’être pris'); return; }
+    if (!(await reserverVisage(id, persoId).catch(() => false))) { setMessage(t(l, 'npPris')); return; }
     setVisage(id);
     reserve.current.visage = id;
     if (ancien) libererVisage(ancien, persoId).catch(() => undefined);
@@ -90,7 +97,7 @@ export function NouveauPJ({ catalogue, joueur = null, extra, recap, identite, on
   async function creer() {
     const initiales = joueur ? joueur.initiales || 'X' : initiale;
     const manques = manquesCreation({ nom, initiale: initiales, visage, motSecurite: mot });
-    if (manques.length) { setMessage(`Il manque : ${manques.join(', ')}`); return; }
+    if (manques.length) { setMessage(t(l, 'npIlManque', { m: manques.map((m) => (MANQUE[m] ? t(l, MANQUE[m]) : m)).join(', ') })); return; }
     setEnCours(true);
     setMessage('');
     try {
@@ -98,11 +105,11 @@ export function NouveauPJ({ catalogue, joueur = null, extra, recap, identite, on
         nom: nettoyerNom(nom), initiale: normaliserInitiale(initiales), visage, motSecurite: mot.trim(), equipage: '',
         joueur: joueur?.id ?? '',
       }, extra ? { ...extra, titre: titre.trim(), prenom: prenom.trim() } : {});
-      if (!ok) { setVisage(''); reserve.current.visage = ''; setMessage('Ce portrait vient d’être pris, choisis-en un autre'); return; }
+      if (!ok) { setVisage(''); reserve.current.visage = ''; setMessage(t(l, 'npPrisAutre')); return; }
       reserve.current.cree = true;
       onCree(persoId);
     } catch {
-      setMessage('Création refusée');
+      setMessage(t(l, 'npRefusee'));
     } finally {
       setEnCours(false);
     }
@@ -117,16 +124,16 @@ export function NouveauPJ({ catalogue, joueur = null, extra, recap, identite, on
 
   return (
     <form className="nouveau-pj" onSubmit={(e) => { e.preventDefault(); creer(); }}>
-      <h2>{extra ? 'ÉTAPE 9 / 9 · IDENTITÉ' : 'NOUVEAU PJ'}</h2>
-      {extra && <label>Titre<input value={titre} maxLength={40} onChange={maj('titre')} placeholder="Caporal" {...sansAuto('grade')} /></label>}
-      <label>Nom<input value={nom} maxLength={40} onChange={maj('nom')} placeholder="Cpl. Davis" {...sansAuto('indicatif')} /></label>
-      {extra && <label>Prénom<input value={prenom} maxLength={40} onChange={maj('prenom')} placeholder="Ivo" {...sansAuto('appel')} /></label>}
-      {!joueur && <label>Initiales du joueur<input value={initiale} maxLength={5} onChange={maj('initiale')} placeholder="MP" className="court" {...sansAuto('joueur')} /></label>}
-      <label>Mot de sécurité<input value={mot} maxLength={40} onChange={maj('mot')} {...sansAuto('mot')} /></label>
-      <p className="note">Le mot de sécurité te sortira de la panique. Garde-le pour toi.</p>
+      <h2>{extra ? `${t(l, 'crEtape', { n: 9 })} · ${t(l, 'crIdentite')}` : t(l, 'npTitre')}</h2>
+      {extra && <label>{t(l, 'npTitreGrade')}<input value={titre} maxLength={40} onChange={maj('titre')} placeholder={t(l, 'npExGrade')} {...sansAuto('grade')} /></label>}
+      <label>{t(l, 'npNom')}<input value={nom} maxLength={40} onChange={maj('nom')} placeholder="Cpl. Davis" {...sansAuto('indicatif')} /></label>
+      {extra && <label>{t(l, 'npPrenom')}<input value={prenom} maxLength={40} onChange={maj('prenom')} placeholder="Ivo" {...sansAuto('appel')} /></label>}
+      {!joueur && <label>{t(l, 'npInitiales')}<input value={initiale} maxLength={5} onChange={maj('initiale')} placeholder="MP" className="court" {...sansAuto('joueur')} /></label>}
+      <label>{t(l, 'npMot')}<input value={mot} maxLength={40} onChange={maj('mot')} {...sansAuto('mot')} /></label>
+      <p className="note">{t(l, 'npMotAide')}</p>
 
       <h2>PORTRAIT</h2>
-      {libres.length === 0 && <p className="note">Aucun portrait libre : demande au Warden d’en ajouter.</p>}
+      {libres.length === 0 && <p className="note">{t(l, 'npAucunPortrait')}</p>}
       <div className="visages">
         {libres.map((v) => (
           <button type="button" key={v.id} className={v.id === visage ? 'on' : ''} onClick={() => choisir(v.id)}
@@ -137,9 +144,9 @@ export function NouveauPJ({ catalogue, joueur = null, extra, recap, identite, on
       </div>
 
       {recap}
-      <button className="btn" type="submit" disabled={enCours || !persoId}>{enCours ? 'CRÉATION…' : 'CRÉER LE PJ'}</button>
-      {onRetour && <button className="btn discret" type="button" onClick={() => { if (visage) libererVisage(visage, persoId).catch(() => undefined); reserve.current.visage = ''; onRetour(); }}>RETOUR</button>}
-      {onAnnuler && <button className="btn discret" type="button" onClick={annuler}>ANNULER</button>}
+      <button className="btn" type="submit" disabled={enCours || !persoId}>{t(l, enCours ? 'npCreation' : 'npCreer')}</button>
+      {onRetour && <button className="btn discret" type="button" onClick={() => { if (visage) libererVisage(visage, persoId).catch(() => undefined); reserve.current.visage = ''; onRetour(); }}>{t(l, 'crRetour')}</button>}
+      {onAnnuler && <button className="btn discret" type="button" onClick={annuler}>{t(l, 'crAnnuler')}</button>}
       {message && <p className="refus">{message}</p>}
     </form>
   );

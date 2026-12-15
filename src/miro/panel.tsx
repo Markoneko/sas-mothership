@@ -33,6 +33,7 @@ function QR({ lien, alt }: { lien: string; alt: string }) {
 
 /** Badges des joueurs de l'équipage, pour les redonner à qui les a perdus (Warden). */
 function Badges({ membres }: { membres: Personnage[] }) {
+  const l = useLangue();
   const [joueurs, setJoueurs] = useState<Joueur[]>([]);
   const [vu, setVu] = useState('');
   const ids = [...new Set(membres.map((m) => m.joueur).filter(Boolean))].sort().join(',');
@@ -45,13 +46,13 @@ function Badges({ membres }: { membres: Personnage[] }) {
   const j = joueurs.find((x) => x.id === vu);
   return (
     <details className="badges">
-      <summary className="note">BADGES DES JOUEURS (Warden)</summary>
+      <summary className="note">{t(l, 'wdBadges')}</summary>
       <div className="actions">
         {joueurs.map((x) => <button type="button" key={x.id} className={x.id === vu ? 'on' : ''} onClick={() => setVu(x.id)}>{x.nom}</button>)}
       </div>
       {j && (
         <div className="lien">
-          <QR lien={lienBadge(j.id, location.href)} alt={`QR code du badge de ${j.nom}`} />
+          <QR lien={lienBadge(j.id, location.href)} alt={t(l, 'wdQrBadge', { n: j.nom })} />
           <input readOnly value={lienBadge(j.id, location.href)} onFocus={(e) => e.currentTarget.select()} />
         </div>
       )}
@@ -90,8 +91,9 @@ function Comlink() {
   const [nomEquipage, setNomEquipage] = useState('');
   const [table, setTable] = useState<ReturnType<typeof validerTable> | null>(null);
   const [message, setMessage] = useState('');
+  const l = useLangue();
   const [tablesLivre, setTablesLivre] = useState<boolean | null>(null);
-  const [catalogue, setCatalogue] = useState<string>('');
+  const [catalogue, setCatalogue] = useState<{ a: number; r: number; o: number } | null>(null);
   const miroOk = dansMiro();
   const fbOk = firebaseConfigure();
   const { p, equipage, membres } = usePJ(id);
@@ -111,7 +113,7 @@ function Comlink() {
     const ab = abonnements();
     suivreEquipage(equipageId, setEquipageTableau).then(ab.garder).catch(() => undefined);
     suivreMembres(equipageId, setPjs)
-      .then(ab.garder).catch(() => setMessage('Connexion à la base impossible'));
+      .then(ab.garder).catch(() => setMessage(t(l, 'npConnexion')));
     suivreTablePanique(equipageId, setTable).then(ab.garder).catch(() => undefined);
     if (miroOk) suivreTableau().catch(() => undefined);
     return ab.arreter;
@@ -142,38 +144,38 @@ function Comlink() {
   const disparu = equipageTableau?.statut === 'archive';
 
   async function creerEquipageTableau() {
-    if (!nettoyerNom(nomEquipage)) { setMessage('Il manque le nom de l’équipage'); return; }
+    if (!nettoyerNom(nomEquipage)) { setMessage(t(l, 'wdManqueEquipage')); return; }
     try {
       const nouvel = await creerEquipage(nomEquipage);
       await lierEquipage(nouvel);
       setPjs([]); setNomEquipage('');
       setEquipageId(nouvel);
-      setMessage('Équipage créé');
+      setMessage(t(l, 'wdEquipageCree'));
     } catch {
-      setMessage('Impossible de créer l’équipage');
+      setMessage(t(l, 'wdEquipageImpossible'));
     }
   }
 
-  const changer = (modif: ModifFiche) => p && majPersonnage(p.id, modif).catch(() => setMessage('Modification refusée'));
+  const changer = (modif: ModifFiche) => p && majPersonnage(p.id, modif).catch(() => setMessage(t(l, 'mbModifRefusee')));
 
   /** Import de la table de panique de l'équipage depuis un fichier JSON (Warden). */
   async function importerTable(fichier: File | undefined) {
     if (!fichier || !equipageTableau) return;
     try {
-      const t = validerTable(JSON.parse(await fichier.text()));
-      if (typeof t === 'string') { setMessage(`Import refusé : ${t}`); return; }
-      await majTablePanique(equipageTableau.id, t);
-      setMessage('Table de panique importée');
+      const tab = validerTable(JSON.parse(await fichier.text()));
+      if (typeof tab === 'string') { setMessage(t(l, 'wdImportRefuse', { r: tab })); return; }
+      await majTablePanique(equipageTableau.id, tab);
+      setMessage(t(l, 'wdPaniqueImportee'))
     } catch {
-      setMessage('Import refusé : fichier illisible');
+      setMessage(t(l, 'wdImportRefuse', { r: t(l, 'wdIllisible') }));
     }
   }
 
   // Tables du livre : importées une fois pour toute la table, utilisées par la création guidée.
   useEffect(() => {
     if (!fbOk) return;
-    lireTablesLivre().then((t) => setTablesLivre(!!t)).catch(() => setTablesLivre(null));
-    lireCatalogue().then((c) => setCatalogue(c ? `${c.armes.length} armes, ${c.armures.length} armures, ${c.objets.length} objets` : ''));
+    lireTablesLivre().then((x) => setTablesLivre(!!x)).catch(() => setTablesLivre(null));
+    lireCatalogue().then((c) => setCatalogue(c ? { a: c.armes.length, r: c.armures.length, o: c.objets.length } : null));
   }, [fbOk]);
 
   /** Catalogue d'équipement du livre : importé une fois pour toute la table (proposition catalogue-equipement). */
@@ -181,26 +183,26 @@ function Comlink() {
     if (!fichier) return;
     try {
       const c = validerCatalogue(JSON.parse(await fichier.text()));
-      if (typeof c === 'string') { setMessage(`Import refusé : ${c}`); return; }
+      if (typeof c === 'string') { setMessage(t(l, 'wdImportRefuse', { r: c })); return; }
       await importerCatalogue(c);
-      const n = `${c.armes.length} armes, ${c.armures.length} armures, ${c.objets.length} objets`;
+      const n = { a: c.armes.length, r: c.armures.length, o: c.objets.length };
       setCatalogue(n);
-      setMessage(`Catalogue importé : ${n}`);
+      setMessage(`${t(l, 'wdCatalogueImporte')} : ${t(l, 'wdCompteCatalogue', n)}`);
     } catch {
-      setMessage('Import refusé : fichier illisible');
+      setMessage(t(l, 'wdImportRefuse', { r: t(l, 'wdIllisible') }));
     }
   }
 
   async function importerLivre(fichier: File | undefined) {
     if (!fichier) return;
     try {
-      const t = validerTablesLivre(JSON.parse(await fichier.text()));
-      if (typeof t === 'string') { setMessage(`Import refusé : ${t}`); return; }
-      await importerTablesLivre(t);
+      const tab = validerTablesLivre(JSON.parse(await fichier.text()));
+      if (typeof tab === 'string') { setMessage(t(l, 'wdImportRefuse', { r: tab })); return; }
+      await importerTablesLivre(tab);
       setTablesLivre(true);
-      setMessage('Tables du livre importées');
+      setMessage(t(l, 'wdLivreImporte'));
     } catch {
-      setMessage('Import refusé : fichier illisible');
+      setMessage(t(l, 'wdImportRefuse', { r: t(l, 'wdIllisible') }));
     }
   }
 
@@ -208,9 +210,9 @@ function Comlink() {
     if (!p || !v) return;
     try {
       const r = await poserPion(p, v, ou);
-      setMessage(r === 'cree' ? 'Pion posé' : ou ? 'Pion déplacé' : 'Pion déjà sur le tableau');
+      setMessage(t(l, r === 'cree' ? 'wdPionPose' : ou ? 'wdPionDeplace' : 'wdPionDeja'));
     } catch {
-      setMessage('Impossible de poser le pion');
+      setMessage(t(l, 'wdPionImpossible'));
     }
   }
 
@@ -236,11 +238,11 @@ function Comlink() {
   return (
     <main className="comlink-panel">
       <Bandeau p={creation ? null : pAffiche} equipage={pAffiche && !creation ? equipage : equipageTableau}
-        membres={pAffiche ? membres : pjs} pjs={liste} titrePJs="PJ DU TABLEAU"
+        membres={pAffiche ? membres : pjs} pjs={liste} titrePJs={t(l, 'wdPJTableau')}
         warden onChoisirPJ={(x) => { setCreation(false); setId(x); }}
         onNouveauPJ={miroOk && fbOk ? () => setCreation(true) : undefined} />
-      {!miroOk && <p className="note">Aperçu hors Miro : ouvre le Comlink depuis un tableau.</p>}
-      {miroOk && !fbOk && <p className="note">Base de données non configurée.</p>}
+      {!miroOk && <p className="note">{t(l, 'wdHorsMiro')}</p>}
+      {miroOk && !fbOk && <p className="note">{t(l, 'mbSansBase')}</p>}
 
       {creation && (
         <Creation catalogue={[...visages.values()]}
@@ -249,19 +251,19 @@ function Comlink() {
 
       {!creation && miroOk && fbOk && liste.length === 0 && (
         <>
-          <button className="btn" onClick={() => setCreation(true)} disabled={!visages.size}>+ NOUVEAU PJ</button>
-          <p className="note">Les joueurs peuvent aussi créer leur PJ sur leur téléphone et embarquer dans l’équipage du tableau.</p>
+          <button className="btn" onClick={() => setCreation(true)} disabled={!visages.size}>{t(l, 'mbNouveauPJ')}</button>
+          <p className="note">{t(l, 'wdAussiTelephone')}</p>
         </>
       )}
 
       {!creation && pAffiche && (
         <>
           <FicheComplete f={pAffiche} table={tablePanique} portrait={v?.images[pAffiche.etat]} glisser onModif={changer}
-            onSupprimer={() => supprimerPJ(pAffiche.id).then(() => { setId(''); setMessage(`${pAffiche.nom} supprimé`); })} />
-          <button className="btn discret" onClick={() => poser()}>POSER LE PION (ou glisse le portrait sur le tableau)</button>
+            onSupprimer={() => supprimerPJ(pAffiche.id).then(() => { setId(''); setMessage(t(l, 'wdSupprime', { n: pAffiche.nom })); })} />
+          <button className="btn discret" onClick={() => poser()}>{t(l, 'wdPoser')}</button>
           <div className="lien">
             <span className="note">Fiche téléphone de {pAffiche.nom}</span>
-            <QR lien={lien} alt={`QR code de la fiche de ${pAffiche.nom}`} />
+            <QR lien={lien} alt={t(l, 'wdQrFiche', { n: pAffiche.nom })} />
             <input readOnly value={lien} onFocus={(e) => e.currentTarget.select()} />
           </div>
         </>
@@ -270,7 +272,7 @@ function Comlink() {
       {!creation && equipageTableau && !disparu && (
         <>
           <label className="import note">
-            TABLE DE PANIQUE : {tablePanique ? '20 entrées' : 'vide'} · <span className="lienimport">importer un fichier</span>
+            {t(l, 'wdTablePanique')} : {t(l, tablePanique ? 'wd20Entrees' : 'wdVide')} · <span className="lienimport">{t(l, 'wdImporter')}</span>
             <input type="file" accept="application/json,.json" hidden onChange={(e) => { importerTable(e.target.files?.[0]); e.target.value = ''; }} />
           </label>
           <Badges membres={pjs} />
@@ -279,23 +281,23 @@ function Comlink() {
       )}
       {miroOk && fbOk && !creation && (
         <label className="import note">
-          TABLES DU LIVRE (création) : {tablesLivre ? 'importées' : 'absentes'} · <span className="lienimport">importer un fichier</span>
+          {t(l, 'wdTablesLivre')} : {t(l, tablesLivre ? 'wdImportees' : 'wdAbsentes')} · <span className="lienimport">{t(l, 'wdImporter')}</span>
           <input type="file" accept="application/json,.json" hidden onChange={(e) => { importerLivre(e.target.files?.[0]); e.target.value = ''; }} />
         </label>
       )}
       {miroOk && fbOk && !creation && (
         <label className="import note">
-          CATALOGUE D’ÉQUIPEMENT : {catalogue || 'absent'} · <span className="lienimport">importer un fichier</span>
+          {t(l, 'wdCatalogue')} : {catalogue ? t(l, 'wdCompteCatalogue', catalogue) : t(l, 'wdAbsent')} · <span className="lienimport">{t(l, 'wdImporter')}</span>
           <input type="file" accept="application/json,.json" hidden onChange={(e) => { importerEquipement(e.target.files?.[0]); e.target.value = ''; }} />
         </label>
       )}
       {miroOk && fbOk && equipageId !== undefined && !creation && (!equipageId || disparu) && (
         <form className="nouveau-pj" onSubmit={(e) => { e.preventDefault(); creerEquipageTableau(); }}>
-          <h2>{disparu ? `ÉQUIPAGE DU TABLEAU : ${equipageTableau?.nom} A DISPARU` : 'ÉQUIPAGE DU TABLEAU : AUCUN'}</h2>
-          <label>Nom de l’équipage<input value={nomEquipage} maxLength={40} onChange={(e) => setNomEquipage(e.target.value)} placeholder="Nostromo" /></label>
-          <button className="btn" type="submit">CRÉER L’ÉQUIPAGE (Warden)</button>
-          <p className="note">Facultatif : les PJ peuvent rester libres. Un équipage regroupe ceux qui jouent ensemble sur ce tableau.</p>
-          {disparu && <p className="note">Pour le réactiver plutôt, ouvre le menu du bandeau.</p>}
+          <h2>{disparu ? t(l, 'wdEquipageDisparu', { n: equipageTableau?.nom ?? '' }) : t(l, 'wdEquipageAucun')}</h2>
+          <label>{t(l, 'wdNomEquipage')}<input value={nomEquipage} maxLength={40} onChange={(e) => setNomEquipage(e.target.value)} placeholder="Nostromo" /></label>
+          <button className="btn" type="submit">{t(l, 'wdCreerEquipage')}</button>
+          <p className="note">{t(l, 'wdFacultatif')}</p>
+          {disparu && <p className="note">{t(l, 'wdReactiver')}</p>}
         </form>
       )}
 

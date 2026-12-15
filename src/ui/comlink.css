@@ -82,3 +82,7 @@ fieldset.lecture:disabled { opacity: .55; }
 /* IN MEMORIAM (proposition derniers-mots, option A). */
 .memorial summary { cursor: pointer; padding: 4px 0; }
 .memorial .mort-memorial { border-left: 2px solid var(--red); padding: 4px 8px; margin: 6px 0; font-size: 12px; }
+/* En-tête des écrans sans bandeau, avec le bouton FR / EN (proposition interface-anglaise). */
+.entete-simple { align-items: center !important; }
+.entete-simple small { margin-left: auto; margin-right: 8px; }
+.entete-simple .langue, .comlink-langue .langue { flex: none; background: none; border: 1px solid var(--ln); color: var(--dim); font: inherit; font-size: 10px; letter-spacing: 1px; padding: 2px 4px; cursor: pointer; }

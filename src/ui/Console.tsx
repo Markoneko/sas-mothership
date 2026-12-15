@@ -48,6 +48,7 @@ const mouvementReduit = () => typeof matchMedia === 'function' && matchMedia('(p
 export function verdict(l: Langue, j: Jet): string {
   if (j.type === 'panique') return t(l, j.ok ? 'sangFroid' : 'panique');
   if (j.type === 'degats') return t(l, 'degatsResultat', { n: j.valeur });
+  if (j.type === 'des') return t(l, 'desResultat', { n: j.valeur });
   return t(l, j.ok ? (j.crit ? 'reussiteCrit' : 'reussite') : j.crit ? 'echecCrit' : 'echec');
 }
 
@@ -65,8 +66,9 @@ export function Pupitre({ lance, ligne, pret, l }: {
   const [, setTic] = useState(0);
   const jet = lance?.jet;
   // Dégâts : les tubes montrent le total (3 tubes au-delà de 99) ; un jet d100 : une paire par dé.
-  const valeurs = jet ? (jet.type === 'degats' ? [jet.valeur] : jet.des) : [0];
-  const largeur = jet?.type === 'degats' ? Math.max(2, String(jet.valeur).length) : 2;
+  const total = jet?.type === 'degats' || jet?.type === 'des';
+  const valeurs = jet ? (total ? [jet.valeur] : jet.des) : [0];
+  const largeur = total ? Math.max(2, String(jet!.valeur).length) : 2;
   const n = valeurs.length;
   const fin = GRESILLEMENT + n * largeur * PAR_TUBE;
   // Heure de début de l'animation, fixée à chaque nouveau jet.
@@ -101,7 +103,7 @@ export function Pupitre({ lance, ligne, pret, l }: {
   });
 
   const texte = !jet ? (pret ? t(l, 'pret') : '—') : fini ? verdict(l, jet) : '· · ·';
-  const couleur = jet && fini ? (jet.type === 'degats' ? 'degats' : jet.ok ? 'ok' : 'ko') : '';
+  const couleur = jet && fini ? (total ? 'degats' : jet.ok ? 'ok' : 'ko') : '';
   return (
     <div className="pupitre" aria-live="polite">
       <div className="tubes">{paires}</div>

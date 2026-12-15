@@ -237,3 +237,16 @@ fieldset.sans-cadre { border: 0; margin: 0; padding: 0; min-width: 0; display: g
 .derniers-mots .conditions-mort { color: var(--dim); }
 .derniers-mots .last-words { color: var(--txt); font-style: italic; }
 .derniers-mots .last-words small { font-style: normal; color: var(--red); letter-spacing: 1px; }
+
+/* Barre de dés (proposition jet-libre) : ⚄ scinde ENTRÉE en quatre dés, en une courte animation. */
+.barre-entree { display: flex; gap: 6px; align-items: stretch; }
+.barre-entree .touche.entree { flex: 1 1 auto; min-width: 0; transition: flex-basis .18s ease-out, letter-spacing .18s; }
+.barre-entree.scindee .touche.entree { flex: 0 0 76px; letter-spacing: 1px; font-size: 15px; }
+.barre-entree .bouton-des { flex: 0 0 38px; font-size: 22px; padding: 0; }
+.barre-entree .de-libre { flex: 1 1 0; min-width: 0; position: relative; font-size: 15px; padding: 0; animation: scinder .18s ease-out both; }
+.barre-entree .de-libre:nth-of-type(3) { animation-delay: .03s; }
+.barre-entree .de-libre:nth-of-type(4) { animation-delay: .06s; }
+.barre-entree .de-libre:nth-of-type(5) { animation-delay: .09s; }
+.barre-entree .de-libre .compte { position: absolute; top: 1px; right: 3px; font-size: 10px; color: var(--amb); }
+@keyframes scinder { from { transform: scaleX(0); opacity: 0; } to { transform: scaleX(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .barre-entree .de-libre { animation: none; } .barre-entree .touche.entree { transition: none; } }
