@@ -89,10 +89,7 @@ export function Bandeau({ p, equipage, membres, pjs, titrePJs, joueur, warden = 
           <span className="equipage">{actif ? actif.nom : p ? tr('libre', 'free') : (equipage?.nom ?? '')}</span>
           <span className="fleche">{ouvert ? '▴' : '▾'}</span>
         </button>
-        <button type="button" className="langue" onClick={() => changerLangue(en ? 'fr' : 'en')}
-          aria-label={en ? 'Switch to French' : 'Passer en anglais'} title={en ? 'Switch to French' : 'Passer en anglais'}>
-          {en ? 'EN' : 'FR'}
-        </button>
+        <BoutonLangue />
       </header>
       {ouvert && (
         <div className="menu-bandeau">
@@ -160,5 +157,16 @@ export function Bandeau({ p, equipage, membres, pjs, titrePJs, joueur, warden = 
         </div>
       )}
     </div>
+  );
+}
+
+/** Petit bouton FR / EN : dans le bandeau, et en haut des écrans sans bandeau (badge, accueil, Comlink). */
+export function BoutonLangue() {
+  const en = useLangue() === 'en';
+  return (
+    <button type="button" className="langue" onClick={() => changerLangue(en ? 'fr' : 'en')}
+      aria-label={en ? 'Switch to French' : 'Passer en anglais'} title={en ? 'Switch to French' : 'Passer en anglais'}>
+      {en ? 'EN' : 'FR'}
+    </button>
   );
 }

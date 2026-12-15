@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { FicheComplete } from '../ui/FicheComplete';
-import { Bandeau } from '../ui/Bandeau';
+import { Bandeau, BoutonLangue } from '../ui/Bandeau';
+import { t, useLangue, type CleTexte } from '../ui/langue';
 import { Creation } from '../ui/Creation';
 import { abonnements, usePJ } from '../ui/usePJ';
 import { lienBadge, nettoyerNom, nomListe, normaliserInitiale } from '../core/equipage';
@@ -30,8 +31,18 @@ const aller = (params: Record<string, string>) => {
 };
 const ouvrirPJ = (id: string) => aller(joueurId ? { j: joueurId, pj: id } : { pj: id });
 
-function SignalPerdu({ texte = 'Ce lien ne mène à aucun personnage.' }: { texte?: string }) {
-  return <main className="perdu"><h1>SIGNAL PERDU</h1><p className="note">{texte}</p><a className="note" href="mobile.html">Accueil</a></main>;
+function SignalPerdu({ cle = 'mbLienPerdu' }: { cle?: CleTexte }) {
+  const l = useLangue();
+  return <main className="perdu"><h1>{t(l, 'mbSignalPerdu')}</h1><p className="note">{t(l, cle)}</p><a className="note" href="mobile.html">{t(l, 'mbAccueil')}</a></main>;
+}
+
+/** En-tête des écrans sans bandeau, avec le bouton FR / EN. */
+function EnTete({ sous }: { sous: string }) {
+  return <header className="entete-simple"><h1>SAS//</h1><small>{sous}</small><BoutonLangue /></header>;
+}
+
+function Connexion() {
+  return <main className="perdu"><p className="note">{t(useLangue(), 'mbConnexion')}</p></main>;
 }
 
 /**
@@ -39,33 +50,35 @@ function SignalPerdu({ texte = 'Ce lien ne mène à aucun personnage.' }: { text
  * le lien sert à rouvrir ses PJ ailleurs ; la PWA, n° 54, viendra plus tard).
  */
 function CarteBadge({ joueur }: { joueur: Joueur }) {
+  const l = useLangue();
   const [copie, setCopie] = useState(false);
   const lien = lienBadge(joueur.id, location.href);
   const copier = () => navigator.clipboard?.writeText(lien).then(() => setCopie(true)).catch(() => undefined);
   return (
     <details className="lien badge-replie">
-      <summary className="note">MON BADGE · {joueur.nom}</summary>
-      <span className="note">Garde ce lien : il ouvre tous tes PJ, sur n’importe quel appareil.</span>
+      <summary className="note">{t(l, 'mbMonBadge')} · {joueur.nom}</summary>
+      <span className="note">{t(l, 'mbGardeLien')}</span>
       <input readOnly value={lien} onFocus={(e) => e.currentTarget.select()} />
-      <button type="button" className="btn discret" onClick={copier}>{copie ? 'LIEN COPIÉ' : 'COPIER LE LIEN'}</button>
+      <button type="button" className="btn discret" onClick={copier}>{t(l, copie ? 'mbLienCopie' : 'mbCopierLien')}</button>
     </details>
   );
 }
 
 function Fiche({ visages, joueur, mesPJ }: { visages: Map<string, Visage>; joueur: Joueur | null; mesPJ: Personnage[] }) {
+  const l = useLangue();
   const { p, equipage, membres, table } = usePJ(persoId);
   const [message, setMessage] = useState('');
 
-  if (p === undefined) return <main className="perdu"><p className="note">Connexion…</p></main>;
+  if (p === undefined) return <Connexion />;
   if (p === null) return <SignalPerdu />;
-  if (p.supprime) return <SignalPerdu texte="PJ supprimé." />;
+  if (p.supprime) return <SignalPerdu cle="mbPJSupprime" />;
   const v = visages.get(p.visage);
-  const changer = (modif: ModifFiche) => majPersonnage(p.id, modif).catch(() => setMessage('Modification refusée'));
+  const changer = (modif: ModifFiche) => majPersonnage(p.id, modif).catch(() => setMessage(t(l, 'mbModifRefusee')));
 
   return (
     <main className="comlink-panel">
       <Bandeau p={p} equipage={equipage} membres={membres} pjs={joueur ? mesPJ : [p]}
-        titrePJs={joueur ? `MES PJ · ${joueur.nom} (${[...joueur.initiales].join('.')}.)` : 'PJ'} joueur={joueur}
+        titrePJs={joueur ? `${t(l, 'mbMesPJ')} · ${joueur.nom} (${[...joueur.initiales].join('.')}.)` : t(l, 'mbPJ')} joueur={joueur}
         onChoisirPJ={ouvrirPJ} onNouveauPJ={joueur ? () => aller({ j: joueur.id, nouveau: '1' }) : undefined} />
       <FicheComplete f={p} table={table} portrait={v?.images[p.etat]} onModif={changer}
         onSupprimer={() => supprimerPJ(p.id).then(() => aller(joueur ? { j: joueur.id } : {}))} />
@@ -76,15 +89,16 @@ function Fiche({ visages, joueur, mesPJ }: { visages: Map<string, Visage>; joueu
 
 /** Le badge sans PJ ouvert : mes PJ, nouveau PJ, lien du badge. */
 function Badge({ catalogue, joueur, mesPJ }: { catalogue: Visage[]; joueur: Joueur; mesPJ: Personnage[] }) {
+  const l = useLangue();
   const creation = nouveau || mesPJ.length === 0;
   return (
     <main className="comlink-panel">
-      <header><h1>SAS//</h1><small>{joueur.nom}</small></header>
+      <EnTete sous={joueur.nom} />
       {!creation && (
         <div className="actions">
-          <p className="note">MES PJ</p>
+          <p className="note">{t(l, 'mbMesPJ')}</p>
           {mesPJ.map((x) => <button type="button" key={x.id} onClick={() => ouvrirPJ(x.id)}>{nomListe(x)}</button>)}
-          <button type="button" className="btn" onClick={() => aller({ j: joueur.id, nouveau: '1' })}>+ NOUVEAU PJ</button>
+          <button type="button" className="btn" onClick={() => aller({ j: joueur.id, nouveau: '1' })}>{t(l, 'mbNouveauPJ')}</button>
         </div>
       )}
       {creation && (
@@ -98,6 +112,7 @@ function Badge({ catalogue, joueur, mesPJ }: { catalogue: Visage[]; joueur: Joue
 
 /** Sans rien dans l'adresse : créer mon badge (recommandé) ou un PJ sans badge. */
 function Accueil({ catalogue }: { catalogue: Visage[] }) {
+  const l = useLangue();
   const [mode, setMode] = useState<'choix' | 'badge' | 'sans'>(nouveau ? 'sans' : 'choix');
   const [nom, setNom] = useState('');
   const [initiales, setInitiales] = useState('');
@@ -105,32 +120,32 @@ function Accueil({ catalogue }: { catalogue: Visage[] }) {
   const retenu = badgeRetenu();
 
   async function creerBadge() {
-    if (!nettoyerNom(nom) || !normaliserInitiale(initiales)) { setMessage('Il manque ton nom ou tes initiales'); return; }
+    if (!nettoyerNom(nom) || !normaliserInitiale(initiales)) { setMessage(t(l, 'mbManqueNom')); return; }
     try {
       aller({ j: await creerJoueur(nom, initiales), nouveau: '1' });
     } catch {
-      setMessage('Création refusée');
+      setMessage(t(l, 'npRefusee'));
     }
   }
 
   return (
     <main className="comlink-panel">
-      <header><h1>SAS//</h1><small>Accueil</small></header>
+      <EnTete sous={t(l, 'mbAccueil')} />
       {mode === 'choix' && (
         <div className="actions">
-          {retenu && <button type="button" className="btn" onClick={() => aller({ j: retenu })}>REPRENDRE MON BADGE</button>}
-          <button type="button" className="btn" onClick={() => setMode('badge')}>CRÉER MON BADGE</button>
-          <button type="button" className="btn discret" onClick={() => setMode('sans')}>PJ SANS BADGE</button>
-          <p className="note">Le badge est ton lien personnel : il ouvre tous tes PJ, sur n’importe quel appareil. Un PJ sans badge pourra y être rattaché plus tard.</p>
+          {retenu && <button type="button" className="btn" onClick={() => aller({ j: retenu })}>{t(l, 'mbReprendre')}</button>}
+          <button type="button" className="btn" onClick={() => setMode('badge')}>{t(l, 'mbCreerBadge')}</button>
+          <button type="button" className="btn discret" onClick={() => setMode('sans')}>{t(l, 'mbSansBadge')}</button>
+          <p className="note">{t(l, 'mbBadgeAide')}</p>
         </div>
       )}
       {mode === 'badge' && (
         <form className="nouveau-pj" onSubmit={(e) => { e.preventDefault(); creerBadge(); }}>
-          <h2>MON BADGE</h2>
-          <label>Ton nom<input value={nom} maxLength={40} onChange={(e) => setNom(e.target.value)} placeholder="Marko" /></label>
-          <label>Tes initiales<input value={initiales} maxLength={5} onChange={(e) => setInitiales(e.target.value)} placeholder="MP" className="court" /></label>
-          <button className="btn" type="submit">CRÉER MON BADGE</button>
-          <button className="btn discret" type="button" onClick={() => setMode('choix')}>RETOUR</button>
+          <h2>{t(l, 'mbMonBadge')}</h2>
+          <label>{t(l, 'mbTonNom')}<input value={nom} maxLength={40} onChange={(e) => setNom(e.target.value)} placeholder="Marko" /></label>
+          <label>{t(l, 'mbTesInitiales')}<input value={initiales} maxLength={5} onChange={(e) => setInitiales(e.target.value)} placeholder="MP" className="court" /></label>
+          <button className="btn" type="submit">{t(l, 'mbCreerBadge')}</button>
+          <button className="btn discret" type="button" onClick={() => setMode('choix')}>{t(l, 'crRetour')}</button>
           {message && <p className="refus">{message}</p>}
         </form>
       )}
@@ -140,6 +155,8 @@ function Accueil({ catalogue }: { catalogue: Visage[] }) {
 }
 
 function App() {
+  const l = useLangue();
+  useEffect(() => { document.title = t(l, 'mbTitrePage'); }, [l]);
   const [visages, setVisages] = useState<Map<string, Visage>>(new Map());
   const [joueur, setJoueur] = useState<Joueur | null | undefined>(joueurId ? undefined : null);
   const [mesPJ, setMesPJ] = useState<Personnage[] | undefined>(joueurId ? undefined : []);
@@ -153,9 +170,9 @@ function App() {
     return ab.arreter;
   }, []);
 
-  if (!firebaseConfigure()) return <main className="perdu"><p className="note">Base de données non configurée.</p></main>;
-  if (joueur === undefined || mesPJ === undefined) return <main className="perdu"><p className="note">Connexion…</p></main>;
-  if (joueurId && !joueur) return <SignalPerdu texte="Ce badge ne mène à aucun joueur." />;
+  if (!firebaseConfigure()) return <main className="perdu"><p className="note">{t(l, 'mbSansBase')}</p></main>;
+  if (joueur === undefined || mesPJ === undefined) return <Connexion />;
+  if (joueurId && !joueur) return <SignalPerdu cle="mbBadgePerdu" />;
   if (persoId) return <Fiche visages={visages} joueur={joueur} mesPJ={mesPJ} />;
   if (joueur) return <Badge catalogue={[...visages.values()]} joueur={joueur} mesPJ={mesPJ} />;
   return <Accueil catalogue={[...visages.values()]} />;

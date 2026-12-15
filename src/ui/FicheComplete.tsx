@@ -6,7 +6,9 @@ import {
 import { bonusCompetence, COMPETENCES } from '../core/competences';
 import { armeAffichee, armureAffichee, jetDegats } from '../core/equipement';
 import { useTraductions } from './useCatalogue';
-import { lancerPanique, lancerRepos, pireSauvegarde, type TablePanique } from '../core/panique';
+import {
+  TABLE_VIDE, conditionAffichee, effetAffiche, lancerPanique, lancerRepos, pireSauvegarde, type TablePanique,
+} from '../core/panique';
 import {
   chargeurVide, competenceDeLArme, lancerJetPrepare, modeDuJet, paniqueAFaire, preparerJet, valeurCarac, type Jet, type Source,
 } from '../core/rules';
@@ -38,7 +40,7 @@ function nomJet(l: Langue, j: Jet): string {
   return j.competence ? `${base} + ${nomCompetence(l, j.competence)}` : base;
 }
 
-function LigneJet({ j, l }: { j: Jet; l: Langue }) {
+function LigneJet({ j, l, table }: { j: Jet; l: Langue; table: TablePanique | null }) {
   const mode = j.mode === 'avantage' ? ' [+]' : j.mode === 'desavantage' ? ' [–]' : '';
   const des = j.des.length > 1 && <small> ({j.des.map(deux).join(', ')})</small>;
   if (j.type === 'degats') return (
@@ -50,7 +52,7 @@ function LigneJet({ j, l }: { j: Jet; l: Langue }) {
   return (
     <li className={j.ok ? 'ok' : 'ko'}>
       <small>{heure(l, j.heure)}</small> <b>{nomJet(l, j)}</b>{mode} · {deux(j.n)} {contre}{des} · <span className="res">{verdict(l, j)}</span>
-      {j.effets?.map((e) => <span key={e} className="effet">{e}</span>)}
+      {j.effets?.map((e) => <span key={e} className="effet">{e === TABLE_VIDE ? t(l, 'tableVide') : effetAffiche(table, e, l === 'en')}</span>)}
     </li>
   );
 }
@@ -215,7 +217,7 @@ export function FicheComplete({ f, table, portrait, glisser = false, onModif, on
               <small>{t(l, 'effets')}</small>
               {f.conditions.length === 0 && <span className="aucun">{t(l, 'aucun')}</span>}
               {f.conditions.map((c) => (
-                <span key={c} className="condition">{c}
+                <span key={c} className="condition">{conditionAffichee(table, c, l === 'en')}
                   {!mort && <button type="button" onClick={() => onModif({ conditions: f.conditions.filter((x) => x !== c) })} aria-label={`${t(l, 'retirer')} ${c}`}>×</button>}
                 </span>
               ))}
@@ -320,7 +322,7 @@ export function FicheComplete({ f, table, portrait, glisser = false, onModif, on
         {f.jets.length > 0 && (
           <>
             <h2>{t(l, 'derniersJets')}</h2>
-            <ol className="jets">{f.jets.map((j) => <LigneJet key={`${j.heure}-${j.type ?? 'carac'}-${j.cle ?? ''}`} j={j} l={l} />)}</ol>
+            <ol className="jets">{f.jets.map((j) => <LigneJet key={`${j.heure}-${j.type ?? 'carac'}-${j.cle ?? ''}`} j={j} l={l} table={table} />)}</ol>
           </>
         )}
         <button type="button" className="btn discret modifier" onClick={() => setVue('edition')}>{t(l, 'modifier')}</button>

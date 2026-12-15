@@ -15,6 +15,8 @@ export interface EntreePanique {
   condition?: string;
   /** Nombre d'effets supplémentaires à tirer (« Problèmes en cascade »). */
   relancer?: number;
+  /** Version anglaise du texte et de la condition (proposition interface-anglaise, option A). */
+  en?: { texte: string; condition?: string };
 }
 export type TablePanique = EntreePanique[];
 
@@ -35,6 +37,12 @@ export function validerTable(x: unknown): TablePanique | string {
     for (const k of ['stressMin', 'relancer'] as const)
       if (o[k] !== undefined && !(Number.isInteger(o[k]) && (o[k] as number) >= 0)) return `Entrée ${n} : « ${k} » doit être un entier positif.`;
     if (o.condition !== undefined && typeof o.condition !== 'string') return `Entrée ${n} : « condition » doit être un texte.`;
+    if (o.en !== undefined) {
+      const en = o.en as Record<string, unknown> | null;
+      if (typeof en !== 'object' || en === null || typeof en.texte !== 'string' || !en.texte.trim()) return `Entrée ${n} : « en.texte » manquant.`;
+      if ((o.condition === undefined) !== (en.condition === undefined) || (en.condition !== undefined && typeof en.condition !== 'string'))
+        return `Entrée ${n} : « en.condition » doit accompagner « condition ».`;
+    }
   }
   return x as TablePanique;
 }
@@ -125,4 +133,21 @@ export function lancerRepos(
   if (r.ok) return { jets, stress: Math.max(f.stressMin, f.stress - (r.n % 10)), stressEnTrop: f.stressEnTrop };
   const s = applyStress(f.stress, 1, f.stressMin);
   return { jets, stress: s.stress, stressEnTrop: f.stressEnTrop + s.overflow, ...(s.overflow ? { stressEnTropSur: cle } : {}) };
+}
+
+// ---------- Affichage en anglais (proposition interface-anglaise, option A) ----------
+// La fiche garde toujours le texte français tiré de la table ; la traduction se fait à l'affichage.
+
+/** Effet de panique de l'historique (« 7. CAUCHEMARS… ») dans la langue voulue. */
+export function effetAffiche(table: TablePanique | null, effet: string, en: boolean): string {
+  if (!en || !table) return effet;
+  const m = /^(\d+)\. (.*)$/s.exec(effet);
+  const e = m ? table[Number(m[1]) - 1] : undefined;
+  return m && e?.en && e.texte === m[2] ? `${m[1]}. ${e.en.texte}` : effet;
+}
+
+/** Condition de la fiche dans la langue voulue (reconnue si elle vient de la table). */
+export function conditionAffichee(table: TablePanique | null, condition: string, en: boolean): string {
+  if (!en || !table) return condition;
+  return table.find((e) => e.condition === condition)?.en?.condition ?? condition;
 }
