@@ -14,7 +14,7 @@
 ## 3. Vérification
 
 - [x] 3.1 `npm run typecheck && npm test && npm run build`
-- [ ] 3.2 Recette `gestion_projet/recette/derniers-mots.md` par Marko
+- [x] 3.2 Recette `gestion_projet/recette/derniers-mots.md` par Marko
 
 ## 4. Option A (choisie par Marko)
 
