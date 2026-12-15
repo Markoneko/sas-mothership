@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   CLASSES, SAUVEGARDES, STATS, armuresPortees, borner, estStat, retirerStressEnTrop,
   type CaracCle, type ClasseCle, type Fiche,
@@ -10,7 +10,8 @@ import {
   TABLE_VIDE, conditionAffichee, effetAffiche, lancerPanique, lancerRepos, pireSauvegarde, type TablePanique,
 } from '../core/panique';
 import {
-  chargeurVide, competenceDeLArme, lancerJetPrepare, modeDuJet, paniqueAFaire, preparerJet, valeurCarac, type Jet, type Source,
+  FACES_LIBRES, ajouterDe, chargeurVide, competenceDeLArme, formulePoignee, lancerJetPrepare, lancerPoignee, modeDuJet, nombreDes,
+  paniqueAFaire, preparerJet, valeurCarac, type Jet, type Poignee, type Source,
 } from '../core/rules';
 import type { ModifFiche } from '../data/equipage';
 import { nomConfirme } from '../core/equipage';
@@ -24,7 +25,7 @@ import { nomCarac, nomClasse, nomCompetence, nomPortee, t, traumaEn, useLangue, 
 import './fiche.css';
 
 /** Source choisie en mode console : stat, sauvegarde, arme, jet de panique (cerveau) ou repos. */
-type Choix = Source | { type: 'panique' } | { type: 'repos' };
+type Choix = Source | { type: 'panique' } | { type: 'repos' } | { type: 'des' };
 const idChoix = (c: Choix | null): string =>
   !c ? '' : c.type === 'carac' ? `carac:${c.cle}` : c.type === 'arme' ? `arme:${c.index}` : c.type;
 
@@ -36,6 +37,7 @@ function nomJet(l: Langue, j: Jet): string {
   if (j.type === 'panique') return l === 'en' ? 'Panic' : 'Panique';
   if (j.type === 'repos') return `${t(l, 'repos')} (${j.cle ? nomCarac(l, j.cle) : ''})`;
   if (j.type === 'degats') return `${j.arme ?? j.nom} · ${t(l, 'degats').toLowerCase()} ${j.formule ?? ''}`;
+  if (j.type === 'des') return `${t(l, 'desTitre')} ${j.formule ?? j.nom}`;
   const base = j.arme ? `${j.arme} (${nomCarac(l, j.cle ?? 'combat')})` : j.cle ? nomCarac(l, j.cle) : j.nom;
   return j.competence ? `${base} + ${nomCompetence(l, j.competence)}` : base;
 }
@@ -43,7 +45,7 @@ function nomJet(l: Langue, j: Jet): string {
 function LigneJet({ j, l, table }: { j: Jet; l: Langue; table: TablePanique | null }) {
   const mode = j.mode === 'avantage' ? ' [+]' : j.mode === 'desavantage' ? ' [–]' : '';
   const des = j.des.length > 1 && <small> ({j.des.map(deux).join(', ')})</small>;
-  if (j.type === 'degats') return (
+  if (j.type === 'degats' || j.type === 'des') return (
     <li className="degats">
       <small>{heure(l, j.heure)}</small> <b>{nomJet(l, j)}</b>{j.des.length > 0 && <small> ({j.des.join(' + ')})</small>} · <span className="res">{verdict(l, j)}</span>
     </li>
@@ -81,6 +83,16 @@ export function FicheComplete({ f, table, portrait, glisser = false, onModif, on
   const [voirTrauma, setVoirTrauma] = useState(false);
   const [choixTrop, setChoixTrop] = useState<CaracCle | ''>('');
   const [erreurDegats, setErreurDegats] = useState(false);
+  const [poignee, setPoignee] = useState<Poignee>({});
+
+  // Option A (jet-libre) : un jet arrivé d'un autre écran (téléphone ↔ Comlink) se rejoue dans les tubes.
+  const dernier = f.jets[0];
+  const vu = useRef(dernier?.heure ?? 0);
+  useEffect(() => {
+    if (!dernier || dernier.heure <= vu.current) return;
+    vu.current = dernier.heure;
+    if (lance?.jet.heure !== dernier.heure) setLance({ jet: dernier, id: Date.now() });
+  }, [dernier?.heure]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (vue === 'materiel') return <Materiel f={f} l={l} lecture={!!f.mort} onModif={onModif} onRetour={() => setVue('fiche')} />;
   if (vue === 'arbre') return <Arbre acquises={f.competences} l={l} onRetour={() => setVue('fiche')} />;
@@ -96,6 +108,7 @@ export function FicheComplete({ f, table, portrait, glisser = false, onModif, on
 
   /** Touche une source : l'enfonce, relâche la précédente ; retoucher la même quitte le mode console. */
   function choisir(c: Choix) {
+    setPoignee({});
     if (idChoix(c) === idChoix(choix)) { setChoix(null); setAvantage(false); setDesavantage(false); setComp(''); setLance(null); return; }
     setChoix(c);
     setLance(null);
@@ -118,6 +131,9 @@ export function FicheComplete({ f, table, portrait, glisser = false, onModif, on
     // Option B : chargeur vide, pas de tir.
     if (choix.type === 'arme' && chargeurVide(f, choix.index)) ligne = t(l, 'chargeurVide');
   }
+  if (choix?.type === 'des') ligne = nombreDes(poignee) ? formulePoignee(poignee) : t(l, 'desChoisir');
+  else if (lance && !choix) ligne = nomJet(l, lance.jet);
+  if (lance?.jet.type === 'des') ligne = `${lance.jet.formule} : ${lance.jet.des.join(' + ')}`;
   if (lance?.jet.type === 'degats') {
     const j = lance.jet;
     ligne = t(l, 'degatsLigne', { a: j.arme ?? j.nom, f: `${j.formule ?? ''}${j.des.length ? ` = ${j.des.join(' + ')}` : ''}` });
@@ -136,6 +152,14 @@ export function FicheComplete({ f, table, portrait, glisser = false, onModif, on
   function entree() {
     if (!choix || !entreeOk) return;
     let modif: ModifFiche;
+    if (choix.type === 'des') {
+      const m = lancerPoignee(f, poignee);
+      if (!m) return;
+      onModif(m);
+      setLance({ jet: m.jets[0], id: Date.now() });
+      setPoignee({});
+      return;
+    }
     if (choix.type === 'panique') modif = lancerPanique(f, table, mode);
     else if (choix.type === 'repos') modif = lancerRepos(f, mode);
     else if (prepare) modif = lancerJetPrepare(f, prepare, mode);
@@ -152,7 +176,8 @@ export function FicheComplete({ f, table, portrait, glisser = false, onModif, on
   // Un PJ mort ne lance plus rien (fiche en lecture seule, proposition supprimer-pj, option C).
   const mort = f.mort > 0;
   const peutJeter = !bloque && !aFaire && !mort;
-  const entreeOk = enConsole && !bloque && !mort && (!aFaire || pan) && !(choix?.type === 'arme' && chargeurVide(f, choix.index));
+  const entreeOk = enConsole && !bloque && !mort && (!aFaire || pan) && !(choix?.type === 'arme' && chargeurVide(f, choix.index))
+    && !(choix?.type === 'des' && nombreDes(poignee) === 0);
 
   // Avec une arme enfoncée, sa stat (Combat par défaut) s'enfonce aussi ; une autre stat la remplace
   // (recette catalogue-equipement). Une sauvegarde reste une autre source de jet.
@@ -252,8 +277,8 @@ export function FicheComplete({ f, table, portrait, glisser = false, onModif, on
       <div className="grille g4">{touchesCarac(STATS)}</div>
 
       <div className="grille g2">
-        <Touche on={avantage} disabled={!enConsole} onClick={() => setAvantage(!avantage)}>{t(l, 'avantage')}</Touche>
-        <Touche on={desavantage} disabled={!enConsole} onClick={() => setDesavantage(!desavantage)}>{t(l, 'desavantage')}</Touche>
+        <Touche on={avantage} disabled={!enConsole || choix?.type === 'des'} onClick={() => setAvantage(!avantage)}>{t(l, 'avantage')}</Touche>
+        <Touche on={desavantage} disabled={!enConsole || choix?.type === 'des'} onClick={() => setDesavantage(!desavantage)}>{t(l, 'desavantage')}</Touche>
       </div>
 
       <div className="titre-competences">
@@ -290,7 +315,16 @@ export function FicheComplete({ f, table, portrait, glisser = false, onModif, on
           </div>
         </div>
       )}
-      <button type="button" className="touche entree" disabled={!entreeOk} onClick={entree}>{t(l, 'entree')}</button>
+      {/* Barre de dés (jet-libre) : ⚄ scinde ENTRÉE en d5 d10 d20 d100 ; retoucher ⚄ la referme. */}
+      <div className={`barre-entree${choix?.type === 'des' ? ' scindee' : ''}`}>
+        <Touche className="bouton-des" on={choix?.type === 'des'} disabled={!peutJeter} label={t(l, 'desLibres')} onClick={() => choisir({ type: 'des' })}>⚄</Touche>
+        {choix?.type === 'des' && FACES_LIBRES.map((faces) => (
+          <Touche key={faces} className="de-libre" on={(poignee[faces] ?? 0) > 0} onClick={() => { setLance(null); setPoignee(ajouterDe(poignee, faces)); }}>
+            d{faces}{(poignee[faces] ?? 0) > 0 && <small className="compte">×{poignee[faces]}</small>}
+          </Touche>
+        ))}
+        <button type="button" className="touche entree" disabled={!entreeOk} onClick={entree}>{t(l, 'entree')}</button>
+      </div>
 
       <h2>{t(l, 'armes')}</h2>
       {f.armes.length === 0 && <p className="note">{t(l, 'aucuneArme')}</p>}

@@ -1,10 +1,10 @@
 // Règles de jet (capacité « jets »), d'après le Player's Survival Guide 1E, p. 18-20.
-import { d100 } from './dice';
+import { d, d100 } from './dice';
 import { estStat, HISTORIQUE_MAX, libelleCarac, STRESS_MAX, STRESS_MIN, type CaracCle, type Fiche, type StatCle } from './fiche';
 import { bonusCompetence, competence as laCompetence } from './competences';
 
 /** Un jet de panique est à faire si le dernier jet (hors dégâts) est un échec critique. */
-export const paniqueAFaire = (f: Fiche): boolean => f.jets.find((j) => j.type !== 'degats')?.panique === true;
+export const paniqueAFaire = (f: Fiche): boolean => f.jets.find((j) => j.type !== 'degats' && j.type !== 'des')?.panique === true;
 
 export interface RollResult {
   /** Valeur du d100, de 0 à 99. */
@@ -57,7 +57,7 @@ export const isPanic = (d20: number, stress: number): boolean => d20 <= stress;
 /** Un jet de l'historique : stat ou sauvegarde, panique (d20) ou repos. */
 export interface Jet {
   /** Absent sur les jets enregistrés avant la proposition B : 'carac'. */
-  type?: 'carac' | 'panique' | 'repos' | 'degats';
+  type?: 'carac' | 'panique' | 'repos' | 'degats' | 'des';
   /** Stat ou sauvegarde du jet (pire sauvegarde pour le repos) ; absent pour la panique. */
   cle?: CaracCle;
   /** Nom affiché : « Force », « Peur »… */
@@ -171,4 +171,36 @@ export function lancerJet(
   const s = applyStress(f.stress, 1, f.stressMin);
   const stressEnTrop = f.stressEnTrop + s.overflow;
   return { jets, stress: s.stress, stressEnTrop, ...(s.overflow ? { stressEnTropSur: cle } : {}) };
+}
+
+// ---------- Jet libre (proposition jet-libre, n° 46) ----------
+// Barre de dés : d5, d10, d20, d100 ; chaque toucher ajoute un dé. Ni réussite, ni stress, ni panique.
+
+export const FACES_LIBRES = [5, 10, 20, 100] as const;
+export type FacesLibres = (typeof FACES_LIBRES)[number];
+/** Nombre de dés de chaque sorte dans la main. */
+export type Poignee = Partial<Record<FacesLibres, number>>;
+export const DES_LIBRES_MAX = 10;
+
+export const nombreDes = (p: Poignee): number => FACES_LIBRES.reduce((n, f) => n + (p[f] ?? 0), 0);
+
+/** Ajoute un dé à la main (10 dés au plus). */
+export const ajouterDe = (p: Poignee, faces: FacesLibres): Poignee =>
+  nombreDes(p) >= DES_LIBRES_MAX ? p : { ...p, [faces]: (p[faces] ?? 0) + 1 };
+
+/** « 2d10 + 1d5 », dans l'ordre d5, d10, d20, d100. */
+export const formulePoignee = (p: Poignee): string =>
+  FACES_LIBRES.filter((f) => (p[f] ?? 0) > 0).map((f) => `${p[f]}d${f}`).join(' + ');
+
+/** Lance la main et l'ajoute aux derniers jets (un d10 seul va de 1 à 10, le d100 de 1 à 100). */
+export function lancerPoignee(f: Fiche, p: Poignee, de: (faces: number) => number = d, maintenant = Date.now()): Pick<Fiche, 'jets'> | null {
+  if (nombreDes(p) === 0) return null;
+  const des = FACES_LIBRES.flatMap((faces) => Array.from({ length: Math.min(p[faces] ?? 0, DES_LIBRES_MAX) }, () => de(faces)));
+  const total = des.reduce((a, b) => a + b, 0);
+  const formule = formulePoignee(p);
+  const jet: Jet = {
+    type: 'des', nom: formule, formule, valeur: total, bonus: 0, cible: 0, mode: 'normal',
+    des, n: total, ok: true, crit: false, panique: false, heure: maintenant,
+  };
+  return { jets: [jet, ...f.jets].slice(0, HISTORIQUE_MAX) };
 }

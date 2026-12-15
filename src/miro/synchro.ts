@@ -3,6 +3,7 @@ import { chargerCatalogue, type Visage } from '../core/portraits';
 import { firebaseConfigure } from '../data/firebase';
 import { suivreMembres, suivrePersonnage, type Personnage } from '../data/equipage';
 import { equipageDuTableau, pjsDuTableau, synchroniserPions } from './pions';
+import { annoncerJets } from './annonce';
 
 const suivis = new Map<string, () => void>();
 const connus = new Map<string, Personnage[]>();
@@ -14,6 +15,8 @@ function maj(cle: string, ps: Personnage[]) {
   const tous = [...connus.values()].flat();
   // Une mise à jour à la fois, pour ne pas recréer deux fois le même pion.
   enCours = enCours.then(() => synchroniserPions(tous, visages!)).catch(() => undefined);
+  // Option C (jet-libre) : le dernier jet s'affiche quelques secondes sous le pion.
+  annoncerJets(ps).catch(() => undefined);
 }
 
 /** Démarre le suivi de ce qui a été ajouté au tableau depuis le dernier appel. */

@@ -1,19 +1,26 @@
 ## ADDED Requirements
 
 ### Requirement: Jet libre
-La touche DÉS du pupitre SHALL permettre de lancer 1d5, 1d10, 2d10, 1d20, 1d100 ou une formule `NdF+B` (1 à 10 dés, 2 à 100 faces, bonus facultatif). Les tubes nixie MUST afficher le total ; l'historique SHALL montrer la formule, chaque dé et le total. Un jet libre ne MUST jamais changer le stress ni déclencher de jet de panique.
+Une petite touche ⚄ à gauche de ENTRÉE SHALL scinder la barre, en une courte animation, en quatre touches d5, d10, d20, d100 et une ENTRÉE réduite. Chaque toucher d'un dé MUST en ajouter un (10 dés au plus) et afficher le compte sur la touche ; ENTRÉE lance la main. Les tubes nixie MUST afficher le total ; l'historique SHALL montrer la formule, chaque dé et le total. Retoucher ⚄ SHALL refermer la barre et vider les dés. Un jet libre ne MUST jamais changer le stress ni déclencher de jet de panique.
 
 #### Scenario: Durée d'un effet
-- **WHEN** le joueur touche DÉS, saisit « 2d10+1 » et obtient 4 et 7
-- **THEN** les tubes affichent 12 et l'historique « 2d10+1 : 4 + 7 + 1 = 12 », et son stress ne change pas
+- **WHEN** le joueur touche ⚄, puis deux fois d10 et une fois d5, puis ENTRÉE, et obtient 3, 4 et 7
+- **THEN** les tubes affichent 14, l'historique « Dés 1d5 + 2d10 (3 + 4 + 7) · TOTAL 14 », et son stress ne change pas
 
-#### Scenario: Formule invalide
-- **WHEN** le joueur saisit « 2x10 »
-- **THEN** ENTRÉE reste grisée et le pupitre indique le format attendu
+#### Scenario: Main vide
+- **WHEN** le joueur a ouvert la barre sans toucher de dé
+- **THEN** ENTRÉE reste grisée
 
-### Requirement: Message sur le portrait
-Après chaque jet, une phrase brève SHALL s'afficher environ 3 secondes sur le portrait, choisie selon la situation (réussite, échec, critique, panique évitée, panique, repos, dégâts, dés) et dans la langue de l'interface.
+### Requirement: Jet rejoué sur l'autre écran
+Quand un jet est fait sur un écran (téléphone ou Comlink), l'autre écran ouvert sur ce PJ SHALL faire grésiller ses tubes et révéler le même résultat.
 
-#### Scenario: Panique évitée
-- **WHEN** le joueur réussit un jet de panique
-- **THEN** le portrait affiche une phrase comme « Tu gardes ton sang-froid »
+#### Scenario: Jet sur le téléphone
+- **WHEN** le joueur lance Force sur son téléphone pendant que le Warden regarde sa fiche dans le Comlink
+- **THEN** les tubes du Comlink grésillent puis montrent le même dé et le même verdict
+
+### Requirement: Résultat sous le pion
+Après chaque jet, une bulle SHALL s'afficher environ 6 secondes sous le pion du PJ sur le tableau Miro, avec le nom du PJ, le jet et le résultat.
+
+#### Scenario: Jet de Force
+- **WHEN** Cpl. Davis réussit un jet de Force (34 contre 40)
+- **THEN** sous son pion apparaît « Cpl. Davis · Force 34 / 40 · RÉUSSITE », qui disparaît après quelques secondes

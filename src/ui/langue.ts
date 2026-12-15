@@ -30,6 +30,9 @@ export function changerLangue(l: Langue) {
   abonnes.forEach((f) => f());
 }
 
+/** Langue en cours, hors React (bulles du tableau Miro). */
+export const langueActuelle = (): Langue => langue;
+
 export const useLangue = (): Langue =>
   useSyncExternalStore((f) => { abonnes.add(f); return () => abonnes.delete(f); }, () => langue);
 
@@ -281,6 +284,10 @@ const TXT = {
   mbTonNom: ['Ton nom', 'Your name'],
   mbTesInitiales: ['Tes initiales', 'Your initials'],
   // Comlink du Warden (Miro).
+  desTitre: ['Dés', 'Dice'],
+  desLibres: ['Dés libres : d5, d10, d20, d100', 'Free dice: d5, d10, d20, d100'],
+  desChoisir: ['Touche les dés à lancer, puis ENTRÉE', 'Touch the dice to roll, then ENTER'],
+  desResultat: ['TOTAL {n}', 'TOTAL {n}'],
   tableVide: ['Table de panique vide : demande au Warden de l’importer.', 'Empty panic table: ask the Warden to import it.'],
   wdBadges: ['BADGES DES JOUEURS (Warden)', 'PLAYER BADGES (Warden)'],
   wdQrBadge: ['QR code du badge de {n}', 'QR code of {n}’s badge'],

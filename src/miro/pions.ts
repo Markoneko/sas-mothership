@@ -54,7 +54,7 @@ export async function lirePion(item: Item): Promise<MetaPion | null> {
   }
 }
 
-async function pionsDuTableau(): Promise<{ img: Image; meta: MetaPion }[]> {
+export async function pionsDuTableau(): Promise<{ img: Image; meta: MetaPion }[]> {
   const images = (await miro.board.get({ type: 'image' })) as Image[];
   const out: { img: Image; meta: MetaPion }[] = [];
   for (const img of images) {

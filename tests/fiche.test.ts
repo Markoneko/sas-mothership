@@ -89,3 +89,27 @@ describe('interface en anglais', () => {
     expect(validerTable([{ texte: 'x', condition: 'c', en: { texte: 'y' } }, ...table.slice(1)])).toMatch(/en.condition/);
   });
 });
+
+describe('jet libre', () => {
+  it('Main de dés : formule, limite, tirage, ni stress ni panique', async () => {
+    const { ajouterDe, formulePoignee, lancerPoignee, nombreDes, paniqueAFaire } = await import('../src/core/rules');
+    const { normaliserFiche } = await import('../src/core/fiche');
+    let p = ajouterDe(ajouterDe(ajouterDe({}, 10), 5), 10);
+    expect(formulePoignee(p)).toBe('1d5 + 2d10');
+    for (let i = 0; i < 20; i++) p = ajouterDe(p, 100);
+    expect(nombreDes(p)).toBe(10);
+    const f = normaliserFiche({ nom: 'X', visage: 'v', stress: 5 } as never);
+    const faces: number[] = [];
+    const m = lancerPoignee(f, { 10: 2, 5: 1 }, (n) => { faces.push(n); return n === 5 ? 3 : 4 + faces.length; })!;
+    expect(faces).toEqual([5, 10, 10]);
+    expect(m.jets[0]).toMatchObject({ type: 'des', formule: '1d5 + 2d10', des: [3, 6, 7], valeur: 16 });
+    expect(paniqueAFaire({ ...f, jets: m.jets })).toBe(false);
+    expect(lancerPoignee(f, {})).toBeNull();
+  });
+  it('Bulle sous le pion', async () => {
+    const { texteBulle } = await import('../src/miro/annonce');
+    expect(texteBulle({ nom: 'Davis' }, { type: 'des', formule: '2d10', nom: '2d10', valeur: 12 } as never, 'fr')).toBe('Davis · 2d10 = 12');
+    expect(texteBulle({ nom: 'Davis' }, { type: 'carac', cle: 'force', nom: 'Force', n: 34, cible: 40, ok: true, crit: false } as never, 'fr'))
+      .toBe('Davis · Force 34 / 40 · RÉUSSITE');
+  });
+});

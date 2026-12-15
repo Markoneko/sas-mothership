@@ -38,6 +38,13 @@ Hors périmètre : sons (n° 55, en dernier), effets de panique restants (n° 49
 
    il faudra faire en sorte que les jets parraisaant dans les. otes globales su groupe sur le plateau miro. mais c'est bien de l'avoir un court temps sur le pion. 
 
+## Décisions de Marko (15 déc. 2026)
+
+- Messages sur le portrait : **retirés** (risque de faire « cheap » et décalé pour un jdr). Gardés en réalisation optionnelle au backlog (n° 47).
+- Dés : seulement **d5, d10, d20, d100**, par une **barre de dés** : une petite icône ⚄ à gauche de ENTRÉE scinde la barre (courte animation) en quatre carrés d5 d10 d20 d100 et une ENTRÉE réduite ; chaque toucher ajoute un dé (compteur ×n) ; ENTRÉE lance ; retoucher ⚄ referme la barre et vide les dés. Pas de formule libre ni de bonus.
+- Options : **A** (rejouer sur l'autre écran) et **C** (résultat quelques secondes sous le pion). Pas B.
+- Jets dans des notes de groupe sur le tableau (n° 19) : **sprint à part**, gros morceau.
+
 ## Capabilities
 
 ### New Capabilities
