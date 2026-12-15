@@ -14,13 +14,15 @@ const DUREE_MS = 6_000;
 const FRAIS_MS = 15_000;
 const derniers = new Map<string, number>();
 
-/** Texte court de la bulle : « Cpl. Davis · Force 34 → 40 · RÉUSSITE ». */
-export function texteBulle(p: Pick<Personnage, 'nom'>, j: Jet, l = langueActuelle()): string {
-  if (j.type === 'des' || j.type === 'degats') return `${p.nom} · ${j.formule ?? j.nom} = ${j.valeur}`;
+/** Les 3 lignes de la bulle (recette R7) : nom, jet, résultat. */
+export function texteBulle(p: Pick<Personnage, 'nom'>, j: Jet, l = langueActuelle()): [string, string, string] {
+  if (j.type === 'des' || j.type === 'degats') return [p.nom, j.formule ?? j.nom, `= ${j.valeur}`];
   const nom = j.type === 'panique' ? (l === 'en' ? 'Panic' : 'Panique') : j.cle ? nomCarac(l, j.cle) : j.nom;
   const contre = j.type === 'panique' ? `${t(l, 'stress').toLowerCase()} ${j.cible}` : String(j.cible);
-  return `${p.nom} · ${nom} ${String(j.n).padStart(2, '0')} / ${contre} · ${verdict(l, j)}`;
+  return [p.nom, `${nom} ${String(j.n).padStart(2, '0')} / ${contre}`, verdict(l, j)];
 }
+
+const echapper = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /** Appelé à chaque mise à jour des PJ suivis : annonce les jets tout juste faits. */
 export async function annoncerJets(persos: Personnage[], maintenant = Date.now()): Promise<void> {
@@ -47,13 +49,16 @@ async function poserBulle(p: Personnage, j: Jet) {
   }
   const pion = (await pionsDuTableau()).find((x) => x.meta.perso === p.id)?.img;
   if (!pion) return;
+  // Collée sous le pion, de sa largeur, sur 3 lignes.
   const bulle = await miro.board.createText({
-    content: texteBulle(p, j),
+    content: texteBulle(p, j).map((x) => `<p>${echapper(x)}</p>`).join(''),
     x: pion.x,
-    y: pion.y + pion.height / 2 + 24,
-    width: 260,
-    style: { color: '#ffb62e', fillColor: '#0b0d0a', fontSize: 14, textAlign: 'center' },
+    y: pion.y + pion.height / 2 + 30,
+    width: pion.width,
+    style: { color: '#ffb62e', fillColor: '#0b0d0a', fontSize: 12, textAlign: 'center' },
   });
+  bulle.y = pion.y + pion.height / 2 + bulle.height / 2;
+  await bulle.sync().catch(() => undefined);
   await bulle.setMetadata(CLE, { id, fin: Date.now() + DUREE_MS });
   setTimeout(() => { miro.board.remove(bulle).catch(() => undefined); }, DUREE_MS);
 }

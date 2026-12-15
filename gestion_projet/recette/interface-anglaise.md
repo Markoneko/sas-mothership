@@ -22,3 +22,12 @@ Chaque ligne vient d'un « Scenario » de `openspec/changes/interface-anglaise/s
 ## 2. Remarques libres
 
 Quand on a un personnage sous mobile, qui vient d'un perso de miro, on ne peut pas créer d'autres persos. Il va falloir que l'on assainisse ces questions de joueur, persos, miro, pas miro, warden, etc... cela devient le bazaar et c'est de ma faute. C'est le prochain chantier (ex. probleme R5) le probleme pourrait sans doute etre regle par le pwa, à voir. ok
+
+## 3. Classement par Claude (15 déc.)
+
+| Remarque | Classement | Suite |
+| --- | --- | --- |
+| R1 : pas rempli | À vérifier | Facultatif |
+| R5 : le Comlink n'est pas encore séparé de celui du Warden | Évolution | Backlog n° 59, prochain sprint |
+| R6 : les conditions ne s'affichent plus | À préciser | Vérifié à l'essai avec la vraie table (FR et EN) : la condition s'ajoute et se traduit. À regarder : le PJ était-il embarqué dans l'équipage dont la table a été réimportée ? Sinon l'historique affiche « Table de panique vide » et aucune condition n'est ajoutée |
+| Un PJ venu de Miro empêche de créer d'autres PJ sur le téléphone ; joueur / PJ / Miro / Warden à assainir | Évolution | Backlog n° 59, prochain sprint (la PWA n° 54 peut aider) |
