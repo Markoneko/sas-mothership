@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import QRCode from 'qrcode';
-import { FicheComplete } from '../ui/FicheComplete';
+import { DerniersMots, FicheComplete, dateMort } from '../ui/FicheComplete';
+import { t, useLangue } from '../ui/langue';
 import { Bandeau } from '../ui/Bandeau';
 import { Creation } from '../ui/Creation';
 import { abonnements, usePJ } from '../ui/usePJ';
@@ -54,6 +55,24 @@ function Badges({ membres }: { membres: Personnage[] }) {
           <input readOnly value={lienBadge(j.id, location.href)} onFocus={(e) => e.currentTarget.select()} />
         </div>
       )}
+    </details>
+  );
+}
+
+/** IN MEMORIAM : les morts de l'équipage du tableau (proposition derniers-mots, option A). */
+function Memorial({ membres }: { membres: Personnage[] }) {
+  const l = useLangue();
+  const morts = membres.filter((m) => m.mort > 0).sort((a, b) => b.mort - a.mort);
+  if (!morts.length) return null;
+  return (
+    <details className="memorial">
+      <summary className="note">† {t(l, 'memorial')} ({morts.length})</summary>
+      {morts.map((m) => (
+        <div key={m.id} className="mort-memorial">
+          <div><b>† {m.nom}</b> · {dateMort(l, m)}</div>
+          <DerniersMots f={m} />
+        </div>
+      ))}
     </details>
   );
 }
@@ -255,6 +274,7 @@ function Comlink() {
             <input type="file" accept="application/json,.json" hidden onChange={(e) => { importerTable(e.target.files?.[0]); e.target.value = ''; }} />
           </label>
           <Badges membres={pjs} />
+          <Memorial membres={pjs} />
         </>
       )}
       {miroOk && fbOk && !creation && (

@@ -46,3 +46,14 @@ describe('lien téléphone', () => {
     expect(lienTelephone('J2', 'https://x.github.io/sas/dev/panel.html')).toBe('https://x.github.io/sas/dev/mobile.html?pj=J2');
   });
 });
+
+describe('derniers mots', () => {
+  it('Anciennes fiches : récit vide ; textes bornés', async () => {
+    const { normaliserFiche } = await import('../src/core/fiche');
+    const f = normaliserFiche({ nom: 'X', visage: 'v' } as never);
+    expect([f.mortDate, f.mortConditions, f.derniersMots]).toEqual(['', '', '']);
+    const g = normaliserFiche({ nom: 'X', visage: 'v', mortDate: 'x'.repeat(99), derniersMots: 'y'.repeat(300) } as never);
+    expect(g.mortDate).toHaveLength(40);
+    expect(g.derniersMots).toHaveLength(120);
+  });
+});

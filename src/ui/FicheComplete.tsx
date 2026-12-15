@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   CLASSES, SAUVEGARDES, STATS, armuresPortees, borner, estStat, retirerStressEnTrop,
   type CaracCle, type ClasseCle, type Fiche,
@@ -167,7 +167,7 @@ export function FicheComplete({ f, table, portrait, glisser = false, onModif, on
   return (
     <section className={`fiche${enConsole ? ' en-console' : ''}${mort ? ' fiche-morte' : ''}`}>
       <MotifHex />
-      {mort && <div className="bandeau-mort">✝ {t(l, 'mortLe', { d: new Date(f.mort).toLocaleDateString(l === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) })}</div>}
+      {mort && <div className="bandeau-mort">✝ {t(l, 'mortLe', { d: dateMort(l, f) })}</div>}
       <div className="entete">
         <div className="gauche">
           <div {...eteint}>
@@ -178,6 +178,7 @@ export function FicheComplete({ f, table, portrait, glisser = false, onModif, on
                 : <span className="vide">SIGNAL<br />ABSENT</span>}
             </button>
             <div className="classe">{f.classe ? nomClasse(l, f.classe).toUpperCase() : t(l, 'sansClasse')}</div>
+            {mort && <DerniersMots f={f} />}
             {!mort && <EtatPortrait etat={f.etat} motSecurite={f.motSecurite} onEtat={(etat) => onModif({ etat })} />}
           </div>
         </div>
@@ -348,18 +349,52 @@ function ChampNombre({ valeur, max, onValeur, label }: { valeur: number; max: nu
 }
 
 /** « Modifier la fiche » : tout reste modifiable pour l'instant (décision de Marko, 7 déc.). */
+type Recit = Pick<Fiche, 'mortDate' | 'mortConditions' | 'derniersMots'>;
+
+const dateDuJour = (l: Langue) => new Date().toLocaleDateString(l === 'en' ? 'en-GB' : 'fr-FR');
+
+/** Date affichée d'une mort : celle saisie par le joueur (date du jeu), sinon la date réelle. */
+export const dateMort = (l: Langue, f: Pick<Fiche, 'mort' | 'mortDate'>) =>
+  f.mortDate || new Date(f.mort).toLocaleDateString(l === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+
+/** Conditions et derniers mots sous le portrait barré (proposition derniers-mots). Jamais traduits. */
+export function DerniersMots({ f }: { f: Recit }) {
+  if (!f.mortConditions && !f.derniersMots) return null;
+  return (
+    <div className="derniers-mots">
+      {f.mortConditions && <div className="conditions-mort">{f.mortConditions}</div>}
+      {f.derniersMots && <div className="last-words"><small>FAMOUS LAST WORDS</small>“{f.derniersMots}”</div>}
+    </div>
+  );
+}
+
+/** Date, conditions et derniers mots : à la déclaration de la mort, puis corrigeables. */
+function ChampsMort({ l, valeurs, onChange }: { l: Langue; valeurs: Recit; onChange: (m: Partial<Recit>) => void }) {
+  return (
+    <>
+      <label className="champ">{t(l, 'mortDate')}
+        <input value={valeurs.mortDate} maxLength={40} autoComplete="off" name="sas-mort-date" onChange={(e) => onChange({ mortDate: e.target.value })} /></label>
+      <label className="champ">{t(l, 'mortConditions')}
+        <input value={valeurs.mortConditions} maxLength={120} autoComplete="off" name="sas-mort-conditions" onChange={(e) => onChange({ mortConditions: e.target.value })} /></label>
+      <label className="champ">FAMOUS LAST WORDS
+        <input value={valeurs.derniersMots} maxLength={120} autoComplete="off" name="sas-last-words" onChange={(e) => onChange({ derniersMots: e.target.value })} /></label>
+    </>
+  );
+}
+
 /**
  * Confirmation par le nom (proposition supprimer-pj) : le bouton reste grisé tant que le nom tapé
  * n'est pas celui du PJ (majuscules, accents et espaces autour ignorés).
  */
-function ConfirmerNom({ l, nom, titre, bouton, onOui, onNon }: {
-  l: Langue; nom: string; titre: string; bouton: string; onOui: () => void; onNon: () => void;
+function ConfirmerNom({ l, nom, titre, bouton, onOui, onNon, children }: {
+  l: Langue; nom: string; titre: string; bouton: string; onOui: () => void; onNon: () => void; children?: ReactNode;
 }) {
   const [saisi, setSaisi] = useState('');
   const ok = nomConfirme(saisi, nom);
   return (
     <form className="confirmer-nom" onSubmit={(e) => { e.preventDefault(); if (ok) onOui(); }}>
       <p>{titre}</p>
+      {children}
       <label className="champ">{t(l, 'tapeLeNom', { n: nom })}
         <input value={saisi} onChange={(e) => setSaisi(e.target.value)} autoComplete="off" name="sas-confirmation" autoFocus /></label>
       <div className="grille g2">
@@ -374,9 +409,15 @@ function ConfirmerNom({ l, nom, titre, bouton, onOui, onNon }: {
 function ZoneDanger({ f, l, onModif, onSupprimer }: { f: Fiche; l: Langue; onModif: (m: ModifFiche) => void; onSupprimer?: () => Promise<void> }) {
   const [demande, setDemande] = useState<'' | 'mort' | 'supprimer'>('');
   const [erreur, setErreur] = useState('');
+  // Récit de la mort : repris s'il existe déjà (PJ ramené à la vie puis remort), sinon date du jour.
+  const [recit, setRecit] = useState<Recit>({
+    mortDate: f.mortDate || dateDuJour(l), mortConditions: f.mortConditions, derniersMots: f.derniersMots,
+  });
   if (demande === 'mort') return (
     <ConfirmerNom l={l} nom={f.nom} titre={t(l, 'mortTitre')} bouton={t(l, 'mortBouton')}
-      onOui={() => { onModif({ mort: Date.now() }); setDemande(''); }} onNon={() => setDemande('')} />
+      onOui={() => { onModif({ mort: Date.now(), ...recit }); setDemande(''); }} onNon={() => setDemande('')}>
+      <ChampsMort l={l} valeurs={recit} onChange={(m) => setRecit({ ...recit, ...m })} />
+    </ConfirmerNom>
   );
   if (demande === 'supprimer' && onSupprimer) return (
     <ConfirmerNom l={l} nom={f.nom} titre={t(l, 'supprimerTitre')} bouton={t(l, 'supprimerBouton')}
@@ -404,6 +445,9 @@ function Edition({ f, l, onModif, onSupprimer, onFin }: {
       <div className="entete-ecran">
         <button type="button" className="touche retour" onClick={onFin}>{t(l, 'terminer')}</button>
         <h2 className="titre-ecran">† {f.nom}</h2>
+      </div>
+      <div className="grille">
+        <ChampsMort l={l} valeurs={f} onChange={onModif} />
       </div>
       <ZoneDanger f={f} l={l} onModif={onModif} onSupprimer={onSupprimer} />
     </section>
