@@ -11,13 +11,14 @@ Chaque ligne vient d'un « Scenario » de `openspec/changes/interface-anglaise/s
 | N° | Scénario | Comment tester | Résultat | Remarque |
 | --- | --- | --- | --- | --- |
 | R1 | Accueil en anglais | Ouvre `mobile.html` sans badge, touche « FR » en haut à droite : CREATE MY BADGE, PC WITHOUT BADGE, texte d'aide en anglais | | |
-| R2 | Badge en anglais | Ouvre ton badge en EN : « MY PCs », « + NEW PC », « MY BADGE », COPY THE LINK ; les noms de tes PJ restent tels quels | | |
-| R3 | Créer un PJ en anglais | En EN, crée un PJ : dossier (Android, Scientist, trauma en anglais), chaque étape, compétences, lot, trinket et patch en anglais | | |
-| R4 | Identité en anglais | Étape 9 : Title, Surname, First name, Player initials, Safe word, CREATE THE PC ; un champ vide donne « Missing: … » | | |
-| R5 | Comlink en anglais | Dans le Comlink, passe en EN : PANIC TABLE, BOOK TABLES, EQUIPMENT CATALOGUE, PLACE THE TOKEN, CREATE THE CREW… | | |
-| R6 | Panique en anglais (A) | Après réimport de la table, fais paniquer un PJ en EN : l'effet de l'historique et la condition ajoutée s'affichent en anglais ; en FR, en français | | |
-| R7 | Langue de l'appareil (B) | Sur un appareil (ou navigateur privé) réglé en anglais, première ouverture : l'appli démarre en EN ; ensuite elle garde ton choix | | |
-| R8 | Retour en français | Touche « EN » : tout repasse en français, partout | | |
+| R2 | Badge en anglais | Ouvre ton badge en EN : « MY PCs », « + NEW PC », « MY BADGE », COPY THE LINK ; les noms de tes PJ restent tels quels |ok | |
+| R3 | Créer un PJ en anglais | En EN, crée un PJ : dossier (Android, Scientist, trauma en anglais), chaque étape, compétences, lot, trinket et patch en anglais |ok | |
+| R4 | Identité en anglais | Étape 9 : Title, Surname, First name, Player initials, Safe word, CREATE THE PC ; un champ vide donne « Missing: … » |ok | |
+| R5 | Comlink en anglais | Dans le Comlink, passe en EN : PANIC TABLE, BOOK TABLES, EQUIPMENT CATALOGUE, PLACE THE TOKEN, CREATE THE CREW… | le comlink n'est pas encore individualiser avec celui du Warden, cela commence à poser des soucis de séparation des fonctionnalités. on fera cela dans le prochain sprint| |
+| R6 | Panique en anglais (A) | Après réimport de la table, fais paniquer un PJ en EN : l'effet de l'historique et la condition ajoutée s'affichent en anglais ; en FR, en français | les conditions ne s'affichent plus | |
+| R7 | Langue de l'appareil (B) | Sur un appareil (ou navigateur privé) réglé en anglais, première ouverture : l'appli démarre en EN ; ensuite elle garde ton choix |ok | |
+| R8 | Retour en français | Touche « EN » : tout repasse en français, partout | ok | |
 
 ## 2. Remarques libres
 
+Quand on a un personnage sous mobile, qui vient d'un perso de miro, on ne peut pas créer d'autres persos. Il va falloir que l'on assainisse ces questions de joueur, persos, miro, pas miro, warden, etc... cela devient le bazaar et c'est de ma faute. C'est le prochain chantier (ex. probleme R5) le probleme pourrait sans doute etre regle par le pwa, à voir. ok
