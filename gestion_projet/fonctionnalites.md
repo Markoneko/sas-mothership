@@ -5,7 +5,7 @@ Bonne taille d'une proposition : une chose testable en une séance. Le contexte 
 
 **Relu par Marko le 2 déc. 2026.** Priorités : `Indispensable`, `Ensuite`, `Plus tard` ou `Jamais`.
 
-**Numéros** : ils servent d'identifiant et ne changent plus. Une nouvelle ligne prend le prochain numéro libre, même si tu l'insères au milieu d'un bloc. Prochain numéro libre : 59.
+**Numéros** : ils servent d'identifiant et ne changent plus. Une nouvelle ligne prend le prochain numéro libre, même si tu l'insères au milieu d'un bloc. Prochain numéro libre : 60.
 
 État : ✅ fait dans la nouvelle version · 🧪 codé, recette en cours · ♻️ existe dans la V0, à reprendre · 🆕 nouveau
 
@@ -35,7 +35,7 @@ Bonne taille d'une proposition : une chose testable en une séance. Le contexte 
 | 12 | Retirer le personnage du catalogue disponible une fois choisi | ✅ | Fait (equipage-et-nouveau-pj) |
 | 37 | Trinket et patch tirés à la création (livre p. 8-9) | ✅ | Fait (creation-guidee) |
 | 38 | Trinket et patch dessinés sur le portrait du PJ | 🆕 | À voir |
-| 13 | Prévoir une inscription au Hall au fame quand le personnage meurt. Le joueur peut alors laisser un message "Famus last word" qui reste dans la base + conditions de la mort.  | 🧪 | Codé, recette en cours (derniers-mots) |
+| 13 | Prévoir une inscription au Hall au fame quand le personnage meurt. Le joueur peut alors laisser un message "Famus last word" qui reste dans la base + conditions de la mort.  | ✅ | Fait (15 déc., derniers-mots) |
 
 ## Téléphone
 
@@ -89,13 +89,14 @@ Bonne taille d'une proposition : une chose testable en une séance. Le contexte 
 | 53 | Comlink Warden : gérer les équipages du tableau, y compris vides (voir, retirer du tableau, supprimer) | 🆕 | Recette équipage |
 | 54 | Fiche téléphone installable (PWA) : Marko donne l'adresse aux joueurs | 🆕 | Plus tard |
 | 49 | Effets de panique restants sur la fiche : blessures max -1, [+] ou [-] à tous les jets pendant une durée | 🆕 | |
-| 46 | Jet générique : lancer n'importe quels dés (1d10, 2d10, 1d5…), par ex. pour les durées des effets de panique ou les dégâts | 🧪 | Codé, recette en cours (jet-libre) |
-| 47 | Mise en scène du tirage : un hasard visible, à l'allure SF, qui « tourne » avant de révéler le résultat (le plaisir de voir le dé rouler), avec un message bref sur le portrait (« Tu gardes ton sang-froid ») ; à trancher avec la fenêtre de jet (n° 40) | 🧪 | Codé, recette en cours (fiche-console (tubes nixie), jet-libre ; message sur le portrait retiré, optionnel) |
+| 46 | Jet générique : lancer n'importe quels dés (1d10, 2d10, 1d5…), par ex. pour les durées des effets de panique ou les dégâts | ✅ | Fait (15 déc., jet-libre) |
+| 47 | Mise en scène du tirage : un hasard visible, à l'allure SF, qui « tourne » avant de révéler le résultat (le plaisir de voir le dé rouler), avec un message bref sur le portrait (« Tu gardes ton sang-froid ») ; à trancher avec la fenêtre de jet (n° 40) | ✅ | Fait (15 déc., fiche-console, jet-libre ; message sur le portrait : optionnel, non fait) |
 | 44 | Stress, PV et blessures affichés avec leur minimum ou maximum ; le stress ne se change plus d'un simple clic | ✅ | Fait (stress-et-panique, fiche-console) |
 | 55 | Sons : petit clic des touches du mode console et grésillement des tubes nixie pendant le tirage (avec un bouton pour couper le son) | 🆕 | En dernier |
-| 56 | Interface en anglais partout (création, Comlink Warden, messages) ; le bouton FR / EN du bandeau arrive avec la fiche console. Demandé par Marko à la recette du catalogue (14 déc.) : création en FR / EN | 🧪 | Codé, recette en cours (interface-anglaise) |
+| 56 | Interface en anglais partout (création, Comlink Warden, messages) ; le bouton FR / EN du bandeau arrive avec la fiche console. Demandé par Marko à la recette du catalogue (14 déc.) : création en FR / EN | ✅ | Fait (15 déc., interface-anglaise) |
 | 57 | Supprimer un de ses PJ (le portrait redevient libre ; confirmation par le nom) et mort du PJ | ✅ | Fait (15 déc., supprimer-pj) |
-| 58 | Mort d'un PJ : à la mort, saisir la date, les conditions et ses « famous last words » (restent en anglais dans les deux langues), affichés sous le portrait barré | 🧪 | Codé, recette en cours (derniers-mots) |
+| 58 | Mort d'un PJ : à la mort, saisir la date, les conditions et ses « famous last words » (restent en anglais dans les deux langues), affichés sous le portrait barré | ✅ | Fait (15 déc., derniers-mots) |
+| 59 | Assainir joueur / PJ / Miro / Warden : Comlink du Warden séparé de celui des joueurs, un PJ venu de Miro ne bloque plus la création d'autres PJ sur le téléphone (recette interface-anglaise, 15 déc.) | 🆕 | Prochain sprint |
 
 ## Images (cadrage du 3 déc. 2026 : PJ d'abord, images dans le dépôt, seul le Warden en ajoute)
 

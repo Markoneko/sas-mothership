@@ -176,7 +176,8 @@ export function FicheComplete({ f, table, portrait, glisser = false, onModif, on
   // Un PJ mort ne lance plus rien (fiche en lecture seule, proposition supprimer-pj, option C).
   const mort = f.mort > 0;
   const peutJeter = !bloque && !aFaire && !mort;
-  const entreeOk = enConsole && !bloque && !mort && (!aFaire || pan) && !(choix?.type === 'arme' && chargeurVide(f, choix.index))
+  // Un mort peut encore lancer des dés libres (jet de réanimation, recette jet-libre R8).
+  const entreeOk = enConsole && !bloque && (!mort || choix?.type === 'des') && (!aFaire || pan) && !(choix?.type === 'arme' && chargeurVide(f, choix.index))
     && !(choix?.type === 'des' && nombreDes(poignee) === 0);
 
   // Avec une arme enfoncée, sa stat (Combat par défaut) s'enfonce aussi ; une autre stat la remplace
@@ -317,7 +318,7 @@ export function FicheComplete({ f, table, portrait, glisser = false, onModif, on
       )}
       {/* Barre de dés (jet-libre) : ⚄ scinde ENTRÉE en d5 d10 d20 d100 ; retoucher ⚄ la referme. */}
       <div className={`barre-entree${choix?.type === 'des' ? ' scindee' : ''}`}>
-        <Touche className="bouton-des" on={choix?.type === 'des'} disabled={!peutJeter} label={t(l, 'desLibres')} onClick={() => choisir({ type: 'des' })}>⚄</Touche>
+        <Touche className="bouton-des" on={choix?.type === 'des'} disabled={bloque || aFaire} label={t(l, 'desLibres')} onClick={() => choisir({ type: 'des' })}>⚄</Touche>
         {choix?.type === 'des' && FACES_LIBRES.map((faces) => (
           <Touche key={faces} className="de-libre" on={(poignee[faces] ?? 0) > 0} onClick={() => { setLance(null); setPoignee(ajouterDe(poignee, faces)); }}>
             d{faces}{(poignee[faces] ?? 0) > 0 && <small className="compte">×{poignee[faces]}</small>}

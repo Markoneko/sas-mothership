@@ -20,3 +20,10 @@ Chaque ligne vient d'un « Scenario » de `openspec/changes/derniers-mots/specs/
 
 ## 2. Remarques libres
 
+## 3. Classement par Claude (15 déc.)
+
+| Remarque | Classement | Suite |
+| --- | --- | --- |
+| R1 : date du jeu « JJ/MM/2126 » | Anomalie | Corrigée (PR #39) |
+| R2 : fiche inchangée | Paramétrage | Règles Firebase à republier ; OK ensuite |
+| R7 : pas testable sans équipage | À vérifier | Au prochain sprint (n° 59, mise au propre Warden et équipages) |

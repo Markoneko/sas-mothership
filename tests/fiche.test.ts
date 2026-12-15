@@ -108,8 +108,8 @@ describe('jet libre', () => {
   });
   it('Bulle sous le pion', async () => {
     const { texteBulle } = await import('../src/miro/annonce');
-    expect(texteBulle({ nom: 'Davis' }, { type: 'des', formule: '2d10', nom: '2d10', valeur: 12 } as never, 'fr')).toBe('Davis · 2d10 = 12');
+    expect(texteBulle({ nom: 'Davis' }, { type: 'des', formule: '2d10', nom: '2d10', valeur: 12 } as never, 'fr')).toEqual(['Davis', '2d10', '= 12']);
     expect(texteBulle({ nom: 'Davis' }, { type: 'carac', cle: 'force', nom: 'Force', n: 34, cible: 40, ok: true, crit: false } as never, 'fr'))
-      .toBe('Davis · Force 34 / 40 · RÉUSSITE');
+      .toEqual(['Davis', 'Force 34 / 40', 'RÉUSSITE']);
   });
 });
