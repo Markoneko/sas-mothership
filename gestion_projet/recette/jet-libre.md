@@ -10,14 +10,14 @@ Chaque ligne vient d'un « Scenario » de `openspec/changes/jet-libre/specs/`. S
 
 | N° | Scénario | Comment tester | Résultat | Remarque |
 | --- | --- | --- | --- | --- |
-| R1 | Ouvrir la barre | Touche ⚄ à gauche de ENTRÉE : la barre se scinde en d5 d10 d20 d100 + ENTRÉE réduite, en une courte animation ; le reste de la fiche s'éteint | | |
-| R2 | Main vide | Barre ouverte sans dé : ENTRÉE grisée, le pupitre dit de toucher les dés | | |
-| R3 | Composer | Touche deux fois d10 et une fois d5 : « ×2 » et « ×1 » sur les touches, « 1d5 + 2d10 » dans le pupitre | | |
-| R4 | Lancer | ENTRÉE : les tubes grésillent puis montrent le total ; l'historique note « Dés 1d5 + 2d10 (… ) · TOTAL n » ; le stress ne bouge pas | | |
-| R5 | Refermer | Retouche ⚄ : la barre redevient ENTRÉE, les dés sont vidés | | |
-| R6 | Autre écran (A) | Fiche ouverte sur le téléphone et dans le Comlink : un jet sur l'un fait grésiller les tubes de l'autre, même résultat | | |
-| R7 | Bulle sous le pion (C) | Pion posé sur le tableau : après un jet, une bulle « Nom · jet · résultat » apparaît sous le pion ~6 s, une seule même si plusieurs personnes ont le tableau ouvert | | |
-| R8 | PJ mort | Sur un PJ mort, ⚄ est grisé | | |
+| R1 | Ouvrir la barre | Touche ⚄ à gauche de ENTRÉE : la barre se scinde en d5 d10 d20 d100 + ENTRÉE réduite, en une courte animation ; le reste de la fiche s'éteint | ok | |
+| R2 | Main vide | Barre ouverte sans dé : ENTRÉE grisée, le pupitre dit de toucher les dés |ok | |
+| R3 | Composer | Touche deux fois d10 et une fois d5 : « ×2 » et « ×1 » sur les touches, « 1d5 + 2d10 » dans le pupitre |ok | |
+| R4 | Lancer | ENTRÉE : les tubes grésillent puis montrent le total ; l'historique note « Dés 1d5 + 2d10 (… ) · TOTAL n » ; le stress ne bouge pas | ok| |
+| R5 | Refermer | Retouche ⚄ : la barre redevient ENTRÉE, les dés sont vidés | ok| |
+| R6 | Autre écran (A) | Fiche ouverte sur le téléphone et dans le Comlink : un jet sur l'un fait grésiller les tubes de l'autre, même résultat |ok | |
+| R7 | Bulle sous le pion (C) | Pion posé sur le tableau : après un jet, une bulle « Nom · jet · résultat » apparaît sous le pion ~6 s, une seule même si plusieurs personnes ont le tableau ouvert |ok | dans l'ideal, il faudrait que ce soit coller sous le pion, de sa largeur, donc le jet ramené sur 3 lignes. Nom/jet/resultat|
+| R8 | PJ mort | Sur un PJ mort, ⚄ est grisé | il ne faut mieux pas, carf on peut imaginer d'avoir à faire un jet de reanimation.. | |
 
 ## 2. Remarques libres
 
