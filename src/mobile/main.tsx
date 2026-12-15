@@ -82,7 +82,7 @@ function Fiche({ visages, joueur, mesPJ }: { visages: Map<string, Visage>; joueu
         onChoisirPJ={ouvrirPJ} onNouveauPJ={joueur ? () => aller({ j: joueur.id, nouveau: '1' }) : undefined} />
       <FicheComplete f={p} table={table} portrait={v?.images[p.etat]} onModif={changer}
         onSupprimer={() => supprimerPJ(p.id).then(() => aller(joueur ? { j: joueur.id } : {}))} />
-      {message && <p className="note">{message}</p>}
+      {message && <p className="refus alerte-fixe" role="alert" onClick={() => setMessage('')}>{message}</p>}
     </main>
   );
 }

@@ -10,8 +10,8 @@ Chaque ligne vient d'un « Scenario » de `openspec/changes/derniers-mots/specs/
 
 | N° | Scénario | Comment tester | Résultat | Remarque |
 | --- | --- | --- | --- | --- |
-| R1 | Fenêtre de mort | « Modifier la fiche » → LE PJ EST MORT : champs Date (préremplie avec la date du jour), Conditions, FAMOUS LAST WORDS, puis le nom à taper | ok | nous avions dit de mettre la date du jeu à savoir JJ/MM/2126. Partons sur cette graphie, cela pousse le joueur à remplir les jj et MM|
-| R2 | Mort racontée | Mets « 2187-03-12 », « Dévoré dans la soute B », « It's just a cat » → confirme : bandeau « MORT · 2187-03-12 », conditions et derniers mots sous le portrait barré | nok| cela ne fonctionne pas, la fiche reste inchangée je ne peux pas aller plus loin. |
+| R1 | Fenêtre de mort | « Modifier la fiche » → LE PJ EST MORT : champs Date (préremplie « JJ/MM/2126 »), Conditions, FAMOUS LAST WORDS, puis le nom à taper | ok | nous avions dit de mettre la date du jeu à savoir JJ/MM/2126. Partons sur cette graphie, cela pousse le joueur à remplir les jj et MM|
+| R2 | Mort racontée | Mets « 12/03/2126 », « Dévoré dans la soute B », « It's just a cat » → confirme : bandeau « MORT · 12/03/2126 », conditions et derniers mots sous le portrait barré | nok| cela ne fonctionne pas, la fiche reste inchangée je ne peux pas aller plus loin. |
 | R3 | Pas traduit | Passe en EN : les textes saisis restent tels quels, « FAMOUS LAST WORDS » aussi | | |
 | R4 | Mort sans texte | Déclare la mort en vidant les champs (sauf la date) : rien d'autre sous le portrait | | |
 | R5 | Corriger | Sur le mort, « Modifier la fiche » montre les 3 champs : change les derniers mots, la fiche suit | | |

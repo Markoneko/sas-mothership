@@ -86,3 +86,5 @@ fieldset.lecture:disabled { opacity: .55; }
 .entete-simple { align-items: center !important; }
 .entete-simple small { margin-left: auto; margin-right: 8px; }
 .entete-simple .langue, .comlink-langue .langue { flex: none; background: none; border: 1px solid var(--ln); color: var(--dim); font: inherit; font-size: 10px; letter-spacing: 1px; padding: 2px 4px; cursor: pointer; }
+/* Écriture refusée par la base : bien visible en haut de l'écran (recette derniers-mots R2). */
+.alerte-fixe { position: fixed; top: 8px; left: 8px; right: 8px; z-index: 50; background: #2a0a07; border: 1px solid var(--red); color: var(--red); padding: 8px; text-align: center; cursor: pointer; }
