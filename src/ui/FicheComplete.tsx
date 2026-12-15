@@ -387,8 +387,6 @@ function ChampNombre({ valeur, max, onValeur, label }: { valeur: number; max: nu
 /** « Modifier la fiche » : tout reste modifiable pour l'instant (décision de Marko, 7 déc.). */
 type Recit = Pick<Fiche, 'mortDate' | 'mortConditions' | 'derniersMots'>;
 
-const dateDuJour = (l: Langue) => new Date().toLocaleDateString(l === 'en' ? 'en-GB' : 'fr-FR');
-
 /** Date affichée d'une mort : celle saisie par le joueur (date du jeu), sinon la date réelle. */
 export const dateMort = (l: Langue, f: Pick<Fiche, 'mort' | 'mortDate'>) =>
   f.mortDate || new Date(f.mort).toLocaleDateString(l === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -445,9 +443,9 @@ function ConfirmerNom({ l, nom, titre, bouton, onOui, onNon, children }: {
 function ZoneDanger({ f, l, onModif, onSupprimer }: { f: Fiche; l: Langue; onModif: (m: ModifFiche) => void; onSupprimer?: () => Promise<void> }) {
   const [demande, setDemande] = useState<'' | 'mort' | 'supprimer'>('');
   const [erreur, setErreur] = useState('');
-  // Récit de la mort : repris s'il existe déjà (PJ ramené à la vie puis remort), sinon date du jour.
+  // Récit de la mort : repris s'il existe déjà (PJ ramené à la vie puis remort), sinon « JJ/MM/2126 » à compléter (date du jeu, recette R1).
   const [recit, setRecit] = useState<Recit>({
-    mortDate: f.mortDate || dateDuJour(l), mortConditions: f.mortConditions, derniersMots: f.derniersMots,
+    mortDate: f.mortDate || t(l, 'mortDateModele'), mortConditions: f.mortConditions, derniersMots: f.derniersMots,
   });
   if (demande === 'mort') return (
     <ConfirmerNom l={l} nom={f.nom} titre={t(l, 'mortTitre')} bouton={t(l, 'mortBouton')}

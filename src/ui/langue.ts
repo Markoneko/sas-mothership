@@ -184,6 +184,7 @@ const TXT = {
   annuler: ['ANNULER', 'CANCEL'],
   mortLe: ['MORT · {d}', 'DEAD · {d}'],
   mortDate: ['Date de la mort', 'Date of death'],
+  mortDateModele: ['JJ/MM/2126', 'DD/MM/2126'],
   mortConditions: ['Conditions', 'Circumstances'],
   memorial: ['IN MEMORIAM', 'IN MEMORIAM'],
   // Création guidée (proposition interface-anglaise).
