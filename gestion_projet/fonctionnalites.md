@@ -114,3 +114,4 @@ Bonne taille d'une proposition : une chose testable en une séance. Le contexte 
 | 34 | Plans qui se révèlent quand les pions des joueurs se déplacent | Plus tard |
 | 35 | Fiche du vaisseau, partagée par l'équipage | Plus tard |
 | 36 | Application dédiée qui regroupe visio, tableau et Comlink | Très long terme |
+| 60 | Carte stellaire 3D du secteur de campagne (amas de la Ruche, données ESA Gaia DR4) dans le Comlink : les joueurs la voient, le Warden révèle étoiles, planètes et lieux au fur et à mesure (révélations dans Firebase). Prototype validé le 16 déc. : https://claude.ai/artifact/57gxnumwthgmffirMWG4e8 | Option, après le Comlink de base |
