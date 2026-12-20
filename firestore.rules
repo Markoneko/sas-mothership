@@ -13,17 +13,16 @@ service cloud.firestore {
       allow list, update, delete: if false;
     }
 
-    // Équipages : la liste des équipages actifs sert à embarquer (décision de Marko, 7 déc. 2026).
-    match /equipages/{equipageId} {
+    // Missions (ex-équipages) : la liste des missions en cours sert à embarquer.
+    // Créées et gérées par le Warden : l'écran cache ces gestes aux joueurs (mot de passe Warden, protection « table d'amis »).
+    match /missions/{missionId} {
       allow get: if request.auth != null;
       allow list: if request.auth != null && resource.data.statut == 'actif';
       allow create: if request.auth != null && nomOk(request.resource.data.nom) && request.resource.data.statut == 'actif';
       allow update: if request.auth != null
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nom', 'statut', 'tablePanique'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nom', 'statut'])
         && nomOk(request.resource.data.nom)
-        && request.resource.data.statut in ['actif', 'archive']
-        && (!('tablePanique' in request.resource.data)
-            || (request.resource.data.tablePanique is list && request.resource.data.tablePanique.size() == 20));
+        && request.resource.data.statut in ['actif', 'archive'];
       allow delete: if false;
     }
 
@@ -39,24 +38,25 @@ service cloud.firestore {
     }
 
     match /personnages/{persoId} {
-      // La liste sert aux membres d'un équipage et aux PJ d'un joueur.
+      // La liste sert aux membres d'une mission et aux PJ d'un joueur.
       allow get, list: if request.auth != null;
       allow create: if request.auth != null && valide(request.resource.data)
-        && equipageOuvert(request.resource.data.equipage);
+        && missionOuverte(request.resource.data.mission);
       allow update: if request.auth != null && valide(request.resource.data)
-        // Embarquer seulement dans un équipage actif ; quitter (vers '') toujours possible.
-        && (request.resource.data.equipage == resource.data.get('equipage', '')
-            || equipageOuvert(request.resource.data.equipage))
+        // Embarquer seulement dans une mission en cours ; quitter (vers '') toujours possible.
+        && (request.resource.data.mission == resource.data.get('mission', '')
+            || missionOuverte(request.resource.data.mission))
         // Un PJ supprimé le reste (la fiche est gardée comme trace).
         && !(resource.data.get('supprime', false) == true && request.resource.data.get('supprime', false) != true)
         && request.resource.data.get('supprime', false) is bool
+        && (request.resource.data.get('initiale', '') == resource.data.get('initiale', '') || resource.data.get('joueur', '') == '')
         && request.resource.data.get('mort', 0) is int
         && request.resource.data.get('mortDate', '') is string && request.resource.data.get('mortDate', '').size() <= 40
         && request.resource.data.get('mortConditions', '') is string && request.resource.data.get('mortConditions', '').size() <= 120
         && request.resource.data.get('derniersMots', '') is string && request.resource.data.get('derniersMots', '').size() <= 120
-        // Le joueur ne se fixe qu'une fois (rattachement d'un PJ créé sans badge).
+        // Le joueur ne se fixe qu'une fois (un PJ prétiré est pris par le premier badge) ; ses initiales viennent avec.
         && (request.resource.data.joueur == resource.data.get('joueur', '') || resource.data.get('joueur', '') == '')
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['etat', 'stress', 'maj', 'equipage', 'joueur',
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['etat', 'stress', 'maj', 'mission', 'joueur', 'initiale',
           'classe', 'highScore', 'stats', 'sauvegardes', 'pv', 'pvMax', 'blessures', 'blessuresMax',
           'jets', 'stressEnTrop', 'stressEnTropSur', 'stressMin', 'conditions', 'motSecurite',
           'titre', 'prenom', 'credits', 'competences', 'armes', 'armures', 'materiel', 'trinket', 'patch', 'trad', 'journal', 'supprime', 'mort',
@@ -67,9 +67,13 @@ service cloud.firestore {
     // Tables du livre (lots, trinkets, patchs) : importées une fois par le Warden depuis le Comlink,
     // lues par tous à la création d'un PJ (proposition creation-guidee).
     // Catalogue d'équipement (armes, armures, objets) : même circuit (proposition catalogue-equipement).
+    // Table de panique : une seule pour toute la table (proposition mission-et-warden).
     match /tables/{table} {
       allow get: if request.auth != null;
-      allow create, update: if request.auth != null && ((table == 'livre'
+      allow create, update: if request.auth != null && ((table == 'panique'
+        && request.resource.data.keys().hasOnly(['entrees'])
+        && request.resource.data.entrees is list && request.resource.data.entrees.size() == 20)
+        || (table == 'livre'
         && request.resource.data.keys().hasOnly(['lots', 'trinkets', 'patchs', 'en'])
         && request.resource.data.trinkets is list && request.resource.data.trinkets.size() == 100
         && request.resource.data.patchs is list && request.resource.data.patchs.size() == 100)
@@ -81,7 +85,20 @@ service cloud.firestore {
       allow list, delete: if false;
     }
 
-    // Anciennes données (parties de test, codes d'équipage) : abandonnées.
+    // Mot de passe Warden : seulement son empreinte salée, choisie une fois ; la changer = l'effacer depuis la console Firebase.
+    match /config/{doc} {
+      allow get: if request.auth != null;
+      allow create: if request.auth != null && doc == 'warden'
+        && request.resource.data.keys().hasOnly(['empreinte', 'sel'])
+        && request.resource.data.empreinte is string && request.resource.data.empreinte.size() == 64
+        && request.resource.data.sel is string && request.resource.data.sel.size() <= 64;
+      allow list, update, delete: if false;
+    }
+
+    // Anciennes données (parties de test, codes d'équipage, équipages) : abandonnées.
+    match /equipages/{document=**} {
+      allow read, write: if false;
+    }
     match /parties/{document=**} {
       allow read, write: if false;
     }
@@ -93,10 +110,10 @@ service cloud.firestore {
       return n is string && n.size() > 0 && n.size() <= 40;
     }
 
-    // Libre, ou un équipage qui existe et n'a pas disparu.
-    function equipageOuvert(id) {
-      return id == '' || (exists(/databases/$(database)/documents/equipages/$(id))
-        && get(/databases/$(database)/documents/equipages/$(id)).data.statut == 'actif');
+    // Libre, ou une mission qui existe et n'est pas terminée.
+    function missionOuverte(id) {
+      return id == '' || (exists(/databases/$(database)/documents/missions/$(id))
+        && get(/databases/$(database)/documents/missions/$(id)).data.statut == 'actif');
     }
 
     function valide(d) {
@@ -114,7 +131,7 @@ service cloud.firestore {
         && (!('armures' in d) || (d.armures is list && d.armures.size() <= 6))
         && (!('journal' in d) || (d.journal is list && d.journal.size() <= 60))
         && (!('credits' in d) || (d.credits is int && d.credits >= 0))
-        && d.equipage is string && d.get('joueur', '') is string
+        && d.mission is string && d.get('joueur', '') is string
         && d.nom is string && d.nom.size() > 0 && d.nom.size() <= 40;
     }
   }

@@ -3,10 +3,10 @@
 // L'état affiché suit la base : synchroniserPions() met l'image à jour quand l'état change.
 import type { Image, Item } from '@mirohq/websdk-types';
 import { estEtat, type Etat, type Visage } from '../core/portraits';
-import type { Personnage } from '../data/equipage';
+import type { Personnage } from '../data/mission';
 
 const CLE = 'sasPion';
-const CLE_EQUIPAGE = 'sasEquipage';
+const CLE_MISSION = 'sasMission';
 export type MetaPion = { perso: string; etat: Etat };
 
 export const dansMiro = (): boolean => typeof window !== 'undefined' && 'miro' in window && !!window.miro?.board;
@@ -14,34 +14,16 @@ export const dansMiro = (): boolean => typeof window !== 'undefined' && 'miro' i
 /** Adresse absolue d'une image : Miro la télécharge depuis GitHub Pages. */
 const urlAbsolue = (chemin: string): string => new URL(chemin, location.href).href;
 
-/** L'équipage de PJ de ce tableau (données d'app du tableau), ou null. */
-export async function equipageDuTableau(): Promise<string | null> {
+/** La mission de ce tableau (données d'app du tableau), ou null. */
+export async function missionDuTableau(): Promise<string | null> {
   try {
-    const id = await miro.board.getAppData(CLE_EQUIPAGE);
+    const id = await miro.board.getAppData(CLE_MISSION);
     return typeof id === 'string' && id ? id : null;
   } catch {
     return null;
   }
 }
-export const lierEquipage = (equipageId: string) => miro.board.setAppData(CLE_EQUIPAGE, equipageId);
-
-/** PJ créés ou ouverts depuis ce Comlink : le tableau les garde même libres (sans équipage). */
-const CLE_PJS = 'sasPJs';
-export async function pjsDuTableau(): Promise<string[]> {
-  try {
-    const l = await miro.board.getAppData(CLE_PJS);
-    return Array.isArray(l) ? l.filter((x): x is string => typeof x === 'string' && !!x) : [];
-  } catch {
-    return [];
-  }
-}
-export async function ajouterPJTableau(persoId: string): Promise<string[]> {
-  const l = await pjsDuTableau();
-  if (l.includes(persoId)) return l;
-  const n = [...l, persoId].slice(-50);
-  await miro.board.setAppData(CLE_PJS, n);
-  return n;
-}
+export const lierMission = (missionId: string) => miro.board.setAppData(CLE_MISSION, missionId);
 
 /** Métadonnées SAS// d'un élément du tableau, ou null si ce n'est pas un pion. */
 export async function lirePion(item: Item): Promise<MetaPion | null> {

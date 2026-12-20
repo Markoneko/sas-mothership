@@ -1,22 +1,22 @@
 import { useEffect, useState } from 'react';
-import { confirmationDisparition, idDepuisLien, libelleMembre, nomListe, type Equipage } from '../core/equipage';
+import { confirmationFin, idDepuisLien, libelleMembre, nomListe, type Mission } from '../core/mission';
 import {
-  embarquer, faireDisparaitre, rattacherPJ, reactiverEquipage, renommerEquipage, suivreEquipagesActifs,
+  embarquer, terminerMission, rattacherPJ, reactiverMission, renommerMission, suivreMissionsActives,
   type Joueur, type Personnage,
-} from '../data/equipage';
+} from '../data/mission';
 import { abonnements } from './usePJ';
 import { changerLangue, useLangue } from './langue';
 
-type Action = 'rattacher' | 'renommer' | 'disparaitre' | null;
+type Action = 'rattacher' | 'renommer' | 'terminer' | null;
 
 /**
- * Bandeau (capacité « equipage ») : « SAS// <PJ> // <équipage> ▾ », même forme sur le téléphone et dans Miro.
- * Le menu : la liste des PJ (mes PJ, ou ceux de l'équipage dans Miro), puis l'équipage du PJ (membres, quitter)
- * ou « embarquer » s'il est libre. Dans Miro, `warden` ajoute renommer, faire disparaître et réactiver.
+ * Bandeau (capacité « mission ») : « SAS// <PJ> // <mission> ▾ », même forme sur le téléphone et dans Miro.
+ * Le menu : la liste des PJ (mes PJ, ou ceux de la mission dans Miro), puis la mission du PJ (membres, quitter)
+ * ou « embarquer » s'il est libre. En mode Warden, `warden` ajoute renommer, terminer et réactiver.
  */
-export function Bandeau({ p, equipage, membres, pjs, titrePJs, joueur, warden = false, onChoisirPJ, onNouveauPJ }: {
+export function Bandeau({ p, mission, membres, pjs, titrePJs, joueur, warden = false, onChoisirPJ, onNouveauPJ, onPretire }: {
   p: Personnage | null;
-  equipage: Equipage | null;
+  mission: Mission | null;
   membres: Personnage[];
   /** PJ proposés dans le menu. */
   pjs: Personnage[];
@@ -26,6 +26,8 @@ export function Bandeau({ p, equipage, membres, pjs, titrePJs, joueur, warden = 
   warden?: boolean;
   onChoisirPJ: (id: string) => void;
   onNouveauPJ?: () => void;
+  /** Créer un PJ prétiré (sans joueur), à donner à un joueur. */
+  onPretire?: () => void;
 }) {
   const l = useLangue();
   const en = l === 'en';
@@ -34,15 +36,15 @@ export function Bandeau({ p, equipage, membres, pjs, titrePJs, joueur, warden = 
   const [action, setAction] = useState<Action>(null);
   const [saisie, setSaisie] = useState('');
   const [message, setMessage] = useState('');
-  const [actifs, setActifs] = useState<Equipage[]>([]);
-  const actif = equipage?.statut === 'actif' ? equipage : null;
+  const [actifs, setActifs] = useState<Mission[]>([]);
+  const actif = mission?.statut === 'actif' ? mission : null;
   const libre = !!p && !actif;
 
-  // La liste des équipages actifs n'est lue que menu ouvert, pour un PJ libre.
+  // La liste des missions actifs n'est lue que menu ouvert, pour un PJ libre.
   useEffect(() => {
     if (!ouvert || !libre) return;
     const ab = abonnements();
-    suivreEquipagesActifs(setActifs).then(ab.garder).catch(() => undefined);
+    suivreMissionsActives(setActifs).then(ab.garder).catch(() => undefined);
     return ab.arreter;
   }, [ouvert, libre]);
 
@@ -60,12 +62,12 @@ export function Bandeau({ p, equipage, membres, pjs, titrePJs, joueur, warden = 
         if (r === 'deja') { setMessage(tr('Ce PJ a déjà un joueur', 'This PC already has a player')); return; }
         onChoisirPJ(id);
         fermer();
-      } else if (action === 'renommer' && equipage) {
-        await renommerEquipage(equipage.id, saisie);
+      } else if (action === 'renommer' && mission) {
+        await renommerMission(mission.id, saisie);
         fermer();
-      } else if (action === 'disparaitre' && equipage) {
-        if (!confirmationDisparition(saisie, equipage.nom)) { setMessage(tr('Nom différent : l’équipage reste actif', 'Different name: the crew stays active')); return; }
-        await faireDisparaitre(equipage.id);
+      } else if (action === 'terminer' && mission) {
+        if (!confirmationFin(saisie, mission.nom)) { setMessage(tr('Nom différent : la mission continue', 'Different name: the mission goes on')); return; }
+        await terminerMission(mission.id);
         fermer();
       }
     } catch {
@@ -75,8 +77,8 @@ export function Bandeau({ p, equipage, membres, pjs, titrePJs, joueur, warden = 
 
   const libelles: Record<Exclude<Action, null>, [string, string]> = {
     rattacher: [tr('Colle le lien du PJ', 'Paste the PC link'), tr('RATTACHER', 'LINK')],
-    renommer: [tr('Nouveau nom de l’équipage', 'New crew name'), tr('RENOMMER', 'RENAME')],
-    disparaitre: [tr(`Tape « ${equipage?.nom ?? ''} » pour confirmer`, `Type “${equipage?.nom ?? ''}” to confirm`), tr('FAIRE DISPARAÎTRE', 'MAKE IT VANISH')],
+    renommer: [tr('Nouveau nom de la mission', 'New mission name'), tr('RENOMMER', 'RENAME')],
+    terminer: [tr(`Tape « ${mission?.nom ?? ''} » pour confirmer`, `Type “${mission?.nom ?? ''}” to confirm`), tr('TERMINER', 'END')],
   };
 
   return (
@@ -86,7 +88,7 @@ export function Bandeau({ p, equipage, membres, pjs, titrePJs, joueur, warden = 
           <h1>SAS//</h1>
           <span className="pj">{p ? p.nom : '—'}</span>
           <span className="sep">//</span>
-          <span className="equipage">{actif ? actif.nom : p ? tr('libre', 'free') : (equipage?.nom ?? '')}</span>
+          <span className="mission">{actif ? actif.nom : p ? tr('libre', 'free') : (mission?.nom ?? '')}</span>
           <span className="fleche">{ouvert ? '▴' : '▾'}</span>
         </button>
         <BoutonLangue />
@@ -98,13 +100,14 @@ export function Bandeau({ p, equipage, membres, pjs, titrePJs, joueur, warden = 
             <div className="actions">
               {pjs.map((x) => (
                 <button type="button" key={x.id} className={x.id === p?.id ? 'on' : ''} onClick={() => { onChoisirPJ(x.id); fermer(); }}>
-                  {nomListe(x)}<small>{x.equipage ? (x.id === p?.id && actif ? actif.nom : tr('embarqué', 'aboard')) : tr('libre', 'free')}</small>
+                  {nomListe(x)}<small>{!x.joueur ? tr('prétiré', 'pregen') : x.mission ? (x.id === p?.id && actif ? actif.nom : tr('embarqué', 'aboard')) : tr('libre', 'free')}</small>
                 </button>
               ))}
             </div>
-            {(onNouveauPJ || joueur) && !action && (
+            {(onNouveauPJ || onPretire || joueur) && !action && (
               <div className="deux">
                 {onNouveauPJ && <button type="button" className="btn" onClick={() => { onNouveauPJ(); fermer(); }}>{tr('+ NOUVEAU PJ', '+ NEW PC')}</button>}
+                {onPretire && <button type="button" className="btn discret" onClick={() => { onPretire(); fermer(); }}>{tr('+ PJ PRÉTIRÉ', '+ PREGEN PC')}</button>}
                 {joueur && <button type="button" className="btn discret" onClick={() => ouvrir('rattacher')}>{tr('RATTACHER UN PJ', 'LINK A PC')}</button>}
               </div>
             )}
@@ -112,15 +115,15 @@ export function Bandeau({ p, equipage, membres, pjs, titrePJs, joueur, warden = 
 
           {p && actif && (
             <section>
-              <h2>{tr('ÉQUIPAGE', 'CREW')} · {actif.nom.toUpperCase()}</h2>
+              <h2>{tr('MISSION', 'MISSION')} · {actif.nom.toUpperCase()}</h2>
               <ul className="membres">
                 {membres.map((m) => <li key={m.id} className={m.id === p.id ? 'moi' : ''}>{libelleMembre(m)}</li>)}
               </ul>
               {!action && (
                 <div className="actions">
-                  <button type="button" onClick={() => agir(() => embarquer(p.id, ''))}>{tr(`Quitter l’équipage (${p.nom} redevient libre)`, `Leave the crew (${p.nom} becomes free)`)}</button>
-                  {warden && <button type="button" onClick={() => ouvrir('renommer')}>{tr('Renommer l’équipage (Warden)', 'Rename the crew (Warden)')}</button>}
-                  {warden && <button type="button" className="rouge" onClick={() => ouvrir('disparaitre')}>{tr('Faire disparaître l’équipage (Warden)', 'Make the crew vanish (Warden)')}</button>}
+                  <button type="button" onClick={() => agir(() => embarquer(p.id, ''))}>{tr(`Quitter la mission (${p.nom} redevient libre)`, `Leave the mission (${p.nom} becomes free)`)}</button>
+                  {warden && <button type="button" onClick={() => ouvrir('renommer')}>{tr('Renommer la mission (Warden)', 'Rename the mission (Warden)')}</button>}
+                  {warden && <button type="button" className="rouge" onClick={() => ouvrir('terminer')}>{tr('Terminer la mission (Warden)', 'End the mission (Warden)')}</button>}
                 </div>
               )}
             </section>
@@ -129,16 +132,16 @@ export function Bandeau({ p, equipage, membres, pjs, titrePJs, joueur, warden = 
           {libre && !action && (
             <section>
               <h2>{tr('EMBARQUER', 'BOARD')} {p.nom.toUpperCase()}</h2>
-              {actifs.length === 0 && <p className="note">{tr('Aucun équipage actif : le Warden le crée depuis Miro.', 'No active crew: the Warden creates it from Miro.')}</p>}
+              {actifs.length === 0 && <p className="note">{tr('Aucune mission en cours : le Warden la crée.', 'No ongoing mission: the Warden creates it.')}</p>}
               <div className="actions">
                 {actifs.map((e) => <button type="button" key={e.id} onClick={() => agir(() => embarquer(p.id, e.id))}>{e.nom}</button>)}
               </div>
             </section>
           )}
 
-          {warden && equipage?.statut === 'archive' && !action && (
+          {warden && mission?.statut === 'archive' && !action && (
             <div className="actions">
-              <button type="button" onClick={() => agir(() => reactiverEquipage(equipage.id))}>{tr(`Réactiver « ${equipage.nom} » (Warden)`, `Reactivate “${equipage.nom}” (Warden)`)}</button>
+              <button type="button" onClick={() => agir(() => reactiverMission(mission.id))}>{tr(`Réactiver « ${mission.nom} » (Warden)`, `Reactivate “${mission.nom}” (Warden)`)}</button>
             </div>
           )}
 
@@ -148,7 +151,7 @@ export function Bandeau({ p, equipage, membres, pjs, titrePJs, joueur, warden = 
                 <input autoFocus value={saisie} onChange={(e) => { setSaisie(e.target.value); setMessage(''); }} />
               </label>
               <div className="ligne">
-                <button className={`btn${action === 'disparaitre' ? ' rouge-plein' : ''}`} type="submit">{libelles[action][1]}</button>
+                <button className={`btn${action === 'terminer' ? ' rouge-plein' : ''}`} type="submit">{libelles[action][1]}</button>
                 <button className="btn discret" type="button" onClick={() => ouvrir(null)}>{tr('RETOUR', 'BACK')}</button>
               </div>
             </form>

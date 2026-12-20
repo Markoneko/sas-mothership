@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Fiche } from '../core/fiche';
-import { BATTEMENT_MS, manquesCreation, nettoyerNom, normaliserInitiale, visagesLibres, type Reservation } from '../core/equipage';
+import { BATTEMENT_MS, manquesCreation, nettoyerNom, normaliserInitiale, visagesLibres, type Reservation } from '../core/mission';
 import { libelle, type Visage } from '../core/portraits';
 import {
   creerPersonnage, libererVisage, nouvelIdPersonnage, reserverVisage, suivreVisages, type Joueur,
-} from '../data/equipage';
+} from '../data/mission';
 import { abonnements } from './usePJ';
 import { t, useLangue, type CleTexte } from './langue';
 
@@ -14,10 +14,10 @@ const MANQUE: Record<string, CleTexte> = {
 };
 
 /**
- * Création d'un PJ (capacité « equipage »), commune au téléphone et au Comlink.
+ * Création d'un PJ (capacité « mission »), commune au téléphone et au Comlink.
  * Le portrait choisi est réservé aussitôt pour tous les joueurs, et libéré dès qu'on annule,
- * qu'on change de portrait ou qu'on ferme la page. Le PJ naît toujours libre : il embarque ensuite
- * depuis le bandeau (décision de Marko, recette du 7 déc. 2026).
+ * qu'on change de portrait ou qu'on ferme la page. Sur le téléphone, le PJ naît libre et embarque ensuite
+ * depuis le bandeau ; dans le Comlink, il embarque dans la mission du tableau (mission-et-warden).
  */
 /** Champs d'identité, gardés par la création guidée quand on revient en arrière (recette catalogue-equipement). */
 export interface Identite { nom: string; titre: string; prenom: string; initiale: string; mot: string }
@@ -29,7 +29,7 @@ export const IDENTITE_VIDE: Identite = { nom: '', titre: '', prenom: '', initial
  */
 const sansAuto = (champ: string) => ({ autoComplete: 'off', name: `sas-pj-${champ}`, autoCorrect: 'off', spellCheck: false, 'data-lpignore': 'true', 'data-1p-ignore': 'true' });
 
-export function NouveauPJ({ catalogue, joueur = null, extra, recap, identite, onIdentite, onCree, onAnnuler, onRetour }: {
+export function NouveauPJ({ catalogue, joueur = null, mission = '', extra, recap, identite, onIdentite, onCree, onAnnuler, onRetour }: {
   catalogue: Visage[];
   /** Création guidée : tout ce que les étapes 1 à 8 ont rempli. Ajoute titre et prénom (étape 9, identité). */
   extra?: Partial<Fiche>;
@@ -40,15 +40,17 @@ export function NouveauPJ({ catalogue, joueur = null, extra, recap, identite, on
   onIdentite?: (i: Identite) => void;
   /** Retour à l'étape précédente (création guidée). */
   onRetour?: () => void;
-  /** Joueur du badge : le PJ lui appartient et reprend ses initiales. Sans badge, on demande les initiales. */
+  /** Joueur du badge : le PJ lui appartient et reprend ses initiales. Sans badge : PJ prétiré, on demande les initiales. */
   joueur?: Joueur | null;
+  /** Mission où le PJ embarque dès sa création ; '' : libre. */
+  mission?: string;
   onCree: (persoId: string) => void;
   onAnnuler?: () => void;
 }) {
   const l = useLangue();
   const [persoId, setPersoId] = useState('');
   const [id, setId] = useState<Identite>(identite ?? IDENTITE_VIDE);
-  const { nom, titre, prenom, initiale, mot } = id;
+  const { nom, titre, prenom, mot } = id;
   const maj = (champ: keyof Identite) => (e: { target: { value: string } }) => {
     const n = { ...id, [champ]: e.target.value };
     setId(n);
@@ -95,14 +97,15 @@ export function NouveauPJ({ catalogue, joueur = null, extra, recap, identite, on
   }
 
   async function creer() {
-    const initiales = joueur ? joueur.initiales || 'X' : initiale;
+    // PJ prétiré : « X » jusqu'à ce qu'un joueur le prenne (ses initiales le remplacent alors).
+    const initiales = joueur ? joueur.initiales || 'X' : 'X';
     const manques = manquesCreation({ nom, initiale: initiales, visage, motSecurite: mot });
     if (manques.length) { setMessage(t(l, 'npIlManque', { m: manques.map((m) => (MANQUE[m] ? t(l, MANQUE[m]) : m)).join(', ') })); return; }
     setEnCours(true);
     setMessage('');
     try {
       const ok = await creerPersonnage(persoId, {
-        nom: nettoyerNom(nom), initiale: normaliserInitiale(initiales), visage, motSecurite: mot.trim(), equipage: '',
+        nom: nettoyerNom(nom), initiale: normaliserInitiale(initiales), visage, motSecurite: mot.trim(), mission,
         joueur: joueur?.id ?? '',
       }, extra ? { ...extra, titre: titre.trim(), prenom: prenom.trim() } : {});
       if (!ok) { setVisage(''); reserve.current.visage = ''; setMessage(t(l, 'npPrisAutre')); return; }
@@ -128,7 +131,7 @@ export function NouveauPJ({ catalogue, joueur = null, extra, recap, identite, on
       {extra && <label>{t(l, 'npTitreGrade')}<input value={titre} maxLength={40} onChange={maj('titre')} placeholder={t(l, 'npExGrade')} {...sansAuto('grade')} /></label>}
       <label>{t(l, 'npNom')}<input value={nom} maxLength={40} onChange={maj('nom')} placeholder="Cpl. Davis" {...sansAuto('indicatif')} /></label>
       {extra && <label>{t(l, 'npPrenom')}<input value={prenom} maxLength={40} onChange={maj('prenom')} placeholder="Ivo" {...sansAuto('appel')} /></label>}
-      {!joueur && <label>{t(l, 'npInitiales')}<input value={initiale} maxLength={5} onChange={maj('initiale')} placeholder="MP" className="court" {...sansAuto('joueur')} /></label>}
+      {!joueur && <p className="note">{t(l, 'rlPretireAide')}</p>}
       <label>{t(l, 'npMot')}<input value={mot} maxLength={40} onChange={maj('mot')} {...sansAuto('mot')} /></label>
       <p className="note">{t(l, 'npMotAide')}</p>
 

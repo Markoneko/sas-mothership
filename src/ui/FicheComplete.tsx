@@ -13,8 +13,8 @@ import {
   FACES_LIBRES, ajouterDe, chargeurVide, competenceDeLArme, formulePoignee, lancerJetPrepare, lancerPoignee, modeDuJet, nombreDes,
   paniqueAFaire, preparerJet, valeurCarac, type Jet, type Poignee, type Source,
 } from '../core/rules';
-import type { ModifFiche } from '../data/equipage';
-import { nomConfirme } from '../core/equipage';
+import type { ModifFiche } from '../data/mission';
+import { nomConfirme } from '../core/mission';
 import { Arbre } from './Arbre';
 import {
   MotifHex, PictoArbre, PictoCerveau, PictoTablette, Pupitre, Touche, verdict,

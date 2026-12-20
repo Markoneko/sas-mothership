@@ -8,16 +8,18 @@ Ajoute une ligne dès qu'un nouveau terme apparaît dans une discussion ou une s
 | Terme | Définition | Dans le code |
 | --- | --- | --- |
 | PJ | Personnage joueur, incarné par un membre du groupe | `Character` |
-| MJ | Meneur de jeu ; a une vue sur tout l'équipage | `gm` |
-| Warden | synonyme dans ce jeu de Meneur de jeu ; a une vue sur tout l'équipage | `gm` |
-| Équipage | Groupe de PJ qui jouent ensemble sur un tableau Miro (un seul par tableau) ; peut devenir partie, scénario puis campagne. Créé par le Warden ; on y embarque un PJ en le choisissant dans la liste des équipages actifs. Il ne meurt pas, il **disparaît** : ses PJ vivants redeviennent libres | `equipage` (`equipages/{id}`) |
-| Joueur | La personne qui joue ; se crée une fois (nom, initiales) et possède ses PJ | `joueur` (`joueurs/{id}`) |
+| MJ | Meneur de jeu ; a une vue sur toute la mission | `warden` |
+| Warden | Synonyme dans ce jeu de Meneur de jeu ; un rôle, pas une personne fixe. Reconnu par le **mot de passe Warden** (un seul, choisi une fois), tapé une fois par appareil | `warden` (`config/warden`) |
+| Mission | Groupe de PJ qui jouent ensemble, sur un tableau Miro (une seule par tableau) ou autour d'une table. Créée par le Warden ; on y embarque un PJ en la choisissant dans la liste des missions en cours. Le Warden la **termine** : ses PJ vivants redeviennent libres. Remplace « équipage » depuis le 20 déc. 2026 | `mission` (`missions/{id}`) |
+| Équipage | (Plus tard) Le vaisseau et ses postes, au sens du jeu. Jusqu'au 20 déc. 2026, nom de ce qui s'appelle maintenant « mission » | — |
+| Joueur | La personne qui joue ; se crée une fois (nom, initiales) sur le téléphone ou dans le Comlink et possède ses PJ. Tout PJ a un joueur, sauf un prétiré pas encore pris | `joueur` (`joueurs/{id}`) |
 | Badge | Lien personnel du joueur (`mobile.html?j=…`) qui ouvre tous ses PJ, sur n'importe quel appareil | `badge` |
-| PJ libre / embarqué | Un PJ sans équipage est libre ; il embarque dans un équipage avec son code, et peut le quitter | `equipage` vide ou non |
-| Bandeau | Le haut de chaque écran : `SAS// Nom du PJ // Équipage ▾`, même forme partout ; un clic ouvre son menu | `Bandeau` |
+| PJ libre / embarqué | Un PJ sans mission est libre ; il embarque dans une mission en cours, et peut la quitter | `mission` vide ou non |
+| PJ prétiré | PJ créé sans joueur (par le Warden ou un joueur) pour être donné : le premier joueur qui ouvre son lien avec son badge le prend | `joueur` vide |
+| Bandeau | Le haut de chaque écran : `SAS// Nom du PJ // Mission ▾`, même forme partout ; un clic ouvre son menu | `Bandeau` |
 | Code d'équipage | (Abandonné le 7 déc. 2026) 6 lettres pour rejoindre un équipage, remplacées par la liste des équipages actifs | — |
 | Initiales du joueur | 1 à 3 lettres affichées « M.P. » après le nom du PJ dans la liste des membres | `joueur` |
-| Partie | Une séance de jeu d'un équipage (l'équipage est le point d'entrée : partie → scénario → campagne). Les anciennes « parties de test » ont disparu | — |
+| Partie | Une séance de jeu d'une mission | — |
 | Fiche | Toutes les données d'un PJ : stats, sauvegardes, PV, blessures, stress | `Character` |
 | Stats | Force, Vitesse, Intellect, Combat | `stats` (`force`, `vitesse`, `intellect`, `combat`) |
 | Sauvegardes | Santé mentale, Peur, Corps | `saves` (`mental`, `peur`, `corps`) |
@@ -37,7 +39,7 @@ Ajoute une ligne dès qu'un nouveau terme apparaît dans une discussion ou une s
 | Mot de sécurité | Mot choisi par le joueur pour son PJ ; le taper dans « WHAT IS THE SAFE WORD? » sort le PJ de la panique | `motSecurite` |
 | Stress minimum | Plancher du stress, 2 au départ, augmenté par certains effets de panique | `stressMin` |
 | Condition | Séquelle durable donnée par la table de panique, jusqu'à ce qu'elle soit soignée | `conditions` |
-| Table de panique | Les 20 effets de panique, à recopier depuis le livre (usage privé) | `panicTable` |
+| Table de panique | Les 20 effets de panique, à recopier depuis le livre (usage privé) ; une seule pour toute la table, importée par le Warden | `tables/panique` |
 
 ## Miro
 
@@ -45,7 +47,7 @@ Ajoute une ligne dès qu'un nouveau terme apparaît dans une discussion ou une s
 | --- | --- | --- |
 | Tableau | Le board Miro où se joue la partie | `board` |
 | Pion | La représentation d'un PJ sur le tableau par son portrait ; le sélectionner l'affiche dans le Comlink | `pion` (`src/miro/pions.ts`) |
-| Comlink | Le panneau SAS// ouvert dans Miro : fiche, portrait vert, jets | `panel` (`app/panel.html`) |
+| Comlink | Le panneau SAS// ouvert dans Miro. **Comlink joueur** (badge collé une fois) : ses PJ de la mission et les prétirés à prendre. **Comlink Warden** (mot de passe Warden) : toute la mission, sa gestion, les imports | `panel` (`app/panel.html`) |
 | ZONE DE JEU | Frame du tableau où chaque jet est posté, visible de toute la table | `playZone` |
 | SAS | L'app Miro de jeu, installée sur la team du groupe, branchée sur la version publiée | — |
 | SAS-dev | L'app Miro de test, branchée sur `/dev/`, pour essayer une version avant de la publier | — |
@@ -58,6 +60,7 @@ Ajoute une ligne dès qu'un nouveau terme apparaît dans une discussion ou une s
 | Lien privé | Adresse de la fiche téléphone d'un PJ (`mobile.html?pj=…`), valable même si le PJ change d'équipage, aussi affichée en QR code dans le Comlink ; qui l'a peut modifier ce PJ | `lienTelephone` |
 | Signal perdu | Message affiché quand un lien privé ne mène à aucun personnage | — |
 | Mode Comlink | Fiche synchronisée : ce qui change sur le téléphone se voit dans Miro, et inversement ; les jets peuvent apparaître dans la ZONE DE JEU (option) | `mode: 'comlink'` |
+| Page Warden | Le mode Warden sur le téléphone ou la tablette (`mobile.html?w=1`) : missions en cours, vue d'ensemble des PJ, badges, terminer | `PageWarden` |
 | Mode Hors réseau | Bouton « Off grid » : la fiche vit seule sur le téléphone, sans connexion, pour jouer autour d'une table | `mode: 'offgrid'` |
 
 ## Visuels

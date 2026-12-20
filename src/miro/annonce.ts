@@ -3,7 +3,7 @@
 // on attend un court instant au hasard puis on vérifie qu'aucune bulle n'existe déjà pour ce jet.
 import type { Text } from '@mirohq/websdk-types';
 import type { Jet } from '../core/rules';
-import type { Personnage } from '../data/equipage';
+import type { Personnage } from '../data/mission';
 import { verdict } from '../ui/Console';
 import { nomCarac, t, langueActuelle } from '../ui/langue';
 import { pionsDuTableau } from './pions';

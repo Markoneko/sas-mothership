@@ -1,14 +1,16 @@
-// Équipages et personnages dans Firestore (capacités « equipage » et « donnees-partie »).
+// Missions et personnages dans Firestore (capacités « mission » et « donnees-partie »).
 //   joueurs/{id}      : nom, initiales, cree (l'identifiant est le badge)
-//   equipages/{id}    : nom, statut (actif | archive), tablePanique, cree
-//   personnages/{id}  : la fiche, avec `joueur` et `equipage` ('' si aucun)
+//   missions/{id}     : nom, statut (actif | archive), cree
+//   personnages/{id}  : la fiche, avec `joueur` ('' : PJ prétiré) et `mission` ('' : libre)
+//   tables/panique    : { entrees } la table de panique de toute la table
+//   config/warden     : { empreinte, sel } du mot de passe Warden, choisi une fois
 //   visages/{visage}  : { personnage, reserve, pris } pour qu'un portrait ne serve qu'à un PJ
 import {
   collection, deleteDoc, doc, getDoc, getDocs, onSnapshot, query, runTransaction, serverTimestamp, setDoc, updateDoc, where,
   writeBatch, type Unsubscribe,
 } from 'firebase/firestore';
 import { normaliserFiche, nouvelleFiche, type Fiche } from '../core/fiche';
-import { nettoyerNom, normaliserInitiale, visageLibre, visibles, type Equipage, type Reservation } from '../core/equipage';
+import { nettoyerNom, normaliserInitiale, visageLibre, visibles, type Mission, type Reservation } from '../core/mission';
 import { validerTable, type TablePanique } from '../core/panique';
 import { base } from './firebase';
 
@@ -39,15 +41,15 @@ export async function majPersonnage(persoId: string, modif: ModifFiche) {
   await updateDoc(doc(db, 'personnages', persoId), { ...modif, maj: serverTimestamp() });
 }
 
-/** Suit les PJ d'un équipage, triés par nom. */
-export async function suivreMembres(equipageId: string, rappel: (p: Personnage[]) => void): Promise<Unsubscribe> {
+/** Suit les PJ d'une mission, triés par nom. */
+export async function suivreMembres(missionId: string, rappel: (p: Personnage[]) => void): Promise<Unsubscribe> {
   const db = await base();
-  return onSnapshot(query(collection(db, 'personnages'), where('equipage', '==', equipageId)), (snap) =>
+  return onSnapshot(query(collection(db, 'personnages'), where('mission', '==', missionId)), (snap) =>
     rappel(visibles(snap.docs.map((d) => lirePerso(d.id, d.data()))).sort((a, b) => a.nom.localeCompare(b.nom))));
 }
 
 /**
- * Supprime un PJ (proposition supprimer-pj) : la fiche reste dans la base, marquée supprimée et sans équipage,
+ * Supprime un PJ (proposition supprimer-pj) : la fiche reste dans la base, marquée supprimée et sans mission,
  * et son portrait redevient libre tout de suite, en une seule transaction.
  */
 export async function supprimerPJ(persoId: string): Promise<void> {
@@ -58,7 +60,7 @@ export async function supprimerPJ(persoId: string): Promise<void> {
     if (!d.exists()) return;
     const visage = (d.data() as Fiche).visage;
     const v = visage ? await t.get(doc(db, 'visages', visage)) : null;
-    t.update(ref, { supprime: true, equipage: '', maj: serverTimestamp() });
+    t.update(ref, { supprime: true, mission: '', maj: serverTimestamp() });
     if (v?.exists() && (v.data() as Reservation).personnage === persoId) t.delete(v.ref);
   });
 }
@@ -68,7 +70,7 @@ export async function supprimerPJ(persoId: string): Promise<void> {
  * Refusé (false) si le visage a été pris entre-temps.
  */
 export async function creerPersonnage(
-  persoId: string, c: Pick<Fiche, 'nom' | 'initiale' | 'visage' | 'motSecurite' | 'equipage' | 'joueur'>,
+  persoId: string, c: Pick<Fiche, 'nom' | 'initiale' | 'visage' | 'motSecurite' | 'mission' | 'joueur'>,
   /** Ce que la création guidée a rempli (stats, classe, compétences, équipement…). */
   extra: Partial<Fiche> = {},
 ): Promise<boolean> {
@@ -139,80 +141,99 @@ export async function suivreMesPJ(joueurId: string, rappel: (p: Personnage[]) =>
     rappel(visibles(snap.docs.map((d) => lirePerso(d.id, d.data()))).sort((a, b) => a.nom.localeCompare(b.nom))));
 }
 
-/** Rattache un PJ créé sans badge à un joueur. Refusé si le PJ n'existe pas ou a déjà un joueur. */
+/** Rattache un PJ prétiré (créé sans badge) à un joueur, qui lui donne ses initiales. Refusé si le PJ n'existe pas ou a déjà un joueur. */
 export async function rattacherPJ(persoId: string, joueurId: string): Promise<'ok' | 'introuvable' | 'deja'> {
   const db = await base();
   const d = await getDoc(doc(db, 'personnages', persoId));
   if (!d.exists()) return 'introuvable';
   if (d.data().joueur) return 'deja';
-  await updateDoc(d.ref, { joueur: joueurId, maj: serverTimestamp() });
+  const j = await getDoc(doc(db, 'joueurs', joueurId));
+  const initiale = j.exists() && typeof j.data().initiales === 'string' ? j.data().initiales : '';
+  await updateDoc(d.ref, { joueur: joueurId, ...(initiale ? { initiale } : {}), maj: serverTimestamp() });
   return 'ok';
 }
 
-// ---------- Équipages ----------
+// ---------- Missions ----------
 
-const lireEquipage = (id: string, d: Record<string, unknown>): Equipage => ({
+const lireMission = (id: string, d: Record<string, unknown>): Mission => ({
   id,
-  nom: typeof d.nom === 'string' ? d.nom : 'Équipage',
+  nom: typeof d.nom === 'string' ? d.nom : 'Mission',
   statut: d.statut === 'archive' ? 'archive' : 'actif',
 });
 
-/** Crée un équipage (Warden) ; renvoie son identifiant. */
-export async function creerEquipage(nom: string): Promise<string> {
-  const ref = doc(collection(await base(), 'equipages'));
-  await setDoc(ref, { nom: nettoyerNom(nom) || 'Équipage', statut: 'actif', cree: serverTimestamp() });
+/** Crée une mission (Warden) ; renvoie son identifiant. */
+export async function creerMission(nom: string): Promise<string> {
+  const ref = doc(collection(await base(), 'missions'));
+  await setDoc(ref, { nom: nettoyerNom(nom) || 'Mission', statut: 'actif', cree: serverTimestamp() });
   return ref.id;
 }
 
-/** Suit un équipage ; `null` s'il n'existe pas. */
-export async function suivreEquipage(equipageId: string, rappel: (e: Equipage | null) => void): Promise<Unsubscribe> {
+/** Suit une mission ; `null` s'il n'existe pas. */
+export async function suivreMission(missionId: string, rappel: (e: Mission | null) => void): Promise<Unsubscribe> {
   const db = await base();
-  return onSnapshot(doc(db, 'equipages', equipageId), (d) => rappel(d.exists() ? lireEquipage(d.id, d.data()) : null),
+  return onSnapshot(doc(db, 'missions', missionId), (d) => rappel(d.exists() ? lireMission(d.id, d.data()) : null),
     () => rappel(null));
 }
 
-/** Suit les équipages actifs (pour embarquer), triés par nom. */
-export async function suivreEquipagesActifs(rappel: (e: Equipage[]) => void): Promise<Unsubscribe> {
+/** Suit les missions en cours (pour embarquer), triées par nom. */
+export async function suivreMissionsActives(rappel: (e: Mission[]) => void): Promise<Unsubscribe> {
   const db = await base();
-  return onSnapshot(query(collection(db, 'equipages'), where('statut', '==', 'actif')), (snap) =>
-    rappel(snap.docs.map((d) => lireEquipage(d.id, d.data())).sort((a, b) => a.nom.localeCompare(b.nom))), () => rappel([]));
+  return onSnapshot(query(collection(db, 'missions'), where('statut', '==', 'actif')), (snap) =>
+    rappel(snap.docs.map((d) => lireMission(d.id, d.data())).sort((a, b) => a.nom.localeCompare(b.nom))), () => rappel([]));
 }
 
-/** Le PJ embarque dans cet équipage, ou le quitte ('' : libre). Son lien ne change pas. */
-export const embarquer = (persoId: string, equipageId: string) => majPersonnage(persoId, { equipage: equipageId });
+/** Le PJ embarque dans cette mission, ou le quitte ('' : libre). Son lien ne change pas. */
+export const embarquer = (persoId: string, missionId: string) => majPersonnage(persoId, { mission: missionId });
 
-export async function renommerEquipage(equipageId: string, nom: string) {
+export async function renommerMission(missionId: string, nom: string) {
   const n = nettoyerNom(nom);
   if (!n) return;
-  await updateDoc(doc(await base(), 'equipages', equipageId), { nom: n });
+  await updateDoc(doc(await base(), 'missions', missionId), { nom: n });
 }
 
-/** L'équipage disparaît : archivé, et ses PJ redeviennent libres. */
-export async function faireDisparaitre(equipageId: string) {
+/** Le Warden termine la mission : elle est archivée et ses PJ redeviennent libres. */
+export async function terminerMission(missionId: string) {
   const db = await base();
-  const pjs = await getDocs(query(collection(db, 'personnages'), where('equipage', '==', equipageId)));
+  const pjs = await getDocs(query(collection(db, 'personnages'), where('mission', '==', missionId)));
   const lot = writeBatch(db);
-  pjs.docs.forEach((d) => lot.update(d.ref, { equipage: '', maj: serverTimestamp() }));
-  lot.update(doc(db, 'equipages', equipageId), { statut: 'archive' });
+  pjs.docs.forEach((d) => lot.update(d.ref, { mission: '', maj: serverTimestamp() }));
+  lot.update(doc(db, 'missions', missionId), { statut: 'archive' });
   await lot.commit();
 }
 
-/** Le Warden réactive un équipage disparu : il est de nouveau proposé. */
-export async function reactiverEquipage(equipageId: string) {
-  await updateDoc(doc(await base(), 'equipages', equipageId), { statut: 'actif' });
+/** Le Warden réactive une mission terminée : elle est de nouveau proposée. */
+export async function reactiverMission(missionId: string) {
+  await updateDoc(doc(await base(), 'missions', missionId), { statut: 'actif' });
 }
 
-/** Suit la table de panique de l'équipage ; `null` tant qu'aucune table valide n'a été importée. */
-export async function suivreTablePanique(equipageId: string, rappel: (t: TablePanique | null) => void): Promise<Unsubscribe> {
+// ---------- Table de panique (une seule pour toute la table, proposition mission-et-warden) ----------
+
+/** Suit la table de panique de la table ; `null` tant que le Warden n'en a pas importé une valide. */
+export async function suivreTablePanique(rappel: (t: TablePanique | null) => void): Promise<Unsubscribe> {
   const db = await base();
-  return onSnapshot(doc(db, 'equipages', equipageId), (d) => {
-    const t = validerTable(d.data()?.tablePanique);
+  return onSnapshot(doc(db, 'tables', 'panique'), (d) => {
+    const t = validerTable(d.data()?.entrees);
     rappel(typeof t === 'string' ? null : t);
   }, () => rappel(null));
 }
 
-/** Enregistre la table de panique de l'équipage (déjà validée par `validerTable`). */
-export async function majTablePanique(equipageId: string, table: TablePanique) {
-  await updateDoc(doc(await base(), 'equipages', equipageId), { tablePanique: table });
+/** Enregistre la table de panique de la table (déjà validée par `validerTable`). Warden. */
+export async function importerTablePanique(table: TablePanique) {
+  await setDoc(doc(await base(), 'tables', 'panique'), { entrees: table });
 }
 
+// ---------- Mot de passe Warden (config/warden) ----------
+
+export interface ConfigWarden { empreinte: string; sel: string }
+
+/** L'empreinte du mot de passe Warden, ou null s'il n'a pas encore été choisi. */
+export async function lireConfigWarden(): Promise<ConfigWarden | null> {
+  const d = await getDoc(doc(await base(), 'config', 'warden'));
+  const x = d.data();
+  return x && typeof x.empreinte === 'string' && typeof x.sel === 'string' ? { empreinte: x.empreinte, sel: x.sel } : null;
+}
+
+/** Choisit le mot de passe Warden, une seule fois (les règles refusent tout changement ensuite). */
+export async function creerConfigWarden(c: ConfigWarden) {
+  await setDoc(doc(await base(), 'config', 'warden'), c);
+}

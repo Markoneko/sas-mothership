@@ -46,7 +46,7 @@ fieldset.lecture:disabled { opacity: .55; }
 .bandeau .titre { flex: 1; display: flex; align-items: baseline; gap: 8px; background: none; border: 0; padding: 6px 8px; min-height: 44px; color: inherit; font: inherit; cursor: pointer; text-align: left; min-width: 0; }
 .bandeau .pj { color: var(--txt); font-size: 15px; white-space: nowrap; }
 .bandeau .sep { font-family: var(--big); color: var(--amb); font-size: 22px; line-height: 1; }
-.bandeau .equipage { color: var(--dim); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
+.bandeau .mission { color: var(--dim); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
 .bandeau .fleche { color: var(--amb); }
 .menu-bandeau { border: 1px solid var(--amb2); padding: 8px; display: grid; gap: 10px; }
 .menu-bandeau section { display: grid; gap: 6px; }
@@ -88,3 +88,4 @@ fieldset.lecture:disabled { opacity: .55; }
 .entete-simple .langue, .comlink-langue .langue { flex: none; background: none; border: 1px solid var(--ln); color: var(--dim); font: inherit; font-size: 10px; letter-spacing: 1px; padding: 2px 4px; cursor: pointer; }
 /* Écriture refusée par la base : bien visible en haut de l'écran (recette derniers-mots R2). */
 .alerte-fixe { position: fixed; top: 8px; left: 8px; right: 8px; z-index: 50; background: #2a0a07; border: 1px solid var(--red); color: var(--red); padding: 8px; text-align: center; cursor: pointer; }
+button.lienimport { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; min-height: 0; }

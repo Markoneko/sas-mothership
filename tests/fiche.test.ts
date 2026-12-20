@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { CLASSES, normaliserFiche, nouvelleFiche, stressBorne } from '../src/core/fiche';
-import { lienTelephone } from '../src/core/equipage';
+import { lienTelephone } from '../src/core/mission';
 
 describe('nouveau PJ', () => {
   it('part en état normal avec un stress de 2 et un historique vide', () => {
-    const f = nouvelleFiche({ nom: 'Cpl. Davis', initiale: 'M', visage: 'ma-m-01', motSecurite: 'Ypsilon', equipage: 'E1', joueur: 'J1' });
-    expect(f).toMatchObject({ nom: 'Cpl. Davis', initiale: 'M', equipage: 'E1', visage: 'ma-m-01', etat: 'normal', stress: 2, jets: [] });
+    const f = nouvelleFiche({ nom: 'Cpl. Davis', initiale: 'M', visage: 'ma-m-01', motSecurite: 'Ypsilon', mission: 'E1', joueur: 'J1' });
+    expect(f).toMatchObject({ nom: 'Cpl. Davis', initiale: 'M', mission: 'E1', visage: 'ma-m-01', etat: 'normal', stress: 2, jets: [] });
   });
 });
 

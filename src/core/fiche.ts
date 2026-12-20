@@ -103,8 +103,8 @@ export interface Fiche {
   nom: string;
   /** Initiale du joueur qui tient ce PJ (« M »). */
   initiale: string;
-  /** Identifiant de l'équipage, '' si le PJ est libre. */
-  equipage: string;
+  /** Identifiant de la mission, '' si le PJ est libre. */
+  mission: string;
   /** Identifiant du joueur (badge), '' si le PJ a été créé sans badge. */
   joueur: string;
   /** Identifiant du visage dans le catalogue, par ex. `sc-f-01`. */
@@ -239,7 +239,7 @@ export function normaliserFiche(d: Partial<Fiche> & Pick<Fiche, 'nom' | 'visage'
   return {
     nom: d.nom,
     initiale: typeof d.initiale === 'string' ? d.initiale : '',
-    equipage: typeof d.equipage === 'string' ? d.equipage : '',
+    mission: typeof d.mission === 'string' ? d.mission : '',
     joueur: typeof d.joueur === 'string' ? d.joueur : '',
     visage: d.visage,
     etat: d.etat ?? 'normal',
@@ -278,7 +278,7 @@ export function normaliserFiche(d: Partial<Fiche> & Pick<Fiche, 'nom' | 'visage'
 
 /** Fiche d'un nouveau PJ, à la fin de la création. */
 export const nouvelleFiche = (
-  c: Pick<Fiche, 'nom' | 'initiale' | 'visage' | 'motSecurite' | 'equipage' | 'joueur'>, extra: Partial<Fiche> = {},
+  c: Pick<Fiche, 'nom' | 'initiale' | 'visage' | 'motSecurite' | 'mission' | 'joueur'>, extra: Partial<Fiche> = {},
 ): Fiche => normaliserFiche({ ...extra, ...c, etat: 'normal', jets: [], highScore: 0 });
 
 /** Armures portées, affichées sous les armes de la fiche. */
