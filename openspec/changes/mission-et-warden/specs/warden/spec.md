@@ -18,6 +18,10 @@ Un seul mot de passe Warden SHALL protéger le rôle de Warden, pour tous les ta
 ### Requirement: Gestes du Warden
 Seul le Comlink Warden SHALL proposer : créer, renommer, terminer et réactiver la mission ; importer la table de panique, les tables du livre et le catalogue d'équipement ; voir les badges des joueurs ; voir tous les PJ de la mission ; supprimer ou déclarer mort un PJ qui n'est pas à lui.
 
+#### Scenario: Mission créée sur le téléphone
+- **WHEN** le Warden a créé « Bug Hunt » sur la page Warden du téléphone et ouvre son Comlink Warden sur un tableau sans mission
+- **THEN** il peut relier « Bug Hunt » à ce tableau (recette du 20 déc.)
+
 #### Scenario: Tableau sans mission
 - **WHEN** un joueur ouvre le Comlink d'un tableau sans mission
 - **THEN** il lit « En attente de la mission du Warden » et ne peut pas en créer

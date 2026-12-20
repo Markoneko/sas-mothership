@@ -327,6 +327,8 @@ const TXT = {
   wdReactiver: ['Pour la réactiver plutôt, ouvre le menu du bandeau.', 'To reactivate it instead, open the banner menu.'],
 
   // Rôles : joueur, Warden (proposition mission-et-warden)
+  wdRelier: ['RELIER UNE MISSION EN COURS À CE TABLEAU', 'LINK AN ONGOING MISSION TO THIS BOARD'],
+  wdMissionReliee: ['Mission {n} reliée au tableau', 'Mission {n} linked to the board'],
   rlColleBadge: ['COLLE TON BADGE', 'PASTE YOUR BADGE'],
   rlColleAide: ['Le lien de ton badge (sur ton téléphone : MON BADGE · COPIER LE LIEN).', 'Your badge link (on your phone: MY BADGE · COPY THE LINK).'],
   rlBadgeInconnu: ['Ce badge ne mène à aucun joueur', 'This badge leads to no player'],
