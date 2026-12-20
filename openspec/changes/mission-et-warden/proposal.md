@@ -25,13 +25,13 @@ Hors périmètre (Q10) : PWA (n° 54), page Warden hors Miro et mode TTRPG (n° 
 
 ## Questions pour Marko (réponds sous chaque question, préfixe R-MP)
 
-1. **Mission** : je trouve l'idée bonne, à une nuance près : je propose de **remplacer** « équipage » par « mission » (même chose, meilleur nom) plutôt que d'avoir les deux tout de suite. L'équipage-vaisseau viendra plus tard s'il te manque. D'accord ?
+1. **Mission** : je trouve l'idée bonne, à une nuance près : je propose de **remplacer** « équipage » par « mission » (même chose, meilleur nom) plutôt que d'avoir les deux tout de suite. L'équipage-vaisseau viendra plus tard s'il te manque. D'accord ? oui raisons cette simple transmutation pour l,instant. l,idée de,équipage ne sera que pour ajouter la possession de,un vaisseau. ce n'est,est pas pour tout de suite. 
    R-MP :
 2. **Terminer une mission** : aujourd'hui l'équipage « disparaît ». Pour une mission, je propose « TERMINER LA MISSION » (ses PJ vivants redeviennent libres, IN MEMORIAM reste). D'accord sur le mot ?
-   R-MP :
+   R-MP : oui. 
 3. ~~Tableau sans mission~~ : réglé par le mot de passe Warden (20 déc.), seul le Warden crée une mission.
 4. **Options W et N** : lesquelles prends-tu ?
-   R-MP :
+   R-MP : les deux. Merci. on avance. 
 
 ## Capabilities
 
