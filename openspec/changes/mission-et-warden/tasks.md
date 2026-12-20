@@ -6,16 +6,17 @@
 
 ## 2. Données
 
-- [ ] 2.1 `wardens/{secret}` créé avec la mission ; lecture du lien Warden (vérif : émulateur Firestore)
+- [ ] 2.1 `config/warden` (empreinte du mot de passe, créé une fois) ; vérification (vérif : émulateur Firestore)
 - [ ] 2.2 Table de panique dans `tables/panique` ; `usePJ` la lit
 - [ ] 2.3 Rattachement automatique d'un PJ prétiré ; fin de la liste `sasPJs`
-- [ ] 2.4 `firestore.rules` : `wardens`, `tables/panique`, plus de `tablePanique` dans les équipages (vérif : émulateur)
+- [ ] 2.4 `firestore.rules` : `config/warden`, `tables/panique`, plus de `tablePanique` dans les équipages (vérif : émulateur)
 
 ## 3. Écrans
 
-- [ ] 3.1 Accueil du Comlink : COLLE TON BADGE / JE SUIS LE WARDEN
+- [ ] 3.1 Accueil du Comlink : COLLE TON BADGE / CRÉER MON BADGE / JE SUIS LE WARDEN ; choisir le mot de passe Warden si absent
 - [ ] 3.2 Comlink joueur : ses PJ de la mission, sans les gestes du Warden
-- [ ] 3.3 Comlink Warden : mission, imports, badges, PJ prétiré, lien Warden à recopier
+- [ ] 3.3 Comlink Warden : mission, imports, badges
+- [ ] 3.3b « + PJ PRÉTIRÉ » pour tous, téléphone et Comlink
 - [ ] 3.4 Téléphone : plus de PJ sans badge, « + NOUVEAU PJ » toujours là, récupération du prétiré
 - [ ] 3.5 « Équipage » devient « Mission » à l'écran (FR / EN)
 

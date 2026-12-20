@@ -1,30 +1,34 @@
 ## ADDED Requirements
 
-### Requirement: Lien Warden
-Créer la mission d'un tableau SHALL donner un lien Warden secret, affiché une fois avec un bouton COPIER et retrouvable ensuite dans le Comlink Warden. Le lien MUST ne pas pouvoir être retrouvé par un joueur depuis l'appli. Le navigateur qui a ouvert ou collé ce lien SHALL s'en souvenir pour ce tableau.
+### Requirement: Mot de passe Warden
+Un seul mot de passe Warden SHALL protéger le rôle de Warden, pour tous les tableaux. Tant qu'il n'existe pas, le Comlink SHALL proposer de le choisir ; une fois choisi, il MUST NOT pouvoir être changé depuis l'appli. « JE SUIS LE WARDEN » suivi du bon mot de passe SHALL faire du Comlink le Comlink Warden, et le navigateur SHALL s'en souvenir. Le mot de passe lui-même MUST NOT être enregistré en clair.
 
-#### Scenario: Création de la mission
-- **WHEN** Marko crée la mission « Bug Hunt » sur un tableau sans mission
-- **THEN** le Comlink affiche son lien Warden et devient le Comlink Warden
+#### Scenario: Premier lancement après remise à zéro
+- **WHEN** Marko ouvre le Comlink et qu'aucun mot de passe Warden n'existe
+- **THEN** le Comlink propose CHOISIR LE MOT DE PASSE WARDEN
 
 #### Scenario: Autre ordinateur
-- **WHEN** Marko colle son lien Warden dans le Comlink d'un autre ordinateur, sur le même tableau
-- **THEN** ce Comlink devient le Comlink Warden
+- **WHEN** Marko tape le bon mot de passe dans le Comlink d'un autre ordinateur
+- **THEN** ce Comlink devient le Comlink Warden, et le reste aux ouvertures suivantes
 
-#### Scenario: Mauvais lien
-- **WHEN** quelqu'un colle un lien Warden d'une autre mission ou un lien inventé
-- **THEN** le Comlink répond « Lien Warden refusé » et reste un Comlink joueur
+#### Scenario: Mauvais mot de passe
+- **WHEN** quelqu'un tape un autre mot
+- **THEN** le Comlink répond « Mot de passe refusé » et reste un Comlink joueur
 
 ### Requirement: Gestes du Warden
-Seul le Comlink Warden SHALL proposer : créer, renommer, terminer et réactiver la mission ; importer la table de panique, les tables du livre et le catalogue d'équipement ; voir les badges des joueurs ; créer un PJ prétiré ; supprimer ou déclarer mort un PJ qui n'est pas à lui.
+Seul le Comlink Warden SHALL proposer : créer, renommer, terminer et réactiver la mission ; importer la table de panique, les tables du livre et le catalogue d'équipement ; voir les badges des joueurs ; voir tous les PJ de la mission ; supprimer ou déclarer mort un PJ qui n'est pas à lui.
+
+#### Scenario: Tableau sans mission
+- **WHEN** un joueur ouvre le Comlink d'un tableau sans mission
+- **THEN** il lit « En attente de la mission du Warden » et ne peut pas en créer
 
 #### Scenario: Comlink joueur
 - **WHEN** un joueur ouvre le Comlink avec son badge
 - **THEN** il ne voit ni les imports, ni les badges des autres, ni les gestes sur la mission
 
 ### Requirement: PJ prétiré
-Le Warden SHALL pouvoir créer un PJ sans joueur, embarqué dans la mission. Le premier joueur qui ouvre son lien avec son badge MUST le récupérer dans ses PJ.
+Le Warden et les joueurs SHALL pouvoir créer un PJ sans joueur (« + PJ PRÉTIRÉ »), sur le téléphone ou dans le Comlink ; créé dans le Comlink, il MUST embarquer dans la mission du tableau. Le premier joueur qui ouvre son lien avec son badge MUST le récupérer dans ses PJ.
 
 #### Scenario: One-shot
-- **WHEN** le Warden crée « Sgt. Okafor » et envoie son lien à A., qui l'ouvre sur son téléphone avec son badge
-- **THEN** « Sgt. Okafor » apparaît dans les PJ de A., et un second joueur qui ouvre le lien le voit sans le récupérer
+- **WHEN** A. crée le prétiré « Sgt. Okafor » et envoie son lien à B., qui l'ouvre sur son téléphone avec son badge
+- **THEN** « Sgt. Okafor » apparaît dans les PJ de B., et un troisième joueur qui ouvre le lien le voit sans le récupérer

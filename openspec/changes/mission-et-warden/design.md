@@ -1,20 +1,21 @@
 # Design
 
-## Le lien Warden
+## Le mot de passe Warden
 
-- Créer la mission écrit, dans une seule transaction, `equipages/{id}` (nom, statut) et `wardens/{secret}` (`{ mission: id }`). `secret` est un identifiant Firestore aléatoire, comme un badge.
-- Le lien Warden est `panel.html?w=<secret>` ; le Comlink accepte aussi qu'on colle ce lien. Il garde `secret` dans le stockage du navigateur (clé par tableau), et vérifie au chargement que `wardens/{secret}.mission` est bien la mission du tableau.
-- Règles : `wardens/{secret}` se lit avec `get` seulement (pas de `list`), se crée une fois, ne se modifie ni ne s'efface. Comme les badges, c'est une protection « table d'amis » : l'écran du joueur n'a pas les boutons, mais la base ne vérifie pas qui fait le geste (option c du cadrage, plus tard).
+- `config/warden` = `{ empreinte, sel }` : empreinte SHA-256 du mot de passe salé, calculée dans le navigateur. Créé une seule fois (règle : `create` si absent, jamais `update` ni `delete` ; seul Marko peut le changer depuis la console Firebase).
+- Tant que `config/warden` n'existe pas, le Comlink propose CHOISIR LE MOT DE PASSE WARDEN (Marko le fait juste après la remise à zéro).
+- « JE SUIS LE WARDEN » : le Comlink calcule l'empreinte du mot tapé et la compare ; si elle correspond, il garde l'empreinte dans le stockage du navigateur (pas le mot de passe).
+- Protection « table d'amis » : l'écran cache les gestes du Warden, la base ne vérifie pas qui les fait (option c du cadrage, plus tard).
 
 ## Comlink joueur
 
 - Le joueur colle son badge (ou l'ouvre via `panel.html?j=…`) ; le badge est retenu dans le navigateur (même clé `sas.badge` que le téléphone).
 - Liste : PJ de la mission dont `joueur` est son badge. « + NOUVEAU PJ » crée un PJ avec son badge, embarqué dans la mission.
-- Ni badge ni lien Warden : écran d'accueil du Comlink, « COLLE TON BADGE » ou « JE SUIS LE WARDEN ».
+- Ni badge ni mode Warden : accueil du Comlink, « COLLE TON BADGE », « CRÉER MON BADGE » ou « JE SUIS LE WARDEN ».
 
 ## PJ prétiré
 
-- Créé par le Warden avec `joueur: ''` et embarqué dans la mission.
+- Créé par le Warden ou un joueur (bouton « + PJ PRÉTIRÉ »), avec `joueur: ''`, embarqué dans la mission s'il est créé dans le Comlink.
 - Sur le téléphone, ouvrir `?pj=…` avec un badge retenu rattache le PJ à ce badge s'il n'a pas de joueur (la règle Firestore « le joueur ne se fixe qu'une fois » existe déjà).
 - Sans badge retenu : la fiche invite à créer son badge, qui récupère ensuite le PJ.
 
