@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { MOT_WARDEN_MIN, idBadgeDepuisLien, nettoyerNom, normaliserInitiale } from '../core/mission';
-import { creerJoueur, lireJoueurParId, type Joueur } from '../data/mission';
+import { MOT_JOUEUR_MIN, MOT_WARDEN_MIN, cleNomJoueur, normaliserInitiale } from '../core/mission';
+import { connecterJoueur, creerJoueur, type Joueur } from '../data/mission';
 import { t, useLangue } from './langue';
 import type { useWarden } from './roles';
 
@@ -34,21 +34,32 @@ export function FormWarden({ w, onRetour }: { w: ReturnType<typeof useWarden>; o
   );
 }
 
-/** Créer son badge : nom et initiales, une fois. */
+/** Créer son badge : nom de joueur unique, initiales et mot de passe (décision de Marko, 20 déc.). */
 export function FormCreerBadge({ onCree, onRetour }: { onCree: (id: string) => void; onRetour?: () => void }) {
   const l = useLangue();
   const [nom, setNom] = useState('');
   const [initiales, setInitiales] = useState('');
+  const [mot, setMot] = useState('');
+  const [mot2, setMot2] = useState('');
   const [message, setMessage] = useState('');
   async function creer() {
-    if (!nettoyerNom(nom) || !normaliserInitiale(initiales)) { setMessage(t(l, 'mbManqueNom')); return; }
-    try { onCree(await creerJoueur(nom, initiales)); } catch { setMessage(t(l, 'npRefusee')); }
+    if (!cleNomJoueur(nom) || !normaliserInitiale(initiales)) { setMessage(t(l, 'mbManqueNom')); return; }
+    if (mot.trim().length < MOT_JOUEUR_MIN) { setMessage(t(l, 'rlMotCourt', { n: MOT_JOUEUR_MIN })); return; }
+    if (mot !== mot2) { setMessage(t(l, 'rlMotsDifferents')); return; }
+    try {
+      const r = await creerJoueur(nom, initiales, mot);
+      if (r === 'pris') { setMessage(t(l, 'rlNomPris')); return; }
+      onCree(r);
+    } catch { setMessage(t(l, 'npRefusee')); }
   }
   return (
     <form className="nouveau-pj" onSubmit={(e) => { e.preventDefault(); creer(); }}>
       <h2>{t(l, 'mbMonBadge')}</h2>
-      <label>{t(l, 'mbTonNom')}<input value={nom} maxLength={40} onChange={(e) => setNom(e.target.value)} placeholder="Marko" /></label>
+      <label>{t(l, 'mbTonNom')}<input value={nom} maxLength={40} autoComplete="username" onChange={(e) => { setNom(e.target.value); setMessage(''); }} placeholder="Marko" /></label>
       <label>{t(l, 'mbTesInitiales')}<input value={initiales} maxLength={5} onChange={(e) => setInitiales(e.target.value)} placeholder="MP" className="court" /></label>
+      <label>{t(l, 'rlMotJoueur')}<input type="password" autoComplete="new-password" value={mot} onChange={(e) => { setMot(e.target.value); setMessage(''); }} /></label>
+      <label>{t(l, 'rlMotConfirme')}<input type="password" autoComplete="new-password" value={mot2} onChange={(e) => { setMot2(e.target.value); setMessage(''); }} /></label>
+      <p className="note">{t(l, 'rlNomAide')}</p>
       <button className="btn" type="submit">{t(l, 'mbCreerBadge')}</button>
       {onRetour && <button className="btn discret" type="button" onClick={onRetour}>{t(l, 'crRetour')}</button>}
       {message && <p className="refus">{message}</p>}
@@ -56,24 +67,28 @@ export function FormCreerBadge({ onCree, onRetour }: { onCree: (id: string) => v
   );
 }
 
-/** Coller le lien de son badge (Comlink). */
-export function FormColleBadge({ onBadge, onRetour }: { onBadge: (j: Joueur) => void; onRetour?: () => void }) {
+/** Se connecter, sur le téléphone ou dans le Comlink : nom de joueur et mot de passe. */
+export function FormConnexion({ onBadge, onRetour }: { onBadge: (j: Joueur) => void; onRetour?: () => void }) {
   const l = useLangue();
-  const [saisie, setSaisie] = useState('');
+  const [nom, setNom] = useState('');
+  const [mot, setMot] = useState('');
   const [message, setMessage] = useState('');
   async function valider() {
-    const id = idBadgeDepuisLien(saisie);
-    const j = id ? await lireJoueurParId(id).catch(() => null) : null;
-    if (!j) { setMessage(t(l, 'rlBadgeInconnu')); return; }
-    onBadge(j);
+    const r = await connecterJoueur(nom, mot).catch(() => 'erreur' as const);
+    if (r === 'inconnu') setMessage(t(l, 'rlNomInconnu'));
+    else if (r === 'refuse') setMessage(t(l, 'rlMotRefuse'));
+    else if (r === 'erreur') setMessage(t(l, 'npRefusee'));
+    else onBadge(r);
   }
   return (
     <form className="nouveau-pj" onSubmit={(e) => { e.preventDefault(); valider(); }}>
-      <h2>{t(l, 'rlColleBadge')}</h2>
-      <label>{t(l, 'rlColleAide')}<input value={saisie} onChange={(e) => { setSaisie(e.target.value); setMessage(''); }} /></label>
+      <h2>{t(l, 'rlConnexion')}</h2>
+      <label>{t(l, 'mbTonNom')}<input value={nom} maxLength={40} autoComplete="username" onChange={(e) => { setNom(e.target.value); setMessage(''); }} /></label>
+      <label>{t(l, 'rlMotJoueur')}<input type="password" autoComplete="current-password" value={mot} onChange={(e) => { setMot(e.target.value); setMessage(''); }} /></label>
       <button className="btn" type="submit">{t(l, 'rlValider')}</button>
       {onRetour && <button className="btn discret" type="button" onClick={onRetour}>{t(l, 'crRetour')}</button>}
       {message && <p className="refus">{message}</p>}
+      <p className="note">{t(l, 'rlOubli')}</p>
     </form>
   );
 }

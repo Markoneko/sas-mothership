@@ -8,6 +8,8 @@ Chaque ligne vient d'un « Scenario » de `openspec/changes/mission-et-warden/sp
 3. **Choisir le mot de passe Warden** : ouvrir le Comlink SAS-dev → JE SUIS LE WARDEN → choisir le mot (6 caractères au moins), deux fois.
 4. **Réimporter les 3 fichiers** depuis le Comlink Warden (fichiers du projet, `sas-mothership/`) : `table-panique.json`, `tables-livre.json`, `catalogue-equipement.json`.
 
+**Changement du 20 déc., 17 h 30 (badge + mot de passe)** : dans la console Firebase, supprime la collection `joueurs` (les badges sans mot de passe) et, s'il y en a, les `personnages` de test, puis republie `firestore.rules` (nouvelle collection `noms`). Les lignes R6, R7, R12 à R17 ci-dessous sont remplacées par R30 à R36 (section 6).
+
 **Comment remplir** : `OK` ou `KO` dans *Résultat*, ce que tu as vu dans *Remarque*. Le reste en bas.
 
 ## 1. Warden
@@ -65,6 +67,18 @@ Chaque ligne vient d'un « Scenario » de `openspec/changes/mission-et-warden/sp
 | R28 | Nouvelle mission | NOUVELLE MISSION → elle apparaît dans la liste | | |
 | R29 | Badges | BADGES DES JOUEURS : le lien de chacun | | |
 
-## 6. Remarques libres
+## 6. Badge avec mot de passe (20 déc., 17 h 30)
 
-## 7. Classement par Claude
+| N° | Scénario | Comment tester | Résultat | Remarque |
+| --- | --- | --- | --- | --- |
+| R30 | Créer son badge | Téléphone → CRÉER MON BADGE → nom, initiales, mot de passe deux fois → MES PJ | | |
+| R31 | Nom déjà pris | Recrée un badge avec le même nom (même en minuscules) → « Ce nom de joueur est déjà pris » | | |
+| R32 | Connexion dans Miro | Comlink sur un navigateur sans rien → SE CONNECTER → ton nom et ton mot de passe → tes PJ de la mission | | |
+| R33 | Connexion sur un autre téléphone | Accueil → SE CONNECTER → tes PJ | | |
+| R34 | Mauvais mot de passe | → « Mot de passe refusé » ; nom inconnu → « Aucun joueur à ce nom » | | |
+| R35 | Pas de prétiré pour le joueur | Comlink joueur et téléphone : aucun bouton « + PJ PRÉTIRÉ » | | |
+| R36 | Prétiré et fiches côté Warden | Page Warden du téléphone → une mission → + PJ PRÉTIRÉ → le lien s'affiche ; touche un PJ → sa fiche s'ouvre, change ses PV → le joueur le voit | | |
+
+## 7. Remarques libres
+
+## 8. Classement par Claude

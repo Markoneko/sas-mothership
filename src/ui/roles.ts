@@ -2,7 +2,7 @@
 // gardés dans le navigateur. Même origine pour le téléphone et le Comlink (GitHub Pages) : un badge
 // retenu d'un côté l'est aussi de l'autre sur le même navigateur.
 import { useEffect, useState } from 'react';
-import { empreinteWarden, MOT_WARDEN_MIN } from '../core/mission';
+import { empreinte, MOT_WARDEN_MIN } from '../core/mission';
 import { creerConfigWarden, lireConfigWarden, type ConfigWarden } from '../data/mission';
 
 const CLE_BADGE = 'sas.badge';
@@ -35,7 +35,7 @@ export function useWarden() {
     try {
       const c = config ?? await lireConfigWarden();
       if (!c) return 'erreur';
-      const e = await empreinteWarden(mot, c.sel);
+      const e = await empreinte(mot, c.sel);
       if (e !== c.empreinte) return 'refuse';
       ecrire(CLE_WARDEN, e); setGarde(e); setConfig(c);
       return 'ok';
@@ -46,7 +46,7 @@ export function useWarden() {
     if (mot.trim().length < MOT_WARDEN_MIN) return 'court';
     try {
       const sel = crypto.randomUUID();
-      const c = { sel, empreinte: await empreinteWarden(mot, sel) };
+      const c = { sel, empreinte: await empreinte(mot, sel) };
       await creerConfigWarden(c);
       ecrire(CLE_WARDEN, c.empreinte); setGarde(c.empreinte); setConfig(c);
       return 'ok';

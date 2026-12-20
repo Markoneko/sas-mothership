@@ -5,12 +5,12 @@ import { Bandeau, BoutonLangue } from '../ui/Bandeau';
 import { t, useLangue, type CleTexte } from '../ui/langue';
 import { Creation } from '../ui/Creation';
 import { abonnements, usePJ } from '../ui/usePJ';
-import { lienBadge, lienTelephone, nomListe, recuperable } from '../core/mission';
+import { lienBadge, nomListe, recuperable } from '../core/mission';
 import { chargerCatalogue, type Visage } from '../core/portraits';
 import { firebaseConfigure } from '../data/firebase';
 import { lireJoueurParId, majPersonnage, rattacherPJ, suivreMesPJ, supprimerPJ, type Joueur, type ModifFiche, type Personnage } from '../data/mission';
 import { badgeRetenu, retenirBadge, useWarden } from '../ui/roles';
-import { FormCreerBadge, FormWarden } from '../ui/Roles';
+import { FormConnexion, FormCreerBadge, FormWarden } from '../ui/Roles';
 import { PageWarden } from '../ui/PageWarden';
 import '../ui/theme.css';
 import '../ui/comlink.css';
@@ -20,12 +20,11 @@ import '../ui/comlink.css';
 //   mobile.html?j=<joueur>  le badge : mes PJ (+ &pj=<perso> pour ouvrir la fiche de l'un d'eux)
 //   mobile.html?pj=<perso>  la fiche d'un PJ (lien privé) ; avec un badge retenu, ouverte dans ce badge
 //   mobile.html?w=1         mode Warden (option W de mission-et-warden)
-//   &nouveau=1 : créer un PJ ; &pretire=1 : créer un PJ prétiré ; ?prendre=<perso> : créer son badge pour prendre ce prétiré
+//   &nouveau=1 : créer un PJ ; ?prendre=<perso> : se connecter ou créer son badge pour prendre ce PJ prétiré (du Warden)
 const q = new URLSearchParams(location.search);
 const joueurId = q.get('j') ?? '';
 const persoId = q.get('pj') ?? '';
 const nouveau = q.has('nouveau');
-const pretireDemande = q.has('pretire');
 const prendre = q.get('prendre') ?? '';
 const modeWarden = q.has('w');
 
@@ -90,8 +89,7 @@ function Fiche({ visages, joueur, mesPJ }: { visages: Map<string, Visage>; joueu
     <main className="comlink-panel">
       <Bandeau p={p} mission={mission} membres={membres} pjs={joueur ? mesPJ : [p]}
         titrePJs={joueur ? `${t(l, 'mbMesPJ')} · ${joueur.nom} (${[...joueur.initiales].join('.')}.)` : t(l, 'mbPJ')} joueur={joueur}
-        onChoisirPJ={ouvrirPJ} onNouveauPJ={() => aller(joueur ? { j: joueur.id, nouveau: '1' } : {})}
-        onPretire={joueur ? () => aller({ j: joueur.id, pretire: '1' }) : undefined} />
+        onChoisirPJ={ouvrirPJ} onNouveauPJ={() => aller(joueur ? { j: joueur.id, nouveau: '1' } : {})} />
       {!joueur && !p.joueur && (
         <div className="actions">
           <p className="note">{t(l, 'rlPrendreBadge')}</p>
@@ -105,35 +103,23 @@ function Fiche({ visages, joueur, mesPJ }: { visages: Map<string, Visage>; joueu
   );
 }
 
-/** Le badge sans PJ ouvert : mes PJ, nouveau PJ, PJ prétiré, lien du badge. */
+/** Le badge sans PJ ouvert : mes PJ, nouveau PJ, lien du badge. */
 function Badge({ catalogue, joueur, mesPJ }: { catalogue: Visage[]; joueur: Joueur; mesPJ: Personnage[] }) {
   const l = useLangue();
-  const [pretireCree, setPretireCree] = useState('');
-  const creation = nouveau || (mesPJ.length === 0 && !pretireDemande);
+  const creation = nouveau || mesPJ.length === 0;
   return (
     <main className="comlink-panel">
       <EnTete sous={joueur.nom} />
-      {!creation && !pretireDemande && (
+      {!creation && (
         <div className="actions">
           <p className="note">{t(l, 'mbMesPJ')}</p>
           {mesPJ.map((x) => <button type="button" key={x.id} onClick={() => ouvrirPJ(x.id)}>{nomListe(x)}</button>)}
           <button type="button" className="btn" onClick={() => aller({ j: joueur.id, nouveau: '1' })}>{t(l, 'mbNouveauPJ')}</button>
-          <button type="button" className="btn discret" onClick={() => aller({ j: joueur.id, pretire: '1' })}>{t(l, 'rlPretire')}</button>
         </div>
       )}
       {creation && (
         <Creation catalogue={catalogue} joueur={joueur} onCree={ouvrirPJ}
           onAnnuler={mesPJ.length ? () => aller({ j: joueur.id }) : undefined} />
-      )}
-      {pretireDemande && !pretireCree && (
-        <Creation catalogue={catalogue} onCree={setPretireCree} onAnnuler={() => aller({ j: joueur.id })} />
-      )}
-      {pretireCree && (
-        <div className="lien">
-          <span className="note">{t(l, 'rlPretireLien')}</span>
-          <input readOnly value={lienTelephone(pretireCree, location.href)} onFocus={(e) => e.currentTarget.select()} />
-          <button type="button" className="btn discret" onClick={() => aller({ j: joueur.id })}>{t(l, 'crRetour')}</button>
-        </div>
       )}
       <CarteBadge joueur={joueur} />
       <a className="note" href="mobile.html?w=1">{t(l, 'rlModeWarden')}</a>
@@ -141,10 +127,10 @@ function Badge({ catalogue, joueur, mesPJ }: { catalogue: Visage[]; joueur: Joue
   );
 }
 
-/** Sans rien dans l'adresse : reprendre ou créer mon badge, ou le mode Warden. Tout PJ a un joueur (mission-et-warden). */
+/** Sans rien dans l'adresse : reprendre mon badge, me connecter (nom et mot de passe), créer mon badge, ou le mode Warden. */
 function Accueil() {
   const l = useLangue();
-  const [mode, setMode] = useState<'choix' | 'badge'>(prendre ? 'badge' : 'choix');
+  const [mode, setMode] = useState<'choix' | 'badge' | 'connexion'>(prendre ? 'connexion' : 'choix');
   const retenu = badgeRetenu();
   return (
     <main className="comlink-panel">
@@ -152,6 +138,7 @@ function Accueil() {
       {mode === 'choix' && (
         <div className="actions">
           {retenu && <button type="button" className="btn" onClick={() => aller({ j: retenu })}>{t(l, 'mbReprendre')}</button>}
+          <button type="button" className="btn" onClick={() => setMode('connexion')}>{t(l, 'rlConnexion')}</button>
           <button type="button" className="btn" onClick={() => setMode('badge')}>{t(l, 'mbCreerBadge')}</button>
           <button type="button" className="btn discret" onClick={() => aller({ w: '1' })}>{t(l, 'rlJeSuisWarden')}</button>
           <p className="note">{t(l, 'mbBadgeAide')}</p>
@@ -160,6 +147,13 @@ function Accueil() {
       {mode === 'badge' && (
         <FormCreerBadge onCree={(id) => { retenirBadge(id); aller(prendre ? { j: id, pj: prendre } : { j: id, nouveau: '1' }); }}
           onRetour={() => setMode('choix')} />
+      )}
+      {mode === 'connexion' && (
+        <>
+          <FormConnexion onBadge={(j) => { retenirBadge(j.id); aller(prendre ? { j: j.id, pj: prendre } : { j: j.id }); }}
+            onRetour={() => setMode('choix')} />
+          {prendre && <button type="button" className="btn discret" onClick={() => setMode('badge')}>{t(l, 'mbCreerBadge')}</button>}
+        </>
       )}
     </main>
   );

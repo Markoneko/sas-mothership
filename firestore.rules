@@ -13,6 +13,19 @@ service cloud.firestore {
       allow list, update, delete: if false;
     }
 
+    // Noms des joueurs : connexion par nom et mot de passe (décision de Marko, 20 déc.). Seule l'empreinte salée
+    // du mot est gardée ; un nom pris l'est pour toujours (le libérer = l'effacer depuis la console Firebase).
+    match /noms/{cle} {
+      allow get: if request.auth != null;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['joueur', 'empreinte', 'sel'])
+        && request.resource.data.joueur is string
+        && existsAfter(/databases/$(database)/documents/joueurs/$(request.resource.data.joueur))
+        && request.resource.data.empreinte is string && request.resource.data.empreinte.size() == 64
+        && request.resource.data.sel is string && request.resource.data.sel.size() <= 64;
+      allow list, update, delete: if false;
+    }
+
     // Missions (ex-équipages) : la liste des missions en cours sert à embarquer.
     // Créées et gérées par le Warden : l'écran cache ces gestes aux joueurs (mot de passe Warden, protection « table d'amis »).
     match /missions/{missionId} {

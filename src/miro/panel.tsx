@@ -15,12 +15,12 @@ import { etatMissionTableau, lienBadge, lienTelephone, nettoyerNom, pjsDuComlink
 import { chargerCatalogue, type Visage } from '../core/portraits';
 import { firebaseConfigure } from '../data/firebase';
 import {
-  creerMission, importerTablePanique, lireJoueurParId, majPersonnage, rattacherPJ, suivreMission, suivreMembres, suivreMissionsActives, suivreTablePanique, supprimerPJ,
+  creerMission, importerTablePanique, lireJoueurParId, majPersonnage, suivreMission, suivreMembres, suivreMissionsActives, suivreTablePanique, supprimerPJ,
   type Joueur, type ModifFiche, type Personnage,
 } from '../data/mission';
 import { dansMiro, missionDuTableau, lierMission, poserPion, surSelectionPion } from './pions';
 import { badgeRetenu, retenirBadge, useWarden } from '../ui/roles';
-import { FormColleBadge, FormCreerBadge, FormWarden } from '../ui/Roles';
+import { FormConnexion, FormCreerBadge, FormWarden } from '../ui/Roles';
 import { suivreTableau } from './synchro';
 import '../ui/theme.css';
 import '../ui/comlink.css';
@@ -84,19 +84,19 @@ function Memorial({ membres }: { membres: Personnage[] }) {
 /** Accueil du Comlink sans badge ni mode Warden (proposition mission-et-warden). */
 function AccueilComlink({ w, onBadge }: { w: ReturnType<typeof useWarden>; onBadge: (j: Joueur) => void }) {
   const l = useLangue();
-  const [mode, setMode] = useState<'choix' | 'colle' | 'creer' | 'warden'>('choix');
+  const [mode, setMode] = useState<'choix' | 'connexion' | 'creer' | 'warden'>('choix');
   return (
     <main className="comlink-panel">
       <header className="entete-simple"><h1>SAS//</h1><small>Comlink</small><BoutonLangue /></header>
       {mode === 'choix' && (
         <div className="actions">
-          <button type="button" className="btn" onClick={() => setMode('colle')}>{t(l, 'rlColleBadge')}</button>
+          <button type="button" className="btn" onClick={() => setMode('connexion')}>{t(l, 'rlConnexion')}</button>
           <button type="button" className="btn" onClick={() => setMode('creer')}>{t(l, 'mbCreerBadge')}</button>
           <button type="button" className="btn discret" onClick={() => setMode('warden')}>{t(l, 'rlJeSuisWarden')}</button>
           <p className="note">{t(l, 'mbBadgeAide')}</p>
         </div>
       )}
-      {mode === 'colle' && <FormColleBadge onBadge={onBadge} onRetour={() => setMode('choix')} />}
+      {mode === 'connexion' && <FormConnexion onBadge={onBadge} onRetour={() => setMode('choix')} />}
       {mode === 'creer' && <FormCreerBadge onCree={(id) => lireJoueurParId(id).then((j) => j && onBadge(j))} onRetour={() => setMode('choix')} />}
       {mode === 'warden' && <FormWarden w={w} onRetour={() => setMode('choix')} />}
     </main>
@@ -105,7 +105,7 @@ function AccueilComlink({ w, onBadge }: { w: ReturnType<typeof useWarden>; onBad
 
 /**
  * Comlink (capacité « comlink ») : sans badge ni mode Warden, l'accueil ; un joueur voit ses PJ de la mission
- * du tableau et les prétirés à prendre ; le Warden voit toute la mission, la gère et importe les tables.
+ * du tableau ; le Warden voit toute la mission, la gère et importe les tables.
  */
 function Comlink() {
   const l = useLangue();
@@ -278,12 +278,6 @@ function ComlinkMission({ w, joueur, onChangerBadge }: { w: ReturnType<typeof us
     setId(nouveau);
   }
 
-  async function prendre() {
-    if (!pAffiche || !joueur) return;
-    const r = await rattacherPJ(pAffiche.id, joueur.id).catch(() => 'erreur');
-    setMessage(r === 'ok' ? t(l, 'rlPris', { n: pAffiche.nom }) : t(l, 'mbModifRefusee'));
-  }
-
   return (
     <main className="comlink-panel">
       <Bandeau p={creation ? null : pAffiche} mission={pAffiche && !creation ? mission : (missionTableau ?? null)}
@@ -291,7 +285,7 @@ function ComlinkMission({ w, joueur, onChangerBadge }: { w: ReturnType<typeof us
         joueur={warden ? null : joueur}
         warden={warden} onChoisirPJ={(x) => { setCreation(null); setId(x); }}
         onNouveauPJ={peutCreer && joueur && !warden ? () => setCreation('pj') : undefined}
-        onPretire={peutCreer ? () => setCreation('pretire') : undefined} />
+        onPretire={peutCreer && warden ? () => setCreation('pretire') : undefined} />
       {!miroOk && <p className="note">{t(l, 'wdHorsMiro')}</p>}
 
       {creation && (
@@ -302,7 +296,7 @@ function ComlinkMission({ w, joueur, onChangerBadge }: { w: ReturnType<typeof us
       {!creation && peutCreer && liste.length === 0 && (
         <>
           {joueur && !warden && <button className="btn" onClick={() => setCreation('pj')} disabled={!visages.size}>{t(l, 'mbNouveauPJ')}</button>}
-          <button className="btn discret" onClick={() => setCreation('pretire')} disabled={!visages.size}>{t(l, 'rlPretire')}</button>
+          {warden && <button className="btn discret" onClick={() => setCreation('pretire')} disabled={!visages.size}>{t(l, 'rlPretire')}</button>}
           <p className="note">{t(l, 'wdAussiTelephone')}</p>
         </>
       )}
@@ -314,7 +308,6 @@ function ComlinkMission({ w, joueur, onChangerBadge }: { w: ReturnType<typeof us
         <>
           <FicheComplete f={pAffiche} table={tablePanique} portrait={v?.images[pAffiche.etat]} glisser onModif={changer}
             onSupprimer={aMoi ? () => supprimerPJ(pAffiche.id).then(() => { setId(''); setMessage(t(l, 'wdSupprime', { n: pAffiche.nom })); }) : undefined} />
-          {pretire && joueur && !warden && <button className="btn" onClick={prendre}>{t(l, 'rlPrendre')}</button>}
           <button className="btn discret" onClick={() => poser()}>{t(l, 'wdPoser')}</button>
           <div className="lien">
             <span className="note">{pretire ? t(l, 'rlPretireLien') : `${t(l, 'mbPJ')} · ${pAffiche.nom}`}</span>
