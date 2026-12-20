@@ -13,9 +13,9 @@ Ajoute une ligne dès qu'un nouveau terme apparaît dans une discussion ou une s
 | Mission | Groupe de PJ qui jouent ensemble, sur un tableau Miro (une seule par tableau) ou autour d'une table. Créée par le Warden ; on y embarque un PJ en la choisissant dans la liste des missions en cours. Le Warden la **termine** : ses PJ vivants redeviennent libres. Remplace « équipage » depuis le 20 déc. 2026 | `mission` (`missions/{id}`) |
 | Équipage | (Plus tard) Le vaisseau et ses postes, au sens du jeu. Jusqu'au 20 déc. 2026, nom de ce qui s'appelle maintenant « mission » | — |
 | Joueur | La personne qui joue ; se crée une fois (nom, initiales) sur le téléphone ou dans le Comlink et possède ses PJ. Tout PJ a un joueur, sauf un prétiré pas encore pris | `joueur` (`joueurs/{id}`) |
-| Badge | Lien personnel du joueur (`mobile.html?j=…`) qui ouvre tous ses PJ, sur n'importe quel appareil | `badge` |
+| Badge | Le compte du joueur : nom de joueur (unique) et mot de passe, qui ouvrent tous ses PJ partout (téléphone et Miro). Son lien (`mobile.html?j=…`) reste valable en secours, le Warden le retrouve | `badge` (`noms/{clé}`) |
 | PJ libre / embarqué | Un PJ sans mission est libre ; il embarque dans une mission en cours, et peut la quitter | `mission` vide ou non |
-| PJ prétiré | PJ créé sans joueur (par le Warden ou un joueur) pour être donné : le premier joueur qui ouvre son lien avec son badge le prend | `joueur` vide |
+| PJ prétiré | PJ créé sans joueur par le Warden, pour être donné : le premier joueur qui ouvre son lien avec son badge le prend | `joueur` vide |
 | Bandeau | Le haut de chaque écran : `SAS// Nom du PJ // Mission ▾`, même forme partout ; un clic ouvre son menu | `Bandeau` |
 | Code d'équipage | (Abandonné le 7 déc. 2026) 6 lettres pour rejoindre un équipage, remplacées par la liste des équipages actifs | — |
 | Initiales du joueur | 1 à 3 lettres affichées « M.P. » après le nom du PJ dans la liste des membres | `joueur` |
@@ -47,7 +47,7 @@ Ajoute une ligne dès qu'un nouveau terme apparaît dans une discussion ou une s
 | --- | --- | --- |
 | Tableau | Le board Miro où se joue la partie | `board` |
 | Pion | La représentation d'un PJ sur le tableau par son portrait ; le sélectionner l'affiche dans le Comlink | `pion` (`src/miro/pions.ts`) |
-| Comlink | Le panneau SAS// ouvert dans Miro. **Comlink joueur** (badge collé une fois) : ses PJ de la mission et les prétirés à prendre. **Comlink Warden** (mot de passe Warden) : toute la mission, sa gestion, les imports | `panel` (`app/panel.html`) |
+| Comlink | Le panneau SAS// ouvert dans Miro. **Comlink joueur** (connexion par nom et mot de passe) : ses PJ de la mission. **Comlink Warden** (mot de passe Warden) : toute la mission, sa gestion, les prétirés, les imports | `panel` (`app/panel.html`) |
 | ZONE DE JEU | Frame du tableau où chaque jet est posté, visible de toute la table | `playZone` |
 | SAS | L'app Miro de jeu, installée sur la team du groupe, branchée sur la version publiée | — |
 | SAS-dev | L'app Miro de test, branchée sur `/dev/`, pour essayer une version avant de la publier | — |
@@ -60,7 +60,7 @@ Ajoute une ligne dès qu'un nouveau terme apparaît dans une discussion ou une s
 | Lien privé | Adresse de la fiche téléphone d'un PJ (`mobile.html?pj=…`), valable même si le PJ change d'équipage, aussi affichée en QR code dans le Comlink ; qui l'a peut modifier ce PJ | `lienTelephone` |
 | Signal perdu | Message affiché quand un lien privé ne mène à aucun personnage | — |
 | Mode Comlink | Fiche synchronisée : ce qui change sur le téléphone se voit dans Miro, et inversement ; les jets peuvent apparaître dans la ZONE DE JEU (option) | `mode: 'comlink'` |
-| Page Warden | Le mode Warden sur le téléphone ou la tablette (`mobile.html?w=1`) : missions en cours, vue d'ensemble des PJ, badges, terminer | `PageWarden` |
+| Page Warden | Le mode Warden sur le téléphone ou la tablette (`mobile.html?w=1`) : missions en cours, vue d'ensemble, fiche de chaque PJ (modifiable), prétirés, badges, terminer | `PageWarden` |
 | Mode Hors réseau | Bouton « Off grid » : la fiche vit seule sur le téléphone, sans connexion, pour jouer autour d'une table | `mode: 'offgrid'` |
 
 ## Visuels

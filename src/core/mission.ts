@@ -112,17 +112,26 @@ export function idBadgeDepuisLien(colle: string): string | null {
 
 /** Longueur minimale du mot de passe Warden. */
 export const MOT_WARDEN_MIN = 6;
+/** Longueur minimale du mot de passe d'un joueur (décision de Marko, 20 déc. : badge + mot de passe). */
+export const MOT_JOUEUR_MIN = 4;
 
-/** Empreinte SHA-256 (hexadécimal) du mot de passe Warden salé : seule l'empreinte est gardée, jamais le mot. */
-export async function empreinteWarden(mot: string, sel: string): Promise<string> {
+/**
+ * Clé du nom de joueur, pour la connexion : sans majuscules, accents ni ponctuation (« Marko P. » → « marko-p »).
+ * Deux joueurs ne peuvent pas avoir la même clé.
+ */
+export const cleNomJoueur = (nom: string): string =>
+  nettoyerNom(nom).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+/** Empreinte SHA-256 (hexadécimal) d'un mot de passe salé (Warden ou joueur) : seule l'empreinte est gardée, jamais le mot. */
+export async function empreinte(mot: string, sel: string): Promise<string> {
   const octets = new TextEncoder().encode(`${sel}:${mot.trim()}`);
   const h = await crypto.subtle.digest('SHA-256', octets);
   return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-/** PJ montrés dans le Comlink : tous pour le Warden ; pour un joueur, les siens et les prétirés encore à prendre. */
+/** PJ montrés dans le Comlink : tous pour le Warden ; pour un joueur, les siens seulement. */
 export function pjsDuComlink<T extends { joueur: string; supprime?: boolean }>(pjs: T[], joueurId: string, warden: boolean): T[] {
-  return visibles(pjs).filter((p) => warden || (!!joueurId && (p.joueur === joueurId || p.joueur === '')));
+  return visibles(pjs).filter((p) => warden || (!!joueurId && p.joueur === joueurId));
 }
 
 /** Un PJ prétiré (sans joueur) revient au premier badge qui l'ouvre. */

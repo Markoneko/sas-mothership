@@ -30,9 +30,16 @@ Seul le Comlink Warden SHALL proposer : créer, renommer, terminer et réactiver
 - **WHEN** un joueur ouvre le Comlink avec son badge
 - **THEN** il ne voit ni les imports, ni les badges des autres, ni les gestes sur la mission
 
+### Requirement: Fiches des PJ
+Le Warden SHALL pouvoir ouvrir et modifier la fiche de chaque PJ de la mission, dans le Comlink Warden et sur la page Warden du téléphone.
+
+#### Scenario: Sur le téléphone
+- **WHEN** le Warden touche « Cpl. Davis » sur la page Warden
+- **THEN** la fiche de Cpl. Davis s'ouvre et il peut changer ses PV
+
 ### Requirement: PJ prétiré
-Le Warden et les joueurs SHALL pouvoir créer un PJ sans joueur (« + PJ PRÉTIRÉ »), sur le téléphone ou dans le Comlink ; créé dans le Comlink, il MUST embarquer dans la mission du tableau. Le premier joueur qui ouvre son lien avec son badge MUST le récupérer dans ses PJ.
+Seul le Warden SHALL pouvoir créer un PJ sans joueur (« + PJ PRÉTIRÉ »), dans le Comlink Warden ou sur la page Warden du téléphone ; il MUST embarquer dans la mission. Le premier joueur qui ouvre son lien avec son badge MUST le récupérer dans ses PJ.
 
 #### Scenario: One-shot
-- **WHEN** A. crée le prétiré « Sgt. Okafor » et envoie son lien à B., qui l'ouvre sur son téléphone avec son badge
+- **WHEN** le Warden crée le prétiré « Sgt. Okafor » et envoie son lien à B., qui l'ouvre sur son téléphone avec son badge
 - **THEN** « Sgt. Okafor » apparaît dans les PJ de B., et un troisième joueur qui ouvre le lien le voit sans le récupérer

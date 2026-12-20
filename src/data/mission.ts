@@ -1,5 +1,6 @@
 // Missions et personnages dans Firestore (capacités « mission » et « donnees-partie »).
 //   joueurs/{id}      : nom, initiales, cree (l'identifiant est le badge)
+//   noms/{clé du nom} : { joueur, empreinte, sel } pour se connecter par nom et mot de passe
 //   missions/{id}     : nom, statut (actif | archive), cree
 //   personnages/{id}  : la fiche, avec `joueur` ('' : PJ prétiré) et `mission` ('' : libre)
 //   tables/panique    : { entrees } la table de panique de toute la table
@@ -10,7 +11,7 @@ import {
   writeBatch, type Unsubscribe,
 } from 'firebase/firestore';
 import { normaliserFiche, nouvelleFiche, type Fiche } from '../core/fiche';
-import { nettoyerNom, normaliserInitiale, visageLibre, visibles, type Mission, type Reservation } from '../core/mission';
+import { cleNomJoueur, empreinte, nettoyerNom, normaliserInitiale, visageLibre, visibles, type Mission, type Reservation } from '../core/mission';
 import { validerTable, type TablePanique } from '../core/panique';
 import { base } from './firebase';
 
@@ -122,11 +123,34 @@ const lireJoueur = (id: string, d: Record<string, unknown>): Joueur => ({
   id, nom: typeof d.nom === 'string' ? d.nom : '', initiales: typeof d.initiales === 'string' ? d.initiales : '',
 });
 
-/** Crée le badge d'un joueur ; renvoie son identifiant (le badge). */
-export async function creerJoueur(nom: string, initiales: string): Promise<string> {
-  const ref = doc(collection(await base(), 'joueurs'));
-  await setDoc(ref, { nom: nettoyerNom(nom), initiales: normaliserInitiale(initiales), cree: serverTimestamp() });
-  return ref.id;
+/**
+ * Crée le badge d'un joueur avec son mot de passe ; renvoie son identifiant (le badge), ou 'pris' si un joueur
+ * porte déjà ce nom. `noms/{clé}` garde l'empreinte du mot de passe pour se connecter partout (décision du 20 déc.).
+ */
+export async function creerJoueur(nom: string, initiales: string, mot: string): Promise<string | 'pris'> {
+  const db = await base();
+  const cle = cleNomJoueur(nom);
+  const ref = doc(collection(db, 'joueurs'));
+  const sel = crypto.randomUUID();
+  const e = await empreinte(mot, sel);
+  return runTransaction(db, async (t) => {
+    const n = doc(db, 'noms', cle);
+    if ((await t.get(n)).exists()) return 'pris' as const;
+    t.set(ref, { nom: nettoyerNom(nom), initiales: normaliserInitiale(initiales), cree: serverTimestamp() });
+    t.set(n, { joueur: ref.id, empreinte: e, sel });
+    return ref.id;
+  });
+}
+
+/** Connexion d'un joueur par son nom et son mot de passe : son badge, ou la raison du refus. */
+export async function connecterJoueur(nom: string, mot: string): Promise<Joueur | 'inconnu' | 'refuse'> {
+  const cle = cleNomJoueur(nom);
+  if (!cle) return 'inconnu';
+  const db = await base();
+  const d = (await getDoc(doc(db, 'noms', cle))).data();
+  if (!d || typeof d.joueur !== 'string' || typeof d.sel !== 'string') return 'inconnu';
+  if ((await empreinte(mot, d.sel)) !== d.empreinte) return 'refuse';
+  return (await lireJoueurParId(d.joueur)) ?? 'inconnu';
 }
 
 export async function lireJoueurParId(id: string): Promise<Joueur | null> {

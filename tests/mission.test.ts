@@ -112,19 +112,24 @@ describe('rôles (mission-et-warden)', () => {
     expect(m.idBadgeDepuisLien('bonjour')).toBeNull();
   });
   it('Mot de passe Warden : même mot, même empreinte ; autre mot ou autre sel, autre empreinte', async () => {
-    const a = await m.empreinteWarden('Ypsilon14', 'sel1');
+    const a = await m.empreinte('Ypsilon14', 'sel1');
     expect(a).toMatch(/^[0-9a-f]{64}$/);
-    expect(await m.empreinteWarden(' Ypsilon14 ', 'sel1')).toBe(a);
-    expect(await m.empreinteWarden('ypsilon14', 'sel1')).not.toBe(a);
-    expect(await m.empreinteWarden('Ypsilon14', 'sel2')).not.toBe(a);
+    expect(await m.empreinte(' Ypsilon14 ', 'sel1')).toBe(a);
+    expect(await m.empreinte('ypsilon14', 'sel1')).not.toBe(a);
+    expect(await m.empreinte('Ypsilon14', 'sel2')).not.toBe(a);
   });
   const pjs = [
     { id: 'a', joueur: 'A' }, { id: 'b', joueur: 'B' }, { id: 'pre', joueur: '' }, { id: 'sup', joueur: 'A', supprime: true },
   ];
-  it('Comlink joueur : ses PJ et les prétirés ; Warden : tous ; sans badge : rien', () => {
-    expect(m.pjsDuComlink(pjs, 'A', false).map((p) => p.id)).toEqual(['a', 'pre']);
+  it('Comlink joueur : ses PJ seulement ; Warden : tous ; sans badge : rien', () => {
+    expect(m.pjsDuComlink(pjs, 'A', false).map((p) => p.id)).toEqual(['a']);
     expect(m.pjsDuComlink(pjs, '', true).map((p) => p.id)).toEqual(['a', 'b', 'pre']);
     expect(m.pjsDuComlink(pjs, '', false)).toEqual([]);
+  });
+  it('Nom de joueur : même clé malgré majuscules, accents et espaces', () => {
+    expect(m.cleNomJoueur('  Marko  P. ')).toBe('marko-p');
+    expect(m.cleNomJoueur('Éloïse')).toBe(m.cleNomJoueur('eloise'));
+    expect(m.cleNomJoueur('!!')).toBe('');
   });
   it('PJ prétiré : récupérable par un badge, une seule fois', () => {
     expect(m.recuperable({ joueur: '' }, 'A')).toBe(true);

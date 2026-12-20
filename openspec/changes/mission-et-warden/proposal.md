@@ -8,9 +8,9 @@ Backlog n° 59. Les recettes du 15 déc. (interface-anglaise R5 et remarques, de
 
 - **Mission** (nouveau mot, idée de Marko, Q4) : le groupe de PJ qui jouent ensemble, sur un tableau Miro ou autour d'une table. C'est ce que l'appli appelait « équipage » : on ne fait que le renommer à l'écran. Une mission par tableau Miro. L'**équipage** au sens du jeu (vaisseau, postes, contrat) devient une idée pour plus tard (backlog n° 61).
 - **Warden reconnu par un mot de passe Warden** (Q7, décidé le 20 déc. avec le schéma https://claude.ai/artifact/BeDwVLrPvJbzCyMCipZX1Y, à la place du lien Warden) : un seul mot de passe, choisi une fois par Marko après la remise à zéro de la base, et non modifiable depuis l'appli. « JE SUIS LE WARDEN » + mot de passe, une fois par appareil : le navigateur s'en souvient et le Comlink devient le **Comlink Warden**. Sans lui, c'est un **Comlink joueur**. Personne ne crée de mission sans le mot de passe.
-- **Comlink joueur** (Q2) : le joueur colle son badge une fois, ou **crée son badge dans le Comlink** (demande de Marko, 20 déc.) ; il voit **ses** PJ de la mission, leur fiche, leur pion, leur lien téléphone, IN MEMORIAM. Plus d'imports, de badges des autres, de gestion de la mission, ni de suppression des PJ des autres.
+- **Comlink joueur** (Q2) : le joueur **se connecte (nom + mot de passe)** ou **crée son badge dans le Comlink** (décisions du 20 déc.) ; il voit **ses** PJ de la mission, leur fiche, leur pion, leur lien téléphone, IN MEMORIAM. Plus d'imports, de badges des autres, de gestion de la mission, ni de suppression des PJ des autres.
 - **Comlink Warden** : tous les PJ de la mission, créer / renommer / terminer / réactiver la mission, les 3 imports (table de panique, tables du livre, catalogue), les badges des joueurs.
-- **Un PJ a toujours un joueur** (Q1, Q3 b) : plus de « PJ sans badge » sur le téléphone. Le Warden **et les joueurs** (demande de Marko, 20 déc.) peuvent créer un **PJ prétiré**, sans joueur, sur le téléphone ou dans le Comlink ; le premier joueur qui ouvre son lien avec son badge le récupère tout seul. La fiche d'un PJ propose toujours « + NOUVEAU PJ ».
+- **Un PJ a toujours un joueur** (Q1, Q3 b) : plus de « PJ sans badge » sur le téléphone. Le **Warden** (décision du 20 déc., 17 h 30) peut créer un **PJ prétiré**, sans joueur, sur le téléphone ou dans le Comlink ; le premier joueur qui ouvre son lien avec son badge le récupère tout seul. La fiche d'un PJ propose toujours « + NOUVEAU PJ ».
 - **Comlink = PJ de la mission du tableau** (Q4) : la liste à part des « PJ du tableau » disparaît. Un PJ créé dans le Comlink embarque tout seul dans la mission.
 - **Une seule table de panique** pour toute la table (Q6), importée une fois par le Warden comme les tables du livre. Les PJ libres l'ont aussi.
 - **Tableau débloqué** : un tableau dont la mission n'existe plus propose de nouveau « CRÉER LA MISSION ».
@@ -39,6 +39,14 @@ Hors périmètre (Q10) : PWA (n° 54), page Warden hors Miro et mode TTRPG (n° 
 2. « TERMINER LA MISSION » : oui.
 3. Réglé par le mot de passe Warden.
 4. Options W et N prises. « go » le 20 déc. à 10 h 50.
+
+## Décisions de Marko (20 déc. 2026, 17 h 30, pendant la recette)
+
+Plus simple : **chaque joueur se crée un badge avec un mot de passe**.
+1. Connexion du joueur par **nom de joueur (unique) + mot de passe**, la même dans Miro et sur le téléphone ; l'appareil s'en souvient. Plus besoin de coller le lien du badge (il reste valable en secours, le Warden le retrouve).
+2. Le joueur crée ses PJ et les embarque dans une mission ; il **ne crée ni mission ni PJ prétiré**.
+3. Le **Warden seul** crée les missions et les PJ prétirés, voit qui participe et **ouvre et modifie** les fiches (Comlink et page Warden du téléphone).
+4. Mort : inchangée. Badges existants : supprimés (base de test).
 
 ## Capabilities
 

@@ -1,15 +1,18 @@
 import { useEffect, useState } from 'react';
-import { confirmationFin, lienBadge, nettoyerNom, nomListe, type Mission } from '../core/mission';
+import { confirmationFin, lienBadge, lienTelephone, nettoyerNom, nomListe, type Mission } from '../core/mission';
 import {
-  creerMission, lireJoueurParId, suivreMembres, suivreMissionsActives, terminerMission,
+  creerMission, lireJoueurParId, majPersonnage, suivreMembres, supprimerPJ, suivreMissionsActives, terminerMission,
   type Joueur, type Personnage,
 } from '../data/mission';
-import { abonnements } from './usePJ';
+import { abonnements, usePJ } from './usePJ';
+import { FicheComplete } from './FicheComplete';
+import { Creation } from './Creation';
+import { chargerCatalogue, type Visage } from '../core/portraits';
 import { t, useLangue } from './langue';
 
 /**
  * Page Warden hors Miro (option W de mission-et-warden) : missions en cours, nouvelle mission,
- * vue d'ensemble des PJ d'une mission (PV, stress, panique, en lecture), badges des joueurs, terminer la mission.
+ * vue d'ensemble des PJ d'une mission (PV, stress, panique), fiche de chaque PJ (modifiable), PJ prétiré, badges, terminer la mission.
  */
 export function PageWarden() {
   const l = useLangue();
@@ -49,8 +52,35 @@ export function PageWarden() {
   );
 }
 
+/** Fiche d'un PJ ouverte par le Warden : il peut la modifier, comme dans le Comlink (décision de Marko, 20 déc.). */
+function FichePJ({ id, onRetour }: { id: string; onRetour: () => void }) {
+  const l = useLangue();
+  const { p, table } = usePJ(id);
+  const [visages, setVisages] = useState<Map<string, Visage>>(new Map());
+  useEffect(() => { chargerCatalogue().then((c) => setVisages(new Map(c.visages.map((v) => [v.id, v])))).catch(() => undefined); }, []);
+  if (!p) return <p className="note">{t(l, 'mbConnexion')}</p>;
+  return (
+    <section>
+      <button type="button" className="btn discret" onClick={onRetour}>{t(l, 'crRetour')}</button>
+      <FicheComplete f={p} table={table} portrait={visages.get(p.visage)?.images[p.etat]}
+        onModif={(modif) => { majPersonnage(p.id, modif).catch(() => undefined); }}
+        onSupprimer={() => supprimerPJ(p.id).then(onRetour)} />
+      {!p.joueur && (
+        <div className="lien">
+          <span className="note">{t(l, 'rlPretireLien')}</span>
+          <input readOnly value={lienTelephone(p.id, location.href)} onFocus={(e) => e.currentTarget.select()} />
+        </div>
+      )}
+    </section>
+  );
+}
+
 function VueMission({ m, onFin }: { m: Mission; onFin: () => void }) {
   const l = useLangue();
+  const [ouvert, setOuvert] = useState('');
+  const [pretire, setPretire] = useState(false);
+  const [catalogue, setCatalogue] = useState<Visage[]>([]);
+  useEffect(() => { if (pretire) chargerCatalogue().then((c) => setCatalogue(c.visages)).catch(() => undefined); }, [pretire]);
   const [pjs, setPjs] = useState<Personnage[]>([]);
   const [joueurs, setJoueurs] = useState<Joueur[]>([]);
   const [saisie, setSaisie] = useState('');
@@ -75,12 +105,17 @@ function VueMission({ m, onFin }: { m: Mission; onFin: () => void }) {
     onFin();
   }
 
+  if (ouvert) return <FichePJ id={ouvert} onRetour={() => setOuvert('')} />;
+  if (pretire) return (
+    <Creation catalogue={catalogue} mission={m.id} onCree={(id) => { setPretire(false); setOuvert(id); }} onAnnuler={() => setPretire(false)} />
+  );
+
   return (
     <section>
       <h2>{t(l, 'rlVueEnsemble')} · {m.nom.toUpperCase()}</h2>
       <ul className="membres vue-ensemble">
         {pjs.map((p) => (
-          <li key={p.id} className={p.mort ? 'mort' : p.etat === 'panique' ? 'panique' : ''}>
+          <li key={p.id} className={p.mort ? 'mort' : p.etat === 'panique' ? 'panique' : ''} onClick={() => setOuvert(p.id)} role="button" tabIndex={0}>
             <b>{nomListe(p)}</b> {p.initiale && `(${[...p.initiale].join('.')}.)`}
             <small> · {p.mort ? t(l, 'rlMort') : t(l, 'rlEtatPJ', { pv: p.pv, max: p.pvMax, s: p.stress })}{p.etat === 'panique' && !p.mort ? ` · ${t(l, 'rlPanique')}` : ''}</small>
           </li>
@@ -97,6 +132,8 @@ function VueMission({ m, onFin }: { m: Mission; onFin: () => void }) {
           ))}
         </details>
       )}
+      <p className="note">{t(l, 'rlToucherPJ')}</p>
+      <button type="button" className="btn discret" onClick={() => setPretire(true)}>{t(l, 'rlPretire')}</button>
       {!fin && <button type="button" className="btn discret" onClick={() => setFin(true)}>{t(l, 'rlTerminer')}</button>}
       {fin && (
         <form className="action" onSubmit={(e) => { e.preventDefault(); terminer(); }}>
