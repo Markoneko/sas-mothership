@@ -48,6 +48,10 @@ Plus simple : **chaque joueur se crée un badge avec un mot de passe**.
 3. Le **Warden seul** crée les missions et les PJ prétirés, voit qui participe et **ouvre et modifie** les fiches (Comlink et page Warden du téléphone).
 4. Mort : inchangée. Badges existants : supprimés (base de test).
 
+## Décision de Marko (20 déc. 2026, 17 h 45)
+
+Encore plus simple : **le badge, c'est le pseudo, sans mot de passe**. Le joueur crée son badge avec son seul pseudo (unique, ses initiales en sont tirées) et le retrouve partout en tapant ce pseudo (« J'AI DÉJÀ UN BADGE »). Le mot de passe Warden reste.
+
 ## Capabilities
 
 ### New Capabilities

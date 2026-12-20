@@ -13,7 +13,7 @@ Ajoute une ligne dès qu'un nouveau terme apparaît dans une discussion ou une s
 | Mission | Groupe de PJ qui jouent ensemble, sur un tableau Miro (une seule par tableau) ou autour d'une table. Créée par le Warden ; on y embarque un PJ en la choisissant dans la liste des missions en cours. Le Warden la **termine** : ses PJ vivants redeviennent libres. Remplace « équipage » depuis le 20 déc. 2026 | `mission` (`missions/{id}`) |
 | Équipage | (Plus tard) Le vaisseau et ses postes, au sens du jeu. Jusqu'au 20 déc. 2026, nom de ce qui s'appelle maintenant « mission » | — |
 | Joueur | La personne qui joue ; se crée une fois (nom, initiales) sur le téléphone ou dans le Comlink et possède ses PJ. Tout PJ a un joueur, sauf un prétiré pas encore pris | `joueur` (`joueurs/{id}`) |
-| Badge | Le compte du joueur : nom de joueur (unique) et mot de passe, qui ouvrent tous ses PJ partout (téléphone et Miro). Son lien (`mobile.html?j=…`) reste valable en secours, le Warden le retrouve | `badge` (`noms/{clé}`) |
+| Badge | Le compte du joueur : son pseudo (unique, sans mot de passe), qui ouvre tous ses PJ partout (téléphone et Miro). Son lien (`mobile.html?j=…`) marche aussi | `badge` (`noms/{clé}`) |
 | PJ libre / embarqué | Un PJ sans mission est libre ; il embarque dans une mission en cours, et peut la quitter | `mission` vide ou non |
 | PJ prétiré | PJ créé sans joueur par le Warden, pour être donné : le premier joueur qui ouvre son lien avec son badge le prend | `joueur` vide |
 | Bandeau | Le haut de chaque écran : `SAS// Nom du PJ // Mission ▾`, même forme partout ; un clic ouvre son menu | `Bandeau` |
@@ -47,7 +47,7 @@ Ajoute une ligne dès qu'un nouveau terme apparaît dans une discussion ou une s
 | --- | --- | --- |
 | Tableau | Le board Miro où se joue la partie | `board` |
 | Pion | La représentation d'un PJ sur le tableau par son portrait ; le sélectionner l'affiche dans le Comlink | `pion` (`src/miro/pions.ts`) |
-| Comlink | Le panneau SAS// ouvert dans Miro. **Comlink joueur** (connexion par nom et mot de passe) : ses PJ de la mission. **Comlink Warden** (mot de passe Warden) : toute la mission, sa gestion, les prétirés, les imports | `panel` (`app/panel.html`) |
+| Comlink | Le panneau SAS// ouvert dans Miro. **Comlink joueur** (pseudo tapé une fois) : ses PJ de la mission. **Comlink Warden** (mot de passe Warden) : toute la mission, sa gestion, les prétirés, les imports | `panel` (`app/panel.html`) |
 | ZONE DE JEU | Frame du tableau où chaque jet est posté, visible de toute la table | `playZone` |
 | SAS | L'app Miro de jeu, installée sur la team du groupe, branchée sur la version publiée | — |
 | SAS-dev | L'app Miro de test, branchée sur `/dev/`, pour essayer une version avant de la publier | — |
