@@ -1,4 +1,4 @@
-## MODIFIED Requirements
+## ADDED Requirements
 
 ### Requirement: PJ toujours à un joueur
 Tout PJ créé par un joueur MUST appartenir à son badge. Le téléphone SHALL ne plus proposer « PJ SANS BADGE ». La fiche d'un PJ ouverte sur le téléphone SHALL toujours proposer « + NOUVEAU PJ » (vers le badge retenu, ou la création d'un badge).
