@@ -18,6 +18,7 @@ Chaque ligne vient d'un « Scenario » de `openspec/changes/mission-et-warden/sp
 | R2 | Autre appareil | Sur un autre ordinateur (ou navigateur privé), Comlink → JE SUIS LE WARDEN → bon mot : Comlink Warden ; il s'en souvient à la réouverture | | |
 | R3 | Mauvais mot | Un autre mot → « Mot de passe refusé » | | |
 | R4 | Créer la mission | Comlink Warden d'un ancien tableau : le formulaire « MISSION DU TABLEAU : AUCUNE » est là (tableau débloqué) → crée « Another Bug Hunt » | | |
+| R4b | Relier une mission du téléphone | Mission créée sur la page Warden du téléphone : Comlink Warden d'un tableau sans mission → RELIER UNE MISSION EN COURS À CE TABLEAU → touche-la : ses PJ apparaissent | | Ajouté le 20 déc. (blocage de Marko) |
 | R5 | Quitter le mode Warden | En bas, QUITTER LE MODE WARDEN → l'accueil du Comlink revient | | |
 
 ## 2. Comlink joueur

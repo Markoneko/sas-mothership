@@ -15,7 +15,7 @@ import { etatMissionTableau, lienBadge, lienTelephone, nettoyerNom, pjsDuComlink
 import { chargerCatalogue, type Visage } from '../core/portraits';
 import { firebaseConfigure } from '../data/firebase';
 import {
-  creerMission, importerTablePanique, lireJoueurParId, majPersonnage, rattacherPJ, suivreMission, suivreMembres, suivreTablePanique, supprimerPJ,
+  creerMission, importerTablePanique, lireJoueurParId, majPersonnage, rattacherPJ, suivreMission, suivreMembres, suivreMissionsActives, suivreTablePanique, supprimerPJ,
   type Joueur, type ModifFiche, type Personnage,
 } from '../data/mission';
 import { dansMiro, missionDuTableau, lierMission, poserPion, surSelectionPion } from './pions';
@@ -190,6 +190,26 @@ function ComlinkMission({ w, joueur, onChangerBadge }: { w: ReturnType<typeof us
     }
   }
 
+  // Missions en cours, pour relier au tableau une mission créée ailleurs (page Warden du téléphone).
+  const [enCoursAilleurs, setEnCoursAilleurs] = useState<Mission[]>([]);
+  const sansMission = etat === 'aucune' || etat === 'terminee';
+  useEffect(() => {
+    if (!warden || !sansMission) return;
+    const ab = abonnements();
+    suivreMissionsActives(setEnCoursAilleurs).then(ab.garder).catch(() => undefined);
+    return ab.arreter;
+  }, [warden, sansMission]);
+
+  async function relier(m: Mission) {
+    try {
+      await lierMission(m.id);
+      setMissionId(m.id);
+      setMessage(t(l, 'wdMissionReliee', { n: m.nom }));
+    } catch {
+      setMessage(t(l, 'wdMissionImpossible'));
+    }
+  }
+
   const changer = (modif: ModifFiche) => p && majPersonnage(p.id, modif).catch(() => setMessage(t(l, 'mbModifRefusee')));
 
   async function importer(fichier: File | undefined, quoi: 'panique' | 'livre' | 'equipement') {
@@ -324,7 +344,16 @@ function ComlinkMission({ w, joueur, onChangerBadge }: { w: ReturnType<typeof us
         </>
       )}
 
-      {warden && miroOk && !creation && (etat === 'aucune' || etat === 'terminee') && (
+      {warden && miroOk && !creation && sansMission && enCoursAilleurs.length > 0 && (
+        <section className="nouveau-pj">
+          <h2>{t(l, 'wdRelier')}</h2>
+          <div className="actions">
+            {enCoursAilleurs.map((m) => <button type="button" key={m.id} onClick={() => relier(m)}>{m.nom}</button>)}
+          </div>
+        </section>
+      )}
+
+      {warden && miroOk && !creation && sansMission && (
         <form className="nouveau-pj" onSubmit={(e) => { e.preventDefault(); creerMissionTableau(); }}>
           <h2>{etat === 'terminee' ? t(l, 'wdMissionDisparu', { n: missionTableau?.nom ?? '' }) : t(l, 'wdMissionAucun')}</h2>
           <label>{t(l, 'wdNomMission')}<input value={nomMission} maxLength={40} onChange={(e) => setNomMission(e.target.value)} placeholder="Another Bug Hunt" /></label>
