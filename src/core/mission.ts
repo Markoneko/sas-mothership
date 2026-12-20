@@ -1,4 +1,4 @@
-// Équipages et création de PJ (capacité « equipage »). Sans Miro ni Firebase.
+// Missions et création de PJ (capacité « mission »). Sans Miro ni Firebase.
 // Vocabulaire : gestion_projet/glossaire.md.
 import type { Visage } from './portraits';
 
@@ -7,12 +7,12 @@ export const BATTEMENT_MS = 20_000;
 /** … et une réservation non renouvelée depuis ce délai est ignorée (page fermée brutalement). */
 export const RESERVATION_MS = 60_000;
 
-export type StatutEquipage = 'actif' | 'archive';
+export type StatutMission = 'actif' | 'archive';
 
-export interface Equipage {
+export interface Mission {
   id: string;
   nom: string;
-  statut: StatutEquipage;
+  statut: StatutMission;
 }
 
 /** Réservation d'un visage : `pris` une fois le PJ créé, sinon réservé pendant la création. */
@@ -46,7 +46,7 @@ export function normaliserInitiale(saisi: string): string {
 /** Nom d'un PJ dans les listes : « † Cpl. Davis » s'il est mort (mémorial). */
 export const nomListe = (p: { nom: string; mort?: number }): string => (p.mort ? `† ${p.nom}` : p.nom);
 
-/** Libellé d'un membre dans le menu de l'équipage : « Cpl. Davis (M.P.) ». */
+/** Libellé d'un membre dans le menu de la mission : « Cpl. Davis (M.P.) ». */
 export const libelleMembre = (p: { nom: string; initiale?: string; mort?: number }): string =>
   p.initiale ? `${nomListe(p)} (${[...p.initiale].join('.')}.)` : nomListe(p);
 
@@ -59,8 +59,8 @@ export const nomConfirme = (saisi: string, nom: string): boolean => {
   return n(nom) !== '' && n(saisi) === n(nom);
 };
 
-/** Texte du bandeau : « SAS// Strasius // Nostromo », ou « // libre » sans équipage actif. */
-export const titreBandeau = (pj: string, e: Pick<Equipage, 'nom' | 'statut'> | null | undefined): string =>
+/** Texte du bandeau : « SAS// Strasius // Nostromo », ou « // libre » sans mission en cours. */
+export const titreBandeau = (pj: string, e: Pick<Mission, 'nom' | 'statut'> | null | undefined): string =>
   `SAS// ${pj} // ${e && e.statut === 'actif' ? e.nom : 'libre'}`;
 
 /** Identifiant d'un PJ dans un lien collé (`…mobile.html?pj=<id>`), ou l'identifiant seul ; `null` sinon. */
@@ -77,11 +77,11 @@ export function idDepuisLien(colle: string): string | null {
 export const lienBadge = (joueurId: string, page: string): string =>
   new URL(`mobile.html?j=${encodeURIComponent(joueurId)}`, page).href;
 
-/** Nom d'équipage ou de PJ propre : espaces réduits, 40 caractères au plus. */
+/** Nom de mission ou de PJ propre : espaces réduits, 40 caractères au plus. */
 export const nettoyerNom = (saisi: string): string => saisi.replace(/\s+/g, ' ').trim().slice(0, 40);
 
-/** La confirmation de la disparition d'un équipage : le nom exact, sans tenir compte des majuscules ni des espaces autour. */
-export const confirmationDisparition = (saisi: string, nom: string): boolean =>
+/** La confirmation de la disparition d'une mission : le nom exact, sans tenir compte des majuscules ni des espaces autour. */
+export const confirmationFin = (saisi: string, nom: string): boolean =>
   nettoyerNom(saisi).toLowerCase() === nettoyerNom(nom).toLowerCase() && nettoyerNom(nom) !== '';
 
 /** Ce qu'il manque pour créer le PJ ; liste vide si tout est prêt. */
@@ -97,3 +97,47 @@ export function manquesCreation(c: { nom: string; initiale: string; visage: stri
 /** Lien privé vers la fiche téléphone d'un PJ, à côté de la page courante. */
 export const lienTelephone = (persoId: string, page: string): string =>
   new URL(`mobile.html?pj=${encodeURIComponent(persoId)}`, page).href;
+
+// ---------- Rôles : joueur, Warden (proposition mission-et-warden) ----------
+
+/** Identifiant d'un badge dans un lien collé (`…mobile.html?j=<id>`), ou l'identifiant seul ; `null` sinon. */
+export function idBadgeDepuisLien(colle: string): string | null {
+  const t = colle.trim();
+  try {
+    const id = new URL(t).searchParams.get('j');
+    if (id) return id;
+  } catch { /* pas une adresse */ }
+  return /^[A-Za-z0-9]{10,40}$/.test(t) ? t : null;
+}
+
+/** Longueur minimale du mot de passe Warden. */
+export const MOT_WARDEN_MIN = 6;
+
+/** Empreinte SHA-256 (hexadécimal) du mot de passe Warden salé : seule l'empreinte est gardée, jamais le mot. */
+export async function empreinteWarden(mot: string, sel: string): Promise<string> {
+  const octets = new TextEncoder().encode(`${sel}:${mot.trim()}`);
+  const h = await crypto.subtle.digest('SHA-256', octets);
+  return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/** PJ montrés dans le Comlink : tous pour le Warden ; pour un joueur, les siens et les prétirés encore à prendre. */
+export function pjsDuComlink<T extends { joueur: string; supprime?: boolean }>(pjs: T[], joueurId: string, warden: boolean): T[] {
+  return visibles(pjs).filter((p) => warden || (!!joueurId && (p.joueur === joueurId || p.joueur === '')));
+}
+
+/** Un PJ prétiré (sans joueur) revient au premier badge qui l'ouvre. */
+export const recuperable = (p: { joueur: string; supprime?: boolean }, joueurId: string): boolean =>
+  !p.joueur && !!joueurId && !p.supprime;
+
+/**
+ * La mission du tableau : `chargement` tant qu'on ne sait pas, `aucune` si le tableau n'en a pas
+ * ou si elle n'existe plus dans la base (base vidée), `terminee` ou `en-cours`.
+ */
+export function etatMissionTableau(
+  idTableau: string | null | undefined, m: Pick<Mission, 'statut'> | null | undefined,
+): 'chargement' | 'aucune' | 'terminee' | 'en-cours' {
+  if (idTableau === undefined) return 'chargement';
+  if (!idTableau || m === null) return 'aucune';
+  if (m === undefined) return 'chargement';
+  return m.statut === 'archive' ? 'terminee' : 'en-cours';
+}

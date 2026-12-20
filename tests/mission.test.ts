@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
-  RESERVATION_MS, confirmationDisparition, idDepuisLien, libelleMembre, lienBadge, manquesCreation, nettoyerNom,
+  RESERVATION_MS, confirmationFin, idDepuisLien, libelleMembre, lienBadge, manquesCreation, nettoyerNom,
   normaliserInitiale, titreBandeau, visageLibre, visagesLibres, type Reservation,
-} from '../src/core/equipage';
+} from '../src/core/mission';
+import * as m from '../src/core/mission';
 import type { Visage } from '../src/core/portraits';
 
 const v = (id: string): Visage => ({ id, classe: 'x', genre: 'f', images: { normal: '', action: '', panique: '' } });
@@ -76,13 +77,13 @@ describe('création et disparition', () => {
     expect(nettoyerNom('  Cpl.   Davis ')).toBe('Cpl. Davis');
   });
   it('confirme la disparition seulement avec le nom de l’équipage', () => {
-    expect(confirmationDisparition(' nostromo ', 'Nostromo')).toBe(true);
-    expect(confirmationDisparition('Prométhée', 'Nostromo')).toBe(false);
+    expect(confirmationFin(' nostromo ', 'Nostromo')).toBe(true);
+    expect(confirmationFin('Prométhée', 'Nostromo')).toBe(false);
   });
 });
 
 describe('supprimer et mort d\'un PJ', async () => {
-  const { nomConfirme, visibles, nomListe } = await import('../src/core/equipage');
+  const { nomConfirme, visibles, nomListe } = await import('../src/core/mission');
   const { normaliserFiche } = await import('../src/core/fiche');
   it('Confirmation par le nom : accents et casse ignorés, nom vide refusé', () => {
     expect(nomConfirme('  davis ', 'Davis')).toBe(true);
@@ -101,5 +102,41 @@ describe('supprimer et mort d\'un PJ', async () => {
     const f = normaliserFiche({ nom: 'X', visage: 'v' } as never);
     expect(f.supprime).toBe(false);
     expect(f.mort).toBe(0);
+  });
+});
+
+describe('rôles (mission-et-warden)', () => {
+  it('Badge collé : lien complet ou identifiant seul', () => {
+    expect(m.idBadgeDepuisLien('https://x.github.io/sas/mobile.html?j=AbCdEfGhIjKl123')).toBe('AbCdEfGhIjKl123');
+    expect(m.idBadgeDepuisLien('  AbCdEfGhIjKl123 ')).toBe('AbCdEfGhIjKl123');
+    expect(m.idBadgeDepuisLien('bonjour')).toBeNull();
+  });
+  it('Mot de passe Warden : même mot, même empreinte ; autre mot ou autre sel, autre empreinte', async () => {
+    const a = await m.empreinteWarden('Ypsilon14', 'sel1');
+    expect(a).toMatch(/^[0-9a-f]{64}$/);
+    expect(await m.empreinteWarden(' Ypsilon14 ', 'sel1')).toBe(a);
+    expect(await m.empreinteWarden('ypsilon14', 'sel1')).not.toBe(a);
+    expect(await m.empreinteWarden('Ypsilon14', 'sel2')).not.toBe(a);
+  });
+  const pjs = [
+    { id: 'a', joueur: 'A' }, { id: 'b', joueur: 'B' }, { id: 'pre', joueur: '' }, { id: 'sup', joueur: 'A', supprime: true },
+  ];
+  it('Comlink joueur : ses PJ et les prétirés ; Warden : tous ; sans badge : rien', () => {
+    expect(m.pjsDuComlink(pjs, 'A', false).map((p) => p.id)).toEqual(['a', 'pre']);
+    expect(m.pjsDuComlink(pjs, '', true).map((p) => p.id)).toEqual(['a', 'b', 'pre']);
+    expect(m.pjsDuComlink(pjs, '', false)).toEqual([]);
+  });
+  it('PJ prétiré : récupérable par un badge, une seule fois', () => {
+    expect(m.recuperable({ joueur: '' }, 'A')).toBe(true);
+    expect(m.recuperable({ joueur: 'B' }, 'A')).toBe(false);
+    expect(m.recuperable({ joueur: '' }, '')).toBe(false);
+  });
+  it('Mission introuvable : le tableau redevient « sans mission »', () => {
+    expect(m.etatMissionTableau(undefined, undefined)).toBe('chargement');
+    expect(m.etatMissionTableau(null, undefined)).toBe('aucune');
+    expect(m.etatMissionTableau('x', null)).toBe('aucune');
+    expect(m.etatMissionTableau('x', undefined)).toBe('chargement');
+    expect(m.etatMissionTableau('x', { statut: 'archive' })).toBe('terminee');
+    expect(m.etatMissionTableau('x', { statut: 'actif' })).toBe('en-cours');
   });
 });

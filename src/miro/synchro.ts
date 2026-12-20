@@ -1,8 +1,8 @@
-// Garde les pions du tableau alignés sur la base : PJ de l'équipage du tableau et PJ libres du tableau.
+// Garde les pions du tableau alignés sur la base : les PJ de la mission du tableau.
 import { chargerCatalogue, type Visage } from '../core/portraits';
 import { firebaseConfigure } from '../data/firebase';
-import { suivreMembres, suivrePersonnage, type Personnage } from '../data/equipage';
-import { equipageDuTableau, pjsDuTableau, synchroniserPions } from './pions';
+import { suivreMembres, type Personnage } from '../data/mission';
+import { missionDuTableau, synchroniserPions } from './pions';
 import { annoncerJets } from './annonce';
 
 const suivis = new Map<string, () => void>();
@@ -22,17 +22,15 @@ function maj(cle: string, ps: Personnage[]) {
 /** Démarre le suivi de ce qui a été ajouté au tableau depuis le dernier appel. */
 export async function suivreTableau(): Promise<void> {
   if (!firebaseConfigure()) return;
-  const equipage = await equipageDuTableau();
-  const voulus = [...(equipage ? [`e:${equipage}`] : []), ...(await pjsDuTableau()).map((id) => `p:${id}`)];
+  const mission = await missionDuTableau();
+  const voulus = mission ? [`e:${mission}`] : [];
   for (const [cle, stop] of suivis) if (!voulus.includes(cle)) { stop(); suivis.delete(cle); connus.delete(cle); }
   for (const cle of voulus) {
     if (suivis.has(cle)) continue;
     suivis.set(cle, () => undefined);
     visages ??= new Map((await chargerCatalogue()).visages.map((v) => [v.id, v]));
     const id = cle.slice(2);
-    const stop = cle.startsWith('e:')
-      ? await suivreMembres(id, (ps) => maj(cle, ps))
-      : await suivrePersonnage(id, (p) => maj(cle, p ? [p] : []), () => undefined);
+    const stop = await suivreMembres(id, (ps) => maj(cle, ps));
     suivis.set(cle, stop);
   }
 }

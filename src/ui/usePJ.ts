@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import type { Equipage } from '../core/equipage';
+import type { Mission } from '../core/mission';
 import type { TablePanique } from '../core/panique';
-import { suivreEquipage, suivreMembres, suivrePersonnage, suivreTablePanique, type Personnage } from '../data/equipage';
+import { suivreMission, suivreMembres, suivrePersonnage, suivreTablePanique, type Personnage } from '../data/mission';
 
 /** Abonnements Firestore d'un effet React : ceux qui arrivent après la fin de l'effet sont coupés aussitôt. */
 export function abonnements() {
@@ -14,12 +14,12 @@ export function abonnements() {
 }
 
 /**
- * Suit un PJ, son équipage, les membres de l'équipage et sa table de panique.
+ * Suit un PJ, sa mission, les membres de la mission et la table de panique (commune à toute la table).
  * `p` vaut `undefined` pendant le chargement et `null` si le lien ne mène à rien.
  */
 export function usePJ(persoId: string) {
   const [p, setP] = useState<Personnage | null | undefined>(undefined);
-  const [equipage, setEquipage] = useState<Equipage | null>(null);
+  const [mission, setMission] = useState<Mission | null>(null);
   const [membres, setMembres] = useState<Personnage[]>([]);
   const [table, setTable] = useState<TablePanique | null>(null);
 
@@ -31,16 +31,23 @@ export function usePJ(persoId: string) {
     return ab.arreter;
   }, [persoId]);
 
-  const equipageId = p?.equipage ?? '';
+  const missionId = p?.mission ?? '';
   useEffect(() => {
-    setEquipage(null); setMembres([]); setTable(null);
-    if (!equipageId) return;
+    setMission(null); setMembres([]);
+    if (!missionId) return;
     const ab = abonnements();
-    suivreEquipage(equipageId, setEquipage).then(ab.garder).catch(() => undefined);
-    suivreMembres(equipageId, setMembres).then(ab.garder).catch(() => undefined);
-    suivreTablePanique(equipageId, setTable).then(ab.garder).catch(() => undefined);
+    suivreMission(missionId, setMission).then(ab.garder).catch(() => undefined);
+    suivreMembres(missionId, setMembres).then(ab.garder).catch(() => undefined);
     return ab.arreter;
-  }, [equipageId]);
+  }, [missionId]);
 
-  return { p, equipage, membres, table };
+  // Une seule table de panique pour toute la table : les PJ libres l'ont aussi (recette interface-anglaise R6).
+  useEffect(() => {
+    if (!persoId) return;
+    const ab = abonnements();
+    suivreTablePanique(setTable).then(ab.garder).catch(() => undefined);
+    return ab.arreter;
+  }, [persoId]);
+
+  return { p, mission, membres, table };
 }

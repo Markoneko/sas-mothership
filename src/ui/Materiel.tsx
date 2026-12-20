@@ -7,7 +7,7 @@ import { COMPETENCES } from '../core/competences';
 import {
   armeAffichee, armeDuCatalogue, armureAffichee, armureDuCatalogue, chercher, descriptionObjet, objetAffiche, objetDuCatalogue, payer, trinketAffiche, type Ligne,
 } from '../core/equipement';
-import type { ModifFiche } from '../data/equipage';
+import type { ModifFiche } from '../data/mission';
 import { nomCompetence, nomPortee, t, type Langue } from './langue';
 import { useTraductions } from './useCatalogue';
 

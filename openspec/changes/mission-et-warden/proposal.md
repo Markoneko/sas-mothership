@@ -33,6 +33,13 @@ Hors périmètre (Q10) : PWA (n° 54), page Warden hors Miro et mode TTRPG (n° 
 4. **Options W et N** : lesquelles prends-tu ?
    R-MP : les deux. Merci. on avance. 
 
+## Décisions de Marko (20 déc. 2026)
+
+1. « Mission » remplace « équipage » ; l'équipage reviendra plus tard pour posséder un vaisseau (n° 61).
+2. « TERMINER LA MISSION » : oui.
+3. Réglé par le mot de passe Warden.
+4. Options W et N prises. « go » le 20 déc. à 10 h 50.
+
 ## Capabilities
 
 ### New Capabilities

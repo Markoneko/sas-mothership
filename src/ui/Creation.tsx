@@ -9,7 +9,7 @@ import {
   CLASSES, SAUVEGARDES, STATS, STRESS_MIN, type ClasseCle, type Fiche, type SauvegardeCle, type StatCle,
 } from '../core/fiche';
 import type { Visage } from '../core/portraits';
-import type { Joueur } from '../data/equipage';
+import type { Joueur } from '../data/mission';
 import { lireTablesLivre } from '../data/tables';
 import { equiperDuLotBilingue } from '../core/equipement';
 import { useCatalogue } from './useCatalogue';
@@ -111,8 +111,11 @@ function LigneDes({ l, titre, tirage, affiche, detail, texte, onLancer, saisie, 
 
 const deux = (n: number) => String(n % 100).padStart(2, '0');
 
-export function Creation({ catalogue, joueur = null, onCree, onAnnuler }: {
-  catalogue: Visage[]; joueur?: Joueur | null; onCree: (persoId: string) => void; onAnnuler?: () => void;
+export function Creation({ catalogue, joueur = null, mission = '', onCree, onAnnuler }: {
+  catalogue: Visage[]; joueur?: Joueur | null;
+  /** Mission où le PJ embarque dès sa création (créé dans le Comlink d'un tableau) ; '' : libre. */
+  mission?: string;
+  onCree: (persoId: string) => void; onAnnuler?: () => void;
 }) {
   const [etape, setEtape] = useState(0);
   const [aide, setAide] = useState(false);
@@ -225,7 +228,7 @@ export function Creation({ catalogue, joueur = null, onCree, onAnnuler }: {
     return (
       <section className="fiche creation">
         {entete}
-        <NouveauPJ catalogue={catalogue} joueur={joueur} extra={extra} recap={recap} onCree={onCree} identite={identite} onIdentite={setIdentite}
+        <NouveauPJ catalogue={catalogue} joueur={joueur} mission={mission} extra={extra} recap={recap} onCree={onCree} identite={identite} onIdentite={setIdentite}
           onRetour={() => setEtape(5)} onAnnuler={onAnnuler} />
         {aide && <Voile l={l} onFermer={() => setAide(false)} />}
       </section>

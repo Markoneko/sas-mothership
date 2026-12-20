@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { BoutonLangue } from '../ui/Bandeau';
 import { createRoot } from 'react-dom/client';
 import QRCode from 'qrcode';
 import { DerniersMots, FicheComplete, dateMort } from '../ui/FicheComplete';
@@ -10,14 +11,16 @@ import { validerTable } from '../core/panique';
 import { validerTablesLivre } from '../core/creation';
 import { importerCatalogue, importerTablesLivre, lireCatalogue, lireTablesLivre } from '../data/tables';
 import { validerCatalogue } from '../core/equipement';
-import { lienBadge, lienTelephone, nettoyerNom, type Equipage } from '../core/equipage';
+import { etatMissionTableau, lienBadge, lienTelephone, nettoyerNom, pjsDuComlink, type Mission } from '../core/mission';
 import { chargerCatalogue, type Visage } from '../core/portraits';
 import { firebaseConfigure } from '../data/firebase';
 import {
-  creerEquipage, lireJoueurParId, majPersonnage, majTablePanique, suivreEquipage, suivreMembres, suivrePersonnage, suivreTablePanique, supprimerPJ,
+  creerMission, importerTablePanique, lireJoueurParId, majPersonnage, rattacherPJ, suivreMission, suivreMembres, suivreTablePanique, supprimerPJ,
   type Joueur, type ModifFiche, type Personnage,
-} from '../data/equipage';
-import { ajouterPJTableau, dansMiro, equipageDuTableau, lierEquipage, pjsDuTableau, poserPion, surSelectionPion } from './pions';
+} from '../data/mission';
+import { dansMiro, missionDuTableau, lierMission, poserPion, surSelectionPion } from './pions';
+import { badgeRetenu, retenirBadge, useWarden } from '../ui/roles';
+import { FormColleBadge, FormCreerBadge, FormWarden } from '../ui/Roles';
 import { suivreTableau } from './synchro';
 import '../ui/theme.css';
 import '../ui/comlink.css';
@@ -31,7 +34,7 @@ function QR({ lien, alt }: { lien: string; alt: string }) {
   return qr ? <img src={qr} alt={alt} /> : null;
 }
 
-/** Badges des joueurs de l'équipage, pour les redonner à qui les a perdus (Warden). */
+/** Badges des joueurs de la mission, pour les redonner à qui les a perdus (Warden). */
 function Badges({ membres }: { membres: Personnage[] }) {
   const l = useLangue();
   const [joueurs, setJoueurs] = useState<Joueur[]>([]);
@@ -60,7 +63,7 @@ function Badges({ membres }: { membres: Personnage[] }) {
   );
 }
 
-/** IN MEMORIAM : les morts de l'équipage du tableau (proposition derniers-mots, option A). */
+/** IN MEMORIAM : les morts de la mission du tableau (proposition derniers-mots, option A). */
 function Memorial({ membres }: { membres: Personnage[] }) {
   const l = useLangue();
   const morts = membres.filter((m) => m.mort > 0).sort((a, b) => b.mort - a.mort);
@@ -78,133 +81,151 @@ function Memorial({ membres }: { membres: Personnage[] }) {
   );
 }
 
-// Comlink : les PJ du tableau (ceux de l'équipage du tableau et les PJ libres créés ici), la fiche du PJ choisi, son pion et son lien téléphone.
+/** Accueil du Comlink sans badge ni mode Warden (proposition mission-et-warden). */
+function AccueilComlink({ w, onBadge }: { w: ReturnType<typeof useWarden>; onBadge: (j: Joueur) => void }) {
+  const l = useLangue();
+  const [mode, setMode] = useState<'choix' | 'colle' | 'creer' | 'warden'>('choix');
+  return (
+    <main className="comlink-panel">
+      <header className="entete-simple"><h1>SAS//</h1><small>Comlink</small><BoutonLangue /></header>
+      {mode === 'choix' && (
+        <div className="actions">
+          <button type="button" className="btn" onClick={() => setMode('colle')}>{t(l, 'rlColleBadge')}</button>
+          <button type="button" className="btn" onClick={() => setMode('creer')}>{t(l, 'mbCreerBadge')}</button>
+          <button type="button" className="btn discret" onClick={() => setMode('warden')}>{t(l, 'rlJeSuisWarden')}</button>
+          <p className="note">{t(l, 'mbBadgeAide')}</p>
+        </div>
+      )}
+      {mode === 'colle' && <FormColleBadge onBadge={onBadge} onRetour={() => setMode('choix')} />}
+      {mode === 'creer' && <FormCreerBadge onCree={(id) => lireJoueurParId(id).then((j) => j && onBadge(j))} onRetour={() => setMode('choix')} />}
+      {mode === 'warden' && <FormWarden w={w} onRetour={() => setMode('choix')} />}
+    </main>
+  );
+}
+
+/**
+ * Comlink (capacité « comlink ») : sans badge ni mode Warden, l'accueil ; un joueur voit ses PJ de la mission
+ * du tableau et les prétirés à prendre ; le Warden voit toute la mission, la gère et importe les tables.
+ */
 function Comlink() {
+  const l = useLangue();
+  const w = useWarden();
+  const fbOk = firebaseConfigure();
+  const [joueur, setJoueur] = useState<Joueur | null | undefined>(badgeRetenu() ? undefined : null);
+
+  useEffect(() => {
+    const b = badgeRetenu();
+    if (!b || !fbOk) { setJoueur(null); return; }
+    lireJoueurParId(b).then(setJoueur).catch(() => setJoueur(null));
+  }, [fbOk]);
+
+  if (!fbOk) return <main className="perdu"><p className="note">{t(l, 'mbSansBase')}</p></main>;
+  if (joueur === undefined || w.config === undefined) return <main className="perdu"><p className="note">{t(l, 'mbConnexion')}</p></main>;
+  if (!w.warden && !joueur) return <AccueilComlink w={w} onBadge={(j) => { retenirBadge(j.id); setJoueur(j); }} />;
+  return <ComlinkMission w={w} joueur={joueur} onChangerBadge={() => { retenirBadge(''); setJoueur(null); }} />;
+}
+
+function ComlinkMission({ w, joueur, onChangerBadge }: { w: ReturnType<typeof useWarden>; joueur: Joueur | null; onChangerBadge: () => void }) {
+  const l = useLangue();
+  const warden = w.warden;
   const [visages, setVisages] = useState<Map<string, Visage>>(new Map());
-  const [equipageId, setEquipageId] = useState<string | null | undefined>(undefined);
-  const [equipageTableau, setEquipageTableau] = useState<Equipage | null>(null);
+  const [missionId, setMissionId] = useState<string | null | undefined>(undefined);
+  const [missionTableau, setMissionTableau] = useState<Mission | null | undefined>(undefined);
   const [pjs, setPjs] = useState<Personnage[]>([]);
-  const [idsTableau, setIdsTableau] = useState<string[]>([]);
-  const [pjsTableau, setPjsTableau] = useState<Map<string, Personnage>>(new Map());
   const [id, setId] = useState('');
-  const [creation, setCreation] = useState(false);
-  const [nomEquipage, setNomEquipage] = useState('');
+  const [creation, setCreation] = useState<'pj' | 'pretire' | null>(null);
+  const [nomMission, setNomMission] = useState('');
   const [table, setTable] = useState<ReturnType<typeof validerTable> | null>(null);
   const [message, setMessage] = useState('');
-  const l = useLangue();
   const [tablesLivre, setTablesLivre] = useState<boolean | null>(null);
   const [catalogue, setCatalogue] = useState<{ a: number; r: number; o: number } | null>(null);
   const miroOk = dansMiro();
-  const fbOk = firebaseConfigure();
-  const { p, equipage, membres } = usePJ(id);
+  const { p, mission, membres } = usePJ(id);
 
   useEffect(() => {
     chargerCatalogue().then((c) => setVisages(new Map(c.visages.map((v) => [v.id, v])))).catch((e: Error) => setMessage(e.message));
     if (miroOk) {
-      equipageDuTableau().then(setEquipageId);
-      pjsDuTableau().then(setIdsTableau);
-      surSelectionPion((m) => { setCreation(false); setId(m.perso); });
-    } else setEquipageId(null);
+      missionDuTableau().then(setMissionId);
+      surSelectionPion((m) => { setCreation(null); setId(m.perso); });
+    } else setMissionId(null);
   }, [miroOk]);
 
-  // L'équipage du tableau, ses PJ et sa table de panique.
+  // La mission du tableau et ses PJ ; `null` si elle n'existe plus (base vidée) : le tableau redevient sans mission.
   useEffect(() => {
-    if (!fbOk || !equipageId) return;
+    setMissionTableau(undefined); setPjs([]);
+    if (!missionId) return;
     const ab = abonnements();
-    suivreEquipage(equipageId, setEquipageTableau).then(ab.garder).catch(() => undefined);
-    suivreMembres(equipageId, setPjs)
-      .then(ab.garder).catch(() => setMessage(t(l, 'npConnexion')));
-    suivreTablePanique(equipageId, setTable).then(ab.garder).catch(() => undefined);
+    suivreMission(missionId, setMissionTableau).then(ab.garder).catch(() => setMissionTableau(null));
+    suivreMembres(missionId, setPjs).then(ab.garder).catch(() => setMessage(t(l, 'npConnexion')));
     if (miroOk) suivreTableau().catch(() => undefined);
     return ab.arreter;
-  }, [equipageId, fbOk, miroOk]);
+  }, [missionId, miroOk]);
 
-  // Les PJ gardés par le tableau (libres ou non), suivis un par un.
+  // Une seule table de panique pour toute la table.
   useEffect(() => {
-    if (!fbOk || !idsTableau.length) return;
     const ab = abonnements();
-    for (const x of idsTableau) {
-      suivrePersonnage(x, (pj) => setPjsTableau((m) => {
-        const n = new Map(m);
-        if (pj) n.set(x, pj); else n.delete(x);
-        return n;
-      }), () => undefined).then(ab.garder).catch(() => undefined);
-    }
-    if (miroOk) suivreTableau().catch(() => undefined);
+    suivreTablePanique(setTable).then(ab.garder).catch(() => undefined);
     return ab.arreter;
-  }, [idsTableau.join(','), fbOk, miroOk]);
+  }, []);
 
-  // Liste du Comlink : l'équipage du tableau, puis les autres PJ du tableau.
-  const liste = [...pjs, ...[...pjsTableau.values()].filter((x) => !x.supprime && !pjs.some((m) => m.id === x.id)).sort((a, b) => a.nom.localeCompare(b.nom))];
-  useEffect(() => { setId((cur) => cur || liste[0]?.id || ''); }, [liste[0]?.id, id]);
+  const etat = etatMissionTableau(missionId, missionTableau);
+  const enCours = etat === 'en-cours' && missionTableau ? missionTableau : null;
+  const liste = pjsDuComlink(etat === 'aucune' ? [] : pjs, joueur?.id ?? '', warden);
+  useEffect(() => { setId((cur) => (cur && liste.some((x) => x.id === cur) ? cur : liste[0]?.id || '')); }, [liste.map((x) => x.id).join(',')]);
 
   const tablePanique = table && typeof table !== 'string' ? table : null;
   const v = p ? visages.get(p.visage) : undefined;
   const lien = useMemo(() => (p ? lienTelephone(p.id, location.href) : ''), [p?.id]);
-  const disparu = equipageTableau?.statut === 'archive';
 
-  async function creerEquipageTableau() {
-    if (!nettoyerNom(nomEquipage)) { setMessage(t(l, 'wdManqueEquipage')); return; }
+  async function creerMissionTableau() {
+    if (!nettoyerNom(nomMission)) { setMessage(t(l, 'wdManqueMission')); return; }
     try {
-      const nouvel = await creerEquipage(nomEquipage);
-      await lierEquipage(nouvel);
-      setPjs([]); setNomEquipage('');
-      setEquipageId(nouvel);
-      setMessage(t(l, 'wdEquipageCree'));
+      const nouvelle = await creerMission(nomMission);
+      await lierMission(nouvelle);
+      setNomMission('');
+      setMissionId(nouvelle);
+      setMessage(t(l, 'wdMissionCree'));
     } catch {
-      setMessage(t(l, 'wdEquipageImpossible'));
+      setMessage(t(l, 'wdMissionImpossible'));
     }
   }
 
   const changer = (modif: ModifFiche) => p && majPersonnage(p.id, modif).catch(() => setMessage(t(l, 'mbModifRefusee')));
 
-  /** Import de la table de panique de l'équipage depuis un fichier JSON (Warden). */
-  async function importerTable(fichier: File | undefined) {
-    if (!fichier || !equipageTableau) return;
+  async function importer(fichier: File | undefined, quoi: 'panique' | 'livre' | 'equipement') {
+    if (!fichier) return;
     try {
-      const tab = validerTable(JSON.parse(await fichier.text()));
-      if (typeof tab === 'string') { setMessage(t(l, 'wdImportRefuse', { r: tab })); return; }
-      await majTablePanique(equipageTableau.id, tab);
-      setMessage(t(l, 'wdPaniqueImportee'))
+      const brut = JSON.parse(await fichier.text());
+      if (quoi === 'panique') {
+        const tab = validerTable(brut);
+        if (typeof tab === 'string') { setMessage(t(l, 'wdImportRefuse', { r: tab })); return; }
+        await importerTablePanique(tab);
+        setMessage(t(l, 'wdPaniqueImportee'));
+      } else if (quoi === 'livre') {
+        const tab = validerTablesLivre(brut);
+        if (typeof tab === 'string') { setMessage(t(l, 'wdImportRefuse', { r: tab })); return; }
+        await importerTablesLivre(tab);
+        setTablesLivre(true);
+        setMessage(t(l, 'wdLivreImporte'));
+      } else {
+        const c = validerCatalogue(brut);
+        if (typeof c === 'string') { setMessage(t(l, 'wdImportRefuse', { r: c })); return; }
+        await importerCatalogue(c);
+        const n = { a: c.armes.length, r: c.armures.length, o: c.objets.length };
+        setCatalogue(n);
+        setMessage(`${t(l, 'wdCatalogueImporte')} : ${t(l, 'wdCompteCatalogue', n)}`);
+      }
     } catch {
       setMessage(t(l, 'wdImportRefuse', { r: t(l, 'wdIllisible') }));
     }
   }
 
-  // Tables du livre : importées une fois pour toute la table, utilisées par la création guidée.
+  // Tables du livre et catalogue : importés une fois pour toute la table (Warden).
   useEffect(() => {
-    if (!fbOk) return;
+    if (!warden) return;
     lireTablesLivre().then((x) => setTablesLivre(!!x)).catch(() => setTablesLivre(null));
     lireCatalogue().then((c) => setCatalogue(c ? { a: c.armes.length, r: c.armures.length, o: c.objets.length } : null));
-  }, [fbOk]);
-
-  /** Catalogue d'équipement du livre : importé une fois pour toute la table (proposition catalogue-equipement). */
-  async function importerEquipement(fichier: File | undefined) {
-    if (!fichier) return;
-    try {
-      const c = validerCatalogue(JSON.parse(await fichier.text()));
-      if (typeof c === 'string') { setMessage(t(l, 'wdImportRefuse', { r: c })); return; }
-      await importerCatalogue(c);
-      const n = { a: c.armes.length, r: c.armures.length, o: c.objets.length };
-      setCatalogue(n);
-      setMessage(`${t(l, 'wdCatalogueImporte')} : ${t(l, 'wdCompteCatalogue', n)}`);
-    } catch {
-      setMessage(t(l, 'wdImportRefuse', { r: t(l, 'wdIllisible') }));
-    }
-  }
-
-  async function importerLivre(fichier: File | undefined) {
-    if (!fichier) return;
-    try {
-      const tab = validerTablesLivre(JSON.parse(await fichier.text()));
-      if (typeof tab === 'string') { setMessage(t(l, 'wdImportRefuse', { r: tab })); return; }
-      await importerTablesLivre(tab);
-      setTablesLivre(true);
-      setMessage(t(l, 'wdLivreImporte'));
-    } catch {
-      setMessage(t(l, 'wdImportRefuse', { r: t(l, 'wdIllisible') }));
-    }
-  }
+  }, [warden]);
 
   async function poser(ou?: { x: number; y: number }) {
     if (!p || !v) return;
@@ -226,82 +247,100 @@ function Comlink() {
     return () => { miro.board.ui.off('drop', lacher); };
   }, [miroOk]);
 
-  // Le PJ choisi doit être un PJ du tableau.
+  // Le PJ choisi doit être dans la liste de ce Comlink.
   const pAffiche = p && liste.some((x) => x.id === p.id) ? p : null;
+  const pretire = !!pAffiche && !pAffiche.joueur;
+  const aMoi = !!pAffiche && (warden || (!!joueur && pAffiche.joueur === joueur.id));
+  const peutCreer = miroOk && !!enCours;
 
-  async function cree(nouveau: string) {
-    setCreation(false);
+  function cree(nouveau: string) {
+    setCreation(null);
     setId(nouveau);
-    setIdsTableau(await ajouterPJTableau(nouveau).catch(() => idsTableau.concat(nouveau)));
+  }
+
+  async function prendre() {
+    if (!pAffiche || !joueur) return;
+    const r = await rattacherPJ(pAffiche.id, joueur.id).catch(() => 'erreur');
+    setMessage(r === 'ok' ? t(l, 'rlPris', { n: pAffiche.nom }) : t(l, 'mbModifRefusee'));
   }
 
   return (
     <main className="comlink-panel">
-      <Bandeau p={creation ? null : pAffiche} equipage={pAffiche && !creation ? equipage : equipageTableau}
-        membres={pAffiche ? membres : pjs} pjs={liste} titrePJs={t(l, 'wdPJTableau')}
-        warden onChoisirPJ={(x) => { setCreation(false); setId(x); }}
-        onNouveauPJ={miroOk && fbOk ? () => setCreation(true) : undefined} />
+      <Bandeau p={creation ? null : pAffiche} mission={pAffiche && !creation ? mission : (missionTableau ?? null)}
+        membres={pAffiche ? membres : pjs} pjs={liste} titrePJs={t(l, warden ? 'wdPJTableau' : 'mbMesPJ')}
+        joueur={warden ? null : joueur}
+        warden={warden} onChoisirPJ={(x) => { setCreation(null); setId(x); }}
+        onNouveauPJ={peutCreer && joueur && !warden ? () => setCreation('pj') : undefined}
+        onPretire={peutCreer ? () => setCreation('pretire') : undefined} />
       {!miroOk && <p className="note">{t(l, 'wdHorsMiro')}</p>}
-      {miroOk && !fbOk && <p className="note">{t(l, 'mbSansBase')}</p>}
 
       {creation && (
-        <Creation catalogue={[...visages.values()]}
-          onCree={cree} onAnnuler={() => setCreation(false)} />
+        <Creation catalogue={[...visages.values()]} joueur={creation === 'pj' ? joueur : null} mission={enCours?.id ?? ''}
+          onCree={cree} onAnnuler={() => setCreation(null)} />
       )}
 
-      {!creation && miroOk && fbOk && liste.length === 0 && (
+      {!creation && peutCreer && liste.length === 0 && (
         <>
-          <button className="btn" onClick={() => setCreation(true)} disabled={!visages.size}>{t(l, 'mbNouveauPJ')}</button>
+          {joueur && !warden && <button className="btn" onClick={() => setCreation('pj')} disabled={!visages.size}>{t(l, 'mbNouveauPJ')}</button>}
+          <button className="btn discret" onClick={() => setCreation('pretire')} disabled={!visages.size}>{t(l, 'rlPretire')}</button>
           <p className="note">{t(l, 'wdAussiTelephone')}</p>
         </>
       )}
 
+      {!creation && !warden && etat === 'aucune' && <p className="note">{t(l, 'rlAttenteMission')}</p>}
+      {!creation && !warden && etat === 'terminee' && <p className="note">{t(l, 'rlMissionTerminee', { n: missionTableau?.nom ?? '' })}</p>}
+
       {!creation && pAffiche && (
         <>
           <FicheComplete f={pAffiche} table={tablePanique} portrait={v?.images[pAffiche.etat]} glisser onModif={changer}
-            onSupprimer={() => supprimerPJ(pAffiche.id).then(() => { setId(''); setMessage(t(l, 'wdSupprime', { n: pAffiche.nom })); })} />
+            onSupprimer={aMoi ? () => supprimerPJ(pAffiche.id).then(() => { setId(''); setMessage(t(l, 'wdSupprime', { n: pAffiche.nom })); }) : undefined} />
+          {pretire && joueur && !warden && <button className="btn" onClick={prendre}>{t(l, 'rlPrendre')}</button>}
           <button className="btn discret" onClick={() => poser()}>{t(l, 'wdPoser')}</button>
           <div className="lien">
-            <span className="note">Fiche téléphone de {pAffiche.nom}</span>
+            <span className="note">{pretire ? t(l, 'rlPretireLien') : `${t(l, 'mbPJ')} · ${pAffiche.nom}`}</span>
             <QR lien={lien} alt={t(l, 'wdQrFiche', { n: pAffiche.nom })} />
             <input readOnly value={lien} onFocus={(e) => e.currentTarget.select()} />
           </div>
         </>
       )}
 
-      {!creation && equipageTableau && !disparu && (
+      {!creation && enCours && <Memorial membres={pjs} />}
+
+      {warden && !creation && (
         <>
+          {enCours && <Badges membres={pjs} />}
           <label className="import note">
             {t(l, 'wdTablePanique')} : {t(l, tablePanique ? 'wd20Entrees' : 'wdVide')} · <span className="lienimport">{t(l, 'wdImporter')}</span>
-            <input type="file" accept="application/json,.json" hidden onChange={(e) => { importerTable(e.target.files?.[0]); e.target.value = ''; }} />
+            <input type="file" accept="application/json,.json" hidden onChange={(e) => { importer(e.target.files?.[0], 'panique'); e.target.value = ''; }} />
           </label>
-          <Badges membres={pjs} />
-          <Memorial membres={pjs} />
+          <label className="import note">
+            {t(l, 'wdTablesLivre')} : {t(l, tablesLivre ? 'wdImportees' : 'wdAbsentes')} · <span className="lienimport">{t(l, 'wdImporter')}</span>
+            <input type="file" accept="application/json,.json" hidden onChange={(e) => { importer(e.target.files?.[0], 'livre'); e.target.value = ''; }} />
+          </label>
+          <label className="import note">
+            {t(l, 'wdCatalogue')} : {catalogue ? t(l, 'wdCompteCatalogue', catalogue) : t(l, 'wdAbsent')} · <span className="lienimport">{t(l, 'wdImporter')}</span>
+            <input type="file" accept="application/json,.json" hidden onChange={(e) => { importer(e.target.files?.[0], 'equipement'); e.target.value = ''; }} />
+          </label>
         </>
       )}
-      {miroOk && fbOk && !creation && (
-        <label className="import note">
-          {t(l, 'wdTablesLivre')} : {t(l, tablesLivre ? 'wdImportees' : 'wdAbsentes')} · <span className="lienimport">{t(l, 'wdImporter')}</span>
-          <input type="file" accept="application/json,.json" hidden onChange={(e) => { importerLivre(e.target.files?.[0]); e.target.value = ''; }} />
-        </label>
-      )}
-      {miroOk && fbOk && !creation && (
-        <label className="import note">
-          {t(l, 'wdCatalogue')} : {catalogue ? t(l, 'wdCompteCatalogue', catalogue) : t(l, 'wdAbsent')} · <span className="lienimport">{t(l, 'wdImporter')}</span>
-          <input type="file" accept="application/json,.json" hidden onChange={(e) => { importerEquipement(e.target.files?.[0]); e.target.value = ''; }} />
-        </label>
-      )}
-      {miroOk && fbOk && equipageId !== undefined && !creation && (!equipageId || disparu) && (
-        <form className="nouveau-pj" onSubmit={(e) => { e.preventDefault(); creerEquipageTableau(); }}>
-          <h2>{disparu ? t(l, 'wdEquipageDisparu', { n: equipageTableau?.nom ?? '' }) : t(l, 'wdEquipageAucun')}</h2>
-          <label>{t(l, 'wdNomEquipage')}<input value={nomEquipage} maxLength={40} onChange={(e) => setNomEquipage(e.target.value)} placeholder="Nostromo" /></label>
-          <button className="btn" type="submit">{t(l, 'wdCreerEquipage')}</button>
+
+      {warden && miroOk && !creation && (etat === 'aucune' || etat === 'terminee') && (
+        <form className="nouveau-pj" onSubmit={(e) => { e.preventDefault(); creerMissionTableau(); }}>
+          <h2>{etat === 'terminee' ? t(l, 'wdMissionDisparu', { n: missionTableau?.nom ?? '' }) : t(l, 'wdMissionAucun')}</h2>
+          <label>{t(l, 'wdNomMission')}<input value={nomMission} maxLength={40} onChange={(e) => setNomMission(e.target.value)} placeholder="Another Bug Hunt" /></label>
+          <button className="btn" type="submit">{t(l, 'wdCreerMission')}</button>
           <p className="note">{t(l, 'wdFacultatif')}</p>
-          {disparu && <p className="note">{t(l, 'wdReactiver')}</p>}
+          {etat === 'terminee' && <p className="note">{t(l, 'wdReactiver')}</p>}
         </form>
       )}
 
       {message && <p className="note">{message}</p>}
+      <p className="note qui">
+        {warden ? t(l, 'rlConnecteWarden') : joueur ? t(l, 'rlConnecteJoueur', { n: joueur.nom }) : ''} ·{' '}
+        <button type="button" className="lienimport" onClick={warden ? w.quitter : onChangerBadge}>
+          {t(l, warden ? 'rlQuitterWarden' : 'rlChangerBadge')}
+        </button>
+      </p>
     </main>
   );
 }

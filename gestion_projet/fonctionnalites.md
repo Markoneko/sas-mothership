@@ -5,7 +5,7 @@ Bonne taille d'une proposition : une chose testable en une séance. Le contexte 
 
 **Relu par Marko le 2 déc. 2026.** Priorités : `Indispensable`, `Ensuite`, `Plus tard` ou `Jamais`.
 
-**Numéros** : ils servent d'identifiant et ne changent plus. Une nouvelle ligne prend le prochain numéro libre, même si tu l'insères au milieu d'un bloc. Prochain numéro libre : 60.
+**Numéros** : ils servent d'identifiant et ne changent plus. Une nouvelle ligne prend le prochain numéro libre, même si tu l'insères au milieu d'un bloc. Prochain numéro libre : 62.
 
 État : ✅ fait dans la nouvelle version · 🧪 codé, recette en cours · ♻️ existe dans la V0, à reprendre · 🆕 nouveau
 
@@ -61,7 +61,7 @@ Bonne taille d'une proposition : une chose testable en une séance. Le contexte 
 
 | N° | Fonctionnalité | État | Priorité |
 | --- | --- | --- | --- |
-| 24 | Vue Warden : stress, PV et panique de tout l'équipage | 🆕 | |
+| 24 | Vue Warden : stress, PV et panique de toute la mission | 🧪 | En partie (mission-et-warden, option W : page Warden du téléphone, en lecture) |
 | 25 | Jet de panique déclenché à distance par le Warden | 🆕 | |
 | 26 | PNJ et monstres réservés au Warden, rangés par scénario | 🆕 | |
 | 27 | Jets du Warden pour ses PNJ et monstres, comme les joueurs | 🆕 | |
@@ -85,8 +85,8 @@ Bonne taille d'une proposition : une chose testable en une séance. Le contexte 
 | 42 | Mise en page : classe, High Score et nom de l'équipage à droite du portrait ; effets de panique et conditions regroupés sous la zone de trauma | ✅ | Fait (fiche-console) |
 | 43 | Équipage (team) : suivre l'évolution de ses PJ ; un visage choisi n'est plus disponible | ✅ | Fait (equipage-et-nouveau-pj) |
 | 45 | Bouton « Fin de session » : repos, matériel et crédits trouvés, High Score +1, autres règles de fin de session du livre | 🆕 | |
-| 48 | Comlink Warden protégé par mot de passe : import de la table de panique, déclarer un équipage mort et le réactiver réservés au Warden | 🆕 | |
-| 53 | Comlink Warden : gérer les équipages du tableau, y compris vides (voir, retirer du tableau, supprimer) | 🆕 | Recette équipage |
+| 48 | Comlink Warden protégé par mot de passe : import de la table de panique, terminer une mission et la réactiver réservés au Warden | 🧪 | mission-et-warden (protection « table d'amis » ; la vraie serrure Firebase reste à faire) |
+| 53 | Comlink Warden : gérer les missions, y compris vides (voir, terminer, réactiver) | 🧪 | mission-et-warden (page Warden : voir et terminer ; supprimer une mission non fait) |
 | 54 | Fiche téléphone installable (PWA) : Marko donne l'adresse aux joueurs | 🆕 | Plus tard |
 | 49 | Effets de panique restants sur la fiche : blessures max -1, [+] ou [-] à tous les jets pendant une durée | 🆕 | |
 | 46 | Jet générique : lancer n'importe quels dés (1d10, 2d10, 1d5…), par ex. pour les durées des effets de panique ou les dégâts | ✅ | Fait (15 déc., jet-libre) |
@@ -96,7 +96,8 @@ Bonne taille d'une proposition : une chose testable en une séance. Le contexte 
 | 56 | Interface en anglais partout (création, Comlink Warden, messages) ; le bouton FR / EN du bandeau arrive avec la fiche console. Demandé par Marko à la recette du catalogue (14 déc.) : création en FR / EN | ✅ | Fait (15 déc., interface-anglaise) |
 | 57 | Supprimer un de ses PJ (le portrait redevient libre ; confirmation par le nom) et mort du PJ | ✅ | Fait (15 déc., supprimer-pj) |
 | 58 | Mort d'un PJ : à la mort, saisir la date, les conditions et ses « famous last words » (restent en anglais dans les deux langues), affichés sous le portrait barré | ✅ | Fait (15 déc., derniers-mots) |
-| 59 | Assainir joueur / PJ / Miro / Warden : Comlink du Warden séparé de celui des joueurs, un PJ venu de Miro ne bloque plus la création d'autres PJ sur le téléphone (recette interface-anglaise, 15 déc.) | 🆕 | Prochain sprint |
+| 59 | Assainir joueur / PJ / Miro / Warden : Comlink du Warden séparé de celui des joueurs, un PJ venu de Miro ne bloque plus la création d'autres PJ sur le téléphone (recette interface-anglaise, 15 déc.) | 🧪 | mission-et-warden (équipage → mission, mot de passe Warden, PJ prétiré) |
+| 61 | Équipage au sens du jeu : le vaisseau et ses postes, possédé par une mission (idée de Marko, 20 déc.) | 🆕 | Plus tard |
 
 ## Images (cadrage du 3 déc. 2026 : PJ d'abord, images dans le dépôt, seul le Warden en ajoute)
 
