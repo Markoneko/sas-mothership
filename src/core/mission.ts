@@ -132,10 +132,6 @@ export function pjsDuComlink<T extends { joueur: string; supprime?: boolean }>(p
   return visibles(pjs).filter((p) => warden || (!!joueurId && p.joueur === joueurId));
 }
 
-/** Un PJ prétiré (sans joueur) revient au premier badge qui l'ouvre. */
-export const recuperable = (p: { joueur: string; supprime?: boolean }, joueurId: string): boolean =>
-  !p.joueur && !!joueurId && !p.supprime;
-
 /**
  * La mission du tableau : `chargement` tant qu'on ne sait pas, `aucune` si le tableau n'en a pas
  * ou si elle n'existe plus dans la base (base vidée), `terminee` ou `en-cours`.

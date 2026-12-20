@@ -30,6 +30,15 @@
 - [x] W. Page Warden du téléphone (`mobile.html?w=1`)
 - [x] N. `equipage` devient `mission` dans le code et la base
 
+## 4b. Simplification après recette (21 déc.)
+
+- [x] 4b.1 Retirer les PJ prétirés (Comlink, bandeau, téléphone, page Warden, `recuperable`, `rattacherPJ`)
+- [x] 4b.2 Bloc OUTILS WARDEN en haut du Comlink ; gestes de mission retirés du menu du bandeau
+- [x] 4b.3 IN MEMORIAM en haut, ouvert ; les morts restent dans la mission terminée
+- [x] 4b.4 Lien et QR code de la fiche repliés
+- [x] 4b.5 Téléphone : CHANGER DE BADGE, ← MES PJ
+- [x] 4b.6 Case « Effets » : dernier effet de panique
+
 ## 5. Vérification
 
 - [x] 5.1 `npm run typecheck && npm test && npm run build`

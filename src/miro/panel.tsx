@@ -11,11 +11,11 @@ import { validerTable } from '../core/panique';
 import { validerTablesLivre } from '../core/creation';
 import { importerCatalogue, importerTablesLivre, lireCatalogue, lireTablesLivre } from '../data/tables';
 import { validerCatalogue } from '../core/equipement';
-import { etatMissionTableau, lienBadge, lienTelephone, nettoyerNom, pjsDuComlink, type Mission } from '../core/mission';
+import { confirmationFin, etatMissionTableau, lienBadge, lienTelephone, nettoyerNom, pjsDuComlink, type Mission } from '../core/mission';
 import { chargerCatalogue, type Visage } from '../core/portraits';
 import { firebaseConfigure } from '../data/firebase';
 import {
-  creerMission, importerTablePanique, lireJoueurParId, majPersonnage, suivreMission, suivreMembres, suivreMissionsActives, suivreTablePanique, supprimerPJ,
+  creerMission, importerTablePanique, lireJoueurParId, majPersonnage, reactiverMission, renommerMission, suivreMission, terminerMission, suivreMembres, suivreMissionsActives, suivreTablePanique, supprimerPJ,
   type Joueur, type ModifFiche, type Personnage,
 } from '../data/mission';
 import { dansMiro, missionDuTableau, lierMission, poserPion, surSelectionPion } from './pions';
@@ -69,7 +69,7 @@ function Memorial({ membres }: { membres: Personnage[] }) {
   const morts = membres.filter((m) => m.mort > 0).sort((a, b) => b.mort - a.mort);
   if (!morts.length) return null;
   return (
-    <details className="memorial">
+    <details className="memorial" open>
       <summary className="note">† {t(l, 'memorial')} ({morts.length})</summary>
       {morts.map((m) => (
         <div key={m.id} className="mort-memorial">
@@ -133,7 +133,7 @@ function ComlinkMission({ w, joueur, onChangerBadge }: { w: ReturnType<typeof us
   const [missionTableau, setMissionTableau] = useState<Mission | null | undefined>(undefined);
   const [pjs, setPjs] = useState<Personnage[]>([]);
   const [id, setId] = useState('');
-  const [creation, setCreation] = useState<'pj' | 'pretire' | null>(null);
+  const [creation, setCreation] = useState(false);
   const [nomMission, setNomMission] = useState('');
   const [table, setTable] = useState<ReturnType<typeof validerTable> | null>(null);
   const [message, setMessage] = useState('');
@@ -146,7 +146,7 @@ function ComlinkMission({ w, joueur, onChangerBadge }: { w: ReturnType<typeof us
     chargerCatalogue().then((c) => setVisages(new Map(c.visages.map((v) => [v.id, v])))).catch((e: Error) => setMessage(e.message));
     if (miroOk) {
       missionDuTableau().then(setMissionId);
-      surSelectionPion((m) => { setCreation(null); setId(m.perso); });
+      surSelectionPion((m) => { setCreation(false); setId(m.perso); });
     } else setMissionId(null);
   }, [miroOk]);
 
@@ -269,12 +269,31 @@ function ComlinkMission({ w, joueur, onChangerBadge }: { w: ReturnType<typeof us
 
   // Le PJ choisi doit être dans la liste de ce Comlink.
   const pAffiche = p && liste.some((x) => x.id === p.id) ? p : null;
-  const pretire = !!pAffiche && !pAffiche.joueur;
   const aMoi = !!pAffiche && (warden || (!!joueur && pAffiche.joueur === joueur.id));
-  const peutCreer = miroOk && !!enCours;
+  const peutCreer = miroOk && !!enCours && !!joueur && !warden;
+
+  // Gestes du Warden sur la mission du tableau (toujours visibles, sans choisir de PJ : recette R22-R23).
+  const [geste, setGeste] = useState<'renommer' | 'terminer' | null>(null);
+  const [saisie, setSaisie] = useState('');
+  const fermerGeste = () => { setGeste(null); setSaisie(''); };
+  async function validerGeste() {
+    if (!missionTableau) return;
+    try {
+      if (geste === 'renommer') {
+        if (!nettoyerNom(saisie)) { setMessage(t(l, 'wdManqueMission')); return; }
+        await renommerMission(missionTableau.id, saisie);
+      } else if (geste === 'terminer') {
+        if (!confirmationFin(saisie, missionTableau.nom)) return;
+        await terminerMission(missionTableau.id);
+      }
+      fermerGeste();
+    } catch {
+      setMessage(t(l, 'wdActionRefusee'));
+    }
+  }
 
   function cree(nouveau: string) {
-    setCreation(null);
+    setCreation(false);
     setId(nouveau);
   }
 
@@ -282,46 +301,67 @@ function ComlinkMission({ w, joueur, onChangerBadge }: { w: ReturnType<typeof us
     <main className="comlink-panel">
       <Bandeau p={creation ? null : pAffiche} mission={pAffiche && !creation ? mission : (missionTableau ?? null)}
         membres={pAffiche ? membres : pjs} pjs={liste} titrePJs={t(l, warden ? 'wdPJTableau' : 'mbMesPJ')}
-        joueur={warden ? null : joueur}
-        warden={warden} onChoisirPJ={(x) => { setCreation(null); setId(x); }}
-        onNouveauPJ={peutCreer && joueur && !warden ? () => setCreation('pj') : undefined}
-        onPretire={peutCreer && warden ? () => setCreation('pretire') : undefined} />
+        onChoisirPJ={(x) => { setCreation(false); setId(x); }}
+        onNouveauPJ={peutCreer ? () => setCreation(true) : undefined} />
       {!miroOk && <p className="note">{t(l, 'wdHorsMiro')}</p>}
 
-      {creation && (
-        <Creation catalogue={[...visages.values()]} joueur={creation === 'pj' ? joueur : null} mission={enCours?.id ?? ''}
-          onCree={cree} onAnnuler={() => setCreation(null)} />
-      )}
-
-      {!creation && peutCreer && liste.length === 0 && (
-        <>
-          {joueur && !warden && <button className="btn" onClick={() => setCreation('pj')} disabled={!visages.size}>{t(l, 'mbNouveauPJ')}</button>}
-          {warden && <button className="btn discret" onClick={() => setCreation('pretire')} disabled={!visages.size}>{t(l, 'rlPretire')}</button>}
-          <p className="note">{t(l, 'wdAussiTelephone')}</p>
-        </>
-      )}
-
-      {!creation && !warden && etat === 'aucune' && <p className="note">{t(l, 'rlAttenteMission')}</p>}
-      {!creation && !warden && etat === 'terminee' && <p className="note">{t(l, 'rlMissionTerminee', { n: missionTableau?.nom ?? '' })}</p>}
-
-      {!creation && pAffiche && (
-        <>
-          <FicheComplete f={pAffiche} table={tablePanique} portrait={v?.images[pAffiche.etat]} glisser onModif={changer}
-            onSupprimer={aMoi ? () => supprimerPJ(pAffiche.id).then(() => { setId(''); setMessage(t(l, 'wdSupprime', { n: pAffiche.nom })); }) : undefined} />
-          <button className="btn discret" onClick={() => poser()}>{t(l, 'wdPoser')}</button>
-          <div className="lien">
-            <span className="note">{pretire ? t(l, 'rlPretireLien') : `${t(l, 'mbPJ')} · ${pAffiche.nom}`}</span>
-            <QR lien={lien} alt={t(l, 'wdQrFiche', { n: pAffiche.nom })} />
-            <input readOnly value={lien} onFocus={(e) => e.currentTarget.select()} />
-          </div>
-        </>
-      )}
-
-      {!creation && enCours && <Memorial membres={pjs} />}
-
       {warden && !creation && (
-        <>
-          {enCours && <Badges membres={pjs} />}
+        <details className="outils-warden" open>
+          <summary>{t(l, 'wdOutils')}</summary>
+          {enCours && (
+            <section>
+              <h2>{t(l, 'wdMissionDuTableau', { n: enCours.nom })}</h2>
+              {!geste && (
+                <div className="actions">
+                  <button type="button" onClick={() => setGeste('renommer')}>{t(l, 'wdRenommer')}</button>
+                  <button type="button" className="rouge" onClick={() => setGeste('terminer')}>{t(l, 'rlTerminer')}</button>
+                </div>
+              )}
+              {geste && (
+                <form className="action" onSubmit={(e) => { e.preventDefault(); validerGeste(); }}>
+                  <label>{geste === 'terminer' ? t(l, 'rlTerminerAide', { n: enCours.nom }) : t(l, 'wdNomMission')}
+                    <input autoFocus value={saisie} maxLength={40} onChange={(e) => setSaisie(e.target.value)} />
+                  </label>
+                  <div className="ligne">
+                    <button className={`btn${geste === 'terminer' ? ' rouge-plein' : ''}`} type="submit"
+                      disabled={geste === 'terminer' && !confirmationFin(saisie, enCours.nom)}>
+                      {t(l, geste === 'terminer' ? 'rlTerminer' : 'wdRenommer')}
+                    </button>
+                    <button className="btn discret" type="button" onClick={fermerGeste}>{t(l, 'crRetour')}</button>
+                  </div>
+                </form>
+              )}
+              <Badges membres={pjs} />
+            </section>
+          )}
+
+          {etat === 'terminee' && missionTableau && (
+            <section>
+              <h2>{t(l, 'wdMissionDisparu', { n: missionTableau.nom })}</h2>
+              <button type="button" className="btn" onClick={() => reactiverMission(missionTableau.id).catch(() => setMessage(t(l, 'wdActionRefusee')))}>
+                {t(l, 'wdReactiverBouton', { n: missionTableau.nom })}
+              </button>
+            </section>
+          )}
+
+          {miroOk && sansMission && enCoursAilleurs.length > 0 && (
+            <section>
+              <h2>{t(l, 'wdRelier')}</h2>
+              <div className="actions">
+                {enCoursAilleurs.map((m) => <button type="button" key={m.id} onClick={() => relier(m)}>{m.nom}</button>)}
+              </div>
+            </section>
+          )}
+
+          {miroOk && sansMission && (
+            <form className="nouveau-pj" onSubmit={(e) => { e.preventDefault(); creerMissionTableau(); }}>
+              <h2>{etat === 'terminee' ? t(l, 'rlNouvelleMission') : t(l, 'wdMissionAucun')}</h2>
+              <label>{t(l, 'wdNomMission')}<input value={nomMission} maxLength={40} onChange={(e) => setNomMission(e.target.value)} placeholder="Another Bug Hunt" /></label>
+              <button className="btn" type="submit">{t(l, 'wdCreerMission')}</button>
+              <p className="note">{t(l, 'wdFacultatif')}</p>
+            </form>
+          )}
+
           <label className="import note">
             {t(l, 'wdTablePanique')} : {t(l, tablePanique ? 'wd20Entrees' : 'wdVide')} · <span className="lienimport">{t(l, 'wdImporter')}</span>
             <input type="file" accept="application/json,.json" hidden onChange={(e) => { importer(e.target.files?.[0], 'panique'); e.target.value = ''; }} />
@@ -334,26 +374,37 @@ function ComlinkMission({ w, joueur, onChangerBadge }: { w: ReturnType<typeof us
             {t(l, 'wdCatalogue')} : {catalogue ? t(l, 'wdCompteCatalogue', catalogue) : t(l, 'wdAbsent')} · <span className="lienimport">{t(l, 'wdImporter')}</span>
             <input type="file" accept="application/json,.json" hidden onChange={(e) => { importer(e.target.files?.[0], 'equipement'); e.target.value = ''; }} />
           </label>
+        </details>
+      )}
+
+      {!creation && missionTableau && <Memorial membres={pjs} />}
+
+      {creation && joueur && (
+        <Creation catalogue={[...visages.values()]} joueur={joueur} mission={enCours?.id ?? ''}
+          onCree={cree} onAnnuler={() => setCreation(false)} />
+      )}
+
+      {!creation && peutCreer && liste.length === 0 && (
+        <>
+          <button className="btn" onClick={() => setCreation(true)} disabled={!visages.size}>{t(l, 'mbNouveauPJ')}</button>
+          <p className="note">{t(l, 'wdAussiTelephone')}</p>
         </>
       )}
 
-      {warden && miroOk && !creation && sansMission && enCoursAilleurs.length > 0 && (
-        <section className="nouveau-pj">
-          <h2>{t(l, 'wdRelier')}</h2>
-          <div className="actions">
-            {enCoursAilleurs.map((m) => <button type="button" key={m.id} onClick={() => relier(m)}>{m.nom}</button>)}
-          </div>
-        </section>
-      )}
+      {!creation && !warden && etat === 'aucune' && <p className="note">{t(l, 'rlAttenteMission')}</p>}
+      {!creation && !warden && etat === 'terminee' && <p className="note">{t(l, 'rlMissionTerminee', { n: missionTableau?.nom ?? '' })}</p>}
 
-      {warden && miroOk && !creation && sansMission && (
-        <form className="nouveau-pj" onSubmit={(e) => { e.preventDefault(); creerMissionTableau(); }}>
-          <h2>{etat === 'terminee' ? t(l, 'wdMissionDisparu', { n: missionTableau?.nom ?? '' }) : t(l, 'wdMissionAucun')}</h2>
-          <label>{t(l, 'wdNomMission')}<input value={nomMission} maxLength={40} onChange={(e) => setNomMission(e.target.value)} placeholder="Another Bug Hunt" /></label>
-          <button className="btn" type="submit">{t(l, 'wdCreerMission')}</button>
-          <p className="note">{t(l, 'wdFacultatif')}</p>
-          {etat === 'terminee' && <p className="note">{t(l, 'wdReactiver')}</p>}
-        </form>
+      {!creation && pAffiche && (
+        <>
+          <FicheComplete f={pAffiche} table={tablePanique} portrait={v?.images[pAffiche.etat]} glisser onModif={changer}
+            onSupprimer={aMoi ? () => supprimerPJ(pAffiche.id).then(() => { setId(''); setMessage(t(l, 'wdSupprime', { n: pAffiche.nom })); }) : undefined} />
+          <button className="btn discret" onClick={() => poser()}>{t(l, 'wdPoser')}</button>
+          <details className="lien">
+            <summary className="note">{t(l, 'wdOuvrirTelephone')} · {pAffiche.nom}</summary>
+            <QR lien={lien} alt={t(l, 'wdQrFiche', { n: pAffiche.nom })} />
+            <input readOnly value={lien} onFocus={(e) => e.currentTarget.select()} />
+          </details>
+        </>
       )}
 
       {message && <p className="note">{message}</p>}

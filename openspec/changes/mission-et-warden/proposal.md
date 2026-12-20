@@ -10,7 +10,7 @@ Backlog n° 59. Les recettes du 15 déc. (interface-anglaise R5 et remarques, de
 - **Warden reconnu par un mot de passe Warden** (Q7, décidé le 20 déc. avec le schéma https://claude.ai/artifact/BeDwVLrPvJbzCyMCipZX1Y, à la place du lien Warden) : un seul mot de passe, choisi une fois par Marko après la remise à zéro de la base, et non modifiable depuis l'appli. « JE SUIS LE WARDEN » + mot de passe, une fois par appareil : le navigateur s'en souvient et le Comlink devient le **Comlink Warden**. Sans lui, c'est un **Comlink joueur**. Personne ne crée de mission sans le mot de passe.
 - **Comlink joueur** (Q2) : le joueur **se connecte (nom + mot de passe)** ou **crée son badge dans le Comlink** (décisions du 20 déc.) ; il voit **ses** PJ de la mission, leur fiche, leur pion, leur lien téléphone, IN MEMORIAM. Plus d'imports, de badges des autres, de gestion de la mission, ni de suppression des PJ des autres.
 - **Comlink Warden** : tous les PJ de la mission, créer / renommer / terminer / réactiver la mission, les 3 imports (table de panique, tables du livre, catalogue), les badges des joueurs.
-- **Un PJ a toujours un joueur** (Q1, Q3 b) : plus de « PJ sans badge » sur le téléphone. Le **Warden** (décision du 20 déc., 17 h 30) peut créer un **PJ prétiré**, sans joueur, sur le téléphone ou dans le Comlink ; le premier joueur qui ouvre son lien avec son badge le récupère tout seul. La fiche d'un PJ propose toujours « + NOUVEAU PJ ».
+- **Un PJ a toujours un joueur** (Q1, Q3 b) : plus de « PJ sans badge » sur le téléphone. (Les PJ prétirés du 20 déc. ont été retirés le 21 déc. : voir plus bas.) La fiche d'un PJ propose toujours « + NOUVEAU PJ ».
 - **Comlink = PJ de la mission du tableau** (Q4) : la liste à part des « PJ du tableau » disparaît. Un PJ créé dans le Comlink embarque tout seul dans la mission.
 - **Une seule table de panique** pour toute la table (Q6), importée une fois par le Warden comme les tables du livre. Les PJ libres l'ont aussi.
 - **Tableau débloqué** : un tableau dont la mission n'existe plus propose de nouveau « CRÉER LA MISSION ».
@@ -52,6 +52,15 @@ Plus simple : **chaque joueur se crée un badge avec un mot de passe**.
 
 Encore plus simple : **le badge, c'est le pseudo, sans mot de passe**. Le joueur crée son badge avec son seul pseudo (unique, ses initiales en sont tirées) et le retrouve partout en tapant ce pseudo (« J'AI DÉJÀ UN BADGE »). Le mot de passe Warden reste.
 
+## Décision de Marko (21 déc. 2026, 0 h 45, après la recette)
+
+Trop de bugs et d'allers-retours : on simplifie encore. **Plus de PJ prétirés** : un PJ appartient toujours au joueur qui l'a créé (plus de « + PJ PRÉTIRÉ », plus de récupération par un lien, plus de « RATTACHER UN PJ »). Corrections de recette dans la même PR (« go » de Marko, 21 déc. 0 h 49) :
+- Comlink Warden : un bloc **OUTILS WARDEN** toujours visible en haut, sans choisir de PJ (mission du tableau, renommer, terminer, réactiver, relier ou créer, imports, badges). Ces gestes sortent du menu du bandeau (R22, R23).
+- **IN MEMORIAM** en haut du Comlink, ouvert, et visible même mission terminée : les morts restent dans la mission quand elle se termine (R25).
+- Lien et QR code de la fiche **repliés** (« Ouvrir sur téléphone »).
+- Téléphone : **CHANGER DE BADGE** sur la page du badge, **← MES PJ** sur chaque fiche (R31).
+- Panique (R24) : pas un bug (on panique si le d20 ≤ stress, et seules les lignes 5-10, 12 et 17 de la table donnent une condition), mais la case « Effets » montre désormais le dernier effet de panique tant que le PJ panique.
+
 ## Capabilities
 
 ### New Capabilities
@@ -59,7 +68,7 @@ Encore plus simple : **le badge, c'est le pseudo, sans mot de passe**. Le joueur
 
 ### Modified Capabilities
 - `equipage` : devient la mission (une par tableau), le Comlink ne montre que ses PJ, tableau débloqué.
-- `joueur` : un PJ a toujours un joueur, PJ prétiré récupéré par le premier badge, plus de PJ sans badge.
+- `joueur` : un PJ a toujours un joueur, plus de PJ sans badge.
 - `comlink` : Comlink joueur (badge retenu) et Comlink Warden.
 - `panique` : une seule table de panique pour toute la table.
 

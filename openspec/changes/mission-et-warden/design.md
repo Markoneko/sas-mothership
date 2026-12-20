@@ -13,11 +13,11 @@
 - Liste : PJ de la mission dont `joueur` est son badge. « + NOUVEAU PJ » crée un PJ avec son badge, embarqué dans la mission.
 - Ni badge ni mode Warden : accueil du Comlink, « COLLE TON BADGE », « CRÉER MON BADGE » ou « JE SUIS LE WARDEN ».
 
-## PJ prétiré
+## Plus de PJ prétiré (21 déc.)
 
-- Créé par le Warden ou un joueur (bouton « + PJ PRÉTIRÉ »), avec `joueur: ''`, embarqué dans la mission s'il est créé dans le Comlink.
-- Sur le téléphone, ouvrir `?pj=…` avec un badge retenu rattache le PJ à ce badge s'il n'a pas de joueur (la règle Firestore « le joueur ne se fixe qu'une fois » existe déjà).
-- Sans badge retenu : la fiche invite à créer son badge, qui récupère ensuite le PJ.
+- Retiré à la demande de Marko après la recette. Un PJ est toujours créé par un joueur, avec son badge.
+- Le Comlink Warden ne crée pas de PJ : il regarde, modifie et gère la mission (bloc OUTILS WARDEN en haut).
+- Les règles Firestore ne changent pas (elles tolèrent encore `joueur: ''` pour d'anciennes fiches) : rien à republier.
 
 ## Table de panique
 

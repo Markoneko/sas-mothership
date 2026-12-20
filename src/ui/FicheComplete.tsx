@@ -175,6 +175,7 @@ export function FicheComplete({ f, table, portrait, glisser = false, onModif, on
   const eteint = { className: `eteignable${enConsole ? ' eteint' : ''}`, inert: enConsole };
   // Un PJ mort ne lance plus rien (fiche en lecture seule, proposition supprimer-pj, option C).
   const mort = f.mort > 0;
+  const dernierePanique = f.etat === 'panique' ? f.jets.find((j) => j.type === 'panique' && !j.ok && j.effets?.length) : undefined;
   const peutJeter = !bloque && !aFaire && !mort;
   // Un mort peut encore lancer des dés libres (jet de réanimation, recette jet-libre R8).
   const entreeOk = enConsole && !bloque && (!mort || choix?.type === 'des') && (!aFaire || pan) && !(choix?.type === 'arme' && chargeurVide(f, choix.index))
@@ -241,7 +242,11 @@ export function FicheComplete({ f, table, portrait, glisser = false, onModif, on
           <div {...eteint}>
             <div className="effets">
               <small>{t(l, 'effets')}</small>
-              {f.conditions.length === 0 && <span className="aucun">{t(l, 'aucun')}</span>}
+              {/* Dernier effet de panique, tant que le PJ panique : sans condition dans la table (lignes basses), la case n'est plus vide (R24). */}
+              {dernierePanique?.effets?.map((e) => (
+                <span key={e} className="effet-panique">{e === TABLE_VIDE ? t(l, 'tableVide') : effetAffiche(table, e, l === 'en')}</span>
+              ))}
+              {f.conditions.length === 0 && !dernierePanique && <span className="aucun">{t(l, 'aucun')}</span>}
               {f.conditions.map((c) => (
                 <span key={c} className="condition">{conditionAffichee(table, c, l === 'en')}
                   {!mort && <button type="button" onClick={() => onModif({ conditions: f.conditions.filter((x) => x !== c) })} aria-label={`${t(l, 'retirer')} ${c}`}>×</button>}

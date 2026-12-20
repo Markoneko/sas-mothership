@@ -2,7 +2,7 @@
 //   joueurs/{id}      : nom, initiales, cree (l'identifiant est le badge)
 //   noms/{clé du pseudo} : { joueur } pour retrouver son badge par son pseudo
 //   missions/{id}     : nom, statut (actif | archive), cree
-//   personnages/{id}  : la fiche, avec `joueur` ('' : PJ prétiré) et `mission` ('' : libre)
+//   personnages/{id}  : la fiche, avec `joueur` (toujours un joueur ; '' seulement pour d'anciennes fiches) et `mission` ('' : libre)
 //   tables/panique    : { entrees } la table de panique de toute la table
 //   config/warden     : { empreinte, sel } du mot de passe Warden, choisi une fois
 //   visages/{visage}  : { personnage, reserve, pris } pour qu'un portrait ne serve qu'à un PJ
@@ -160,18 +160,6 @@ export async function suivreMesPJ(joueurId: string, rappel: (p: Personnage[]) =>
     rappel(visibles(snap.docs.map((d) => lirePerso(d.id, d.data()))).sort((a, b) => a.nom.localeCompare(b.nom))));
 }
 
-/** Rattache un PJ prétiré (créé sans badge) à un joueur, qui lui donne ses initiales. Refusé si le PJ n'existe pas ou a déjà un joueur. */
-export async function rattacherPJ(persoId: string, joueurId: string): Promise<'ok' | 'introuvable' | 'deja'> {
-  const db = await base();
-  const d = await getDoc(doc(db, 'personnages', persoId));
-  if (!d.exists()) return 'introuvable';
-  if (d.data().joueur) return 'deja';
-  const j = await getDoc(doc(db, 'joueurs', joueurId));
-  const initiale = j.exists() && typeof j.data().initiales === 'string' ? j.data().initiales : '';
-  await updateDoc(d.ref, { joueur: joueurId, ...(initiale ? { initiale } : {}), maj: serverTimestamp() });
-  return 'ok';
-}
-
 // ---------- Missions ----------
 
 const lireMission = (id: string, d: Record<string, unknown>): Mission => ({
@@ -215,7 +203,8 @@ export async function terminerMission(missionId: string) {
   const db = await base();
   const pjs = await getDocs(query(collection(db, 'personnages'), where('mission', '==', missionId)));
   const lot = writeBatch(db);
-  pjs.docs.forEach((d) => lot.update(d.ref, { mission: '', maj: serverTimestamp() }));
+  // Les morts restent dans la mission : le mémorial la suit même terminée (recette R25).
+  pjs.docs.filter((d) => !(Number(d.data().mort) > 0)).forEach((d) => lot.update(d.ref, { mission: '', maj: serverTimestamp() }));
   lot.update(doc(db, 'missions', missionId), { statut: 'archive' });
   await lot.commit();
 }
