@@ -12,7 +12,7 @@
 | Mot | Ce que c'est | Où il vit |
 | --- | --- | --- |
 | **Joueur** | Une personne. Elle a un **badge** (son lien personnel) qui ouvre tous ses PJ. | Firebase `joueurs` |
-| **PJ** | Un personnage. **Il appartient toujours à un joueur** (c'est le changement principal). | Firebase `personnages` |
+| **PJ** | Un personnage. **Il appartient toujours à un joueur** (c'est le changement principal). le warden peut voir tous les personnages qu,i sont en jeu cad en cours de partie. | Firebase `personnages` |
 | **Équipage** | Un groupe de PJ qui jouent ensemble. Un seul par tableau Miro. Créé par le Warden. | Firebase `equipages` |
 | **Warden** | Un **rôle tenu par une personne** (toi d'abord, d'autres plus tard), pas un écran ni un appareil. | à décider (section 4) |
 | **Comlink joueur** | Le panneau SAS// dans Miro, vu par un joueur : **ses** PJ, leur fiche, leur pion. | Miro |
@@ -38,41 +38,41 @@
 
 **Q1. Un PJ a-t-il toujours un joueur ?**
 Je propose **oui**. Conséquences : plus de « PJ sans badge » sur l'accueil du téléphone, et créer un PJ dans Miro demande de savoir à qui il est (voir Q3).
-R-MP :
+R-MP :oui le point de,entrée est le joueur. 
 
 **Q2. Que voit un joueur dans son Comlink ?**
 Je propose : **ses PJ seulement** (ceux de son badge, pour ce tableau), leur fiche, poser son pion, son lien téléphone. Pas les imports, pas les badges des autres, pas la gestion de l'équipage, pas la suppression des PJ des autres. Il ouvre son badge une fois dans le Comlink, et le navigateur s'en souvient.
-R-MP :
+R-MP :oui l,idee est de simplifier l,interface des pj's en supprimant tout ce qui est wxclusivement du ressort des Warden. il faudrait sans doute formalisermces le sfonctionnalites propre au warden dans les spec
 
 **Q3. Qui crée les PJ, et où ?**
 a) Le joueur seulement, depuis son badge (téléphone ou Comlink joueur).
 b) a, et le Warden peut aussi créer un PJ « prétiré » dans son Comlink ; il le donne à un joueur en lui envoyant le lien, et le PJ se rattache tout seul au badge du joueur qui l'ouvre en premier.
 Je recommande **b** (ça couvre les one-shots où tu prépares les PJ).
-R-MP :
+R-MP : oui b tres bien
 
 **Q4. Dans le Comlink, quels PJ apparaissent ?**
 Je propose : **ceux de l'équipage du tableau, point.** On supprime la liste à part du tableau (point 3). Conséquence : sur un tableau sans équipage, le Warden crée d'abord l'équipage, puis les PJ embarquent.
-R-MP :
+R-MP : ok je te propose dans ce cas que l,on apporte une petite modif. sur un tableau miro, ou en ttrpg, ce qui ressemble les pj's c,est d,etre dans une partie. or ce groupe pourrait être un équipage ou nom. donc on va appeler ces parties "mission"  une mission pouvant se faire avec un equipqge. cela permet de,avoir un groupe de PJs. même si,ils n,ont pas encore de vaisseau et de structure de,équipage. qu,en penses tu?
 
 **Q5. Qui crée et gère l'équipage ?**
 Le cadrage du 2 déc. disait « le Warden comme les joueurs » ; le code actuel le réserve au Warden depuis Miro. Je propose **le Warden seulement** (créer, renommer, faire disparaître, réactiver). Les joueurs embarquent et quittent.
-R-MP :
+R-MP :oui je validé
 
 **Q6. La table de panique : par équipage, ou une seule pour toute la table comme les tables du livre ?**
 Je propose **une seule**, importée une fois par le Warden. Ça règle le point 4 (PJ libres sans table) et c'est plus simple. Le livre fait foi de toute façon, une table par équipage n'apporte rien.
-R-MP :
+R-MP :je valide
 
 **Q7. Comment l'appli reconnaît-elle le Warden ?** (le cœur du sprint, détails en section 4)
-R-MP :
+R-MP : je ne sais pas il faut en discuter mais a priori que ce soit sur miro ou le téléphone, au Meme niveau qu,on demande quel joueur se connected, il est possible de choisir le role de Warden avec un mot de passe dédié. ilgqur juste faire que n'importe qui ne puisse pas avoir accès à ce rôle 
 
 **Q8. Plusieurs Wardens ?** Un seul Warden par équipage, mais quelqu'un d'autre peut être Warden d'un autre tableau. Le Warden peut-il aussi avoir ses propres PJ (joueur sur un autre tableau) ? Je propose oui aux deux : le rôle va avec l'équipage, pas avec la personne pour toujours.
-R-MP :
+R-MP : oui
 
 **Q9. Tes données de test** (PJ sans joueur, équipages archivés, tableau de test) : on les **garde** et on rattache tes PJ à ton badge, ou on **repart d'une base vide** ? Repartir de zéro ne se défait pas : je ne le ferai pas sans ton accord écrit.
-R-MP :
+R-MP :oui on repart fe zéro. tout n’edt que du test pour l'instant même si mes joueurs sont chauds pour une vraie partie
 
 **Q10. Hors périmètre, à confirmer** : PWA (n° 54), page Warden hors Miro / mode TTRPG (n° 15), vue d'ensemble (n° 24), panique à distance (n° 25), PNJ et monstres (n° 26-29), historique sur le tableau (n° 19, sprint suivant). Je propose de ne pas les faire maintenant, mais de les rendre possibles.
-R-MP :
+R-MP : oui je veux bien qu'on fasse la liste du restant à faire. car j’aimerai boucler cette appli aujourd’hui
 
 ---
 
@@ -85,6 +85,8 @@ R-MP :
 | **c. Vrai compte Warden** | Le Warden se connecte une fois avec un e-mail et un mot de passe (Firebase Auth). Les règles Firebase refusent les gestes du Warden à tous les autres. Couvre le n° 48. | Vraie protection. | ≈ 1 à 1,5 j, plus un réglage à faire dans la console Firebase |
 
 Je recommande **a** pour ce sprint : c'est simple, ça suit la logique des badges que tu connais, et on peut passer à **c** plus tard sans rien jeter (le lien Warden deviendrait juste « se connecter »).
+
+ok je te suis. cetteproposition trump mes remarques plus haut sur le sujet. 
 
 ---
 
