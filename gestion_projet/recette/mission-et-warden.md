@@ -21,7 +21,7 @@ Les lignes marquées « ok (21 déc.) » sont déjà validées : pas besoin de l
 | T7 | Retour à mes PJ | Téléphone, fiche d'un PJ → ← MES PJ → la page du badge | | |
 | T8 | Embarquer / quitter | Menu du bandeau → EMBARQUER → une mission ; puis Quitter la mission | ok (20 déc.) | |
 | T9 | Ses PJ seulement | Comlink joueur : seulement tes PJ, ni imports, ni badges, ni OUTILS WARDEN | ok (20 déc.) | |
-| T10 | Lien téléphone replié | Fiche dans le Comlink : le QR n'apparaît qu'en touchant « Ouvrir sur téléphone », et il est **centré** | | Le 21 déc. : pas centré, corrigé |
+| T10 | Lien téléphone replié | Fiche dans le Comlink : le QR n'apparaît qu'en touchant « Ouvrir sur téléphone », et il est **centré** | ok nickel, corrigé | Le 21 déc. : pas centré, corrigé |
 
 ## Warden
 
