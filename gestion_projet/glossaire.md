@@ -12,10 +12,11 @@ Ajoute une ligne dès qu'un nouveau terme apparaît dans une discussion ou une s
 | Warden | Synonyme dans ce jeu de Meneur de jeu ; un rôle, pas une personne fixe. Reconnu par le **mot de passe Warden** (un seul, choisi une fois), tapé une fois par appareil | `warden` (`config/warden`) |
 | Mission | Groupe de PJ qui jouent ensemble, sur un tableau Miro (une seule par tableau) ou autour d'une table. Créée par le Warden ; on y embarque un PJ en la choisissant dans la liste des missions en cours. Le Warden la **termine** : ses PJ vivants redeviennent libres. Remplace « équipage » depuis le 20 déc. 2026 | `mission` (`missions/{id}`) |
 | Équipage | (Plus tard) Le vaisseau et ses postes, au sens du jeu. Jusqu'au 20 déc. 2026, nom de ce qui s'appelle maintenant « mission » | — |
-| Joueur | La personne qui joue ; se crée une fois (nom, initiales) sur le téléphone ou dans le Comlink et possède ses PJ. Tout PJ a un joueur, sauf un prétiré pas encore pris | `joueur` (`joueurs/{id}`) |
+| Joueur | La personne qui joue ; se crée une fois (nom, initiales) sur le téléphone ou dans le Comlink et possède ses PJ. Tout PJ a un joueur | `joueur` (`joueurs/{id}`) |
 | Badge | Le compte du joueur : son pseudo (unique, sans mot de passe), qui ouvre tous ses PJ partout (téléphone et Miro). Son lien (`mobile.html?j=…`) marche aussi | `badge` (`noms/{clé}`) |
 | PJ libre / embarqué | Un PJ sans mission est libre ; il embarque dans une mission en cours, et peut la quitter | `mission` vide ou non |
-| PJ prétiré | PJ créé sans joueur par le Warden, pour être donné : le premier joueur qui ouvre son lien avec son badge le prend | `joueur` vide |
+| PJ prétiré | (Abandonné le 21 déc. 2026) PJ créé sans joueur par le Warden ; retiré pour simplifier | — |
+| Outils Warden | Bloc en haut du Comlink Warden, toujours visible : mission du tableau (créer, relier, renommer, terminer, réactiver), imports, badges | `outils-warden` |
 | Bandeau | Le haut de chaque écran : `SAS// Nom du PJ // Mission ▾`, même forme partout ; un clic ouvre son menu | `Bandeau` |
 | Code d'équipage | (Abandonné le 7 déc. 2026) 6 lettres pour rejoindre un équipage, remplacées par la liste des équipages actifs | — |
 | Initiales du joueur | 1 à 3 lettres affichées « M.P. » après le nom du PJ dans la liste des membres | `joueur` |
@@ -57,10 +58,10 @@ Ajoute une ligne dès qu'un nouveau terme apparaît dans une discussion ou une s
 | Terme | Définition | Dans le code |
 | --- | --- | --- |
 | Fiche téléphone | La fiche d'un PJ ouverte sur le téléphone du joueur via un lien privé | `mobile` (`app/mobile.html`) |
-| Lien privé | Adresse de la fiche téléphone d'un PJ (`mobile.html?pj=…`), valable même si le PJ change d'équipage, aussi affichée en QR code dans le Comlink ; qui l'a peut modifier ce PJ | `lienTelephone` |
+| Lien privé | Adresse de la fiche téléphone d'un PJ (`mobile.html?pj=…`), valable même si le PJ change d'équipage, aussi en QR code dans le Comlink (replié sous « Ouvrir sur téléphone ») ; qui l'a peut modifier ce PJ | `lienTelephone` |
 | Signal perdu | Message affiché quand un lien privé ne mène à aucun personnage | — |
 | Mode Comlink | Fiche synchronisée : ce qui change sur le téléphone se voit dans Miro, et inversement ; les jets peuvent apparaître dans la ZONE DE JEU (option) | `mode: 'comlink'` |
-| Page Warden | Le mode Warden sur le téléphone ou la tablette (`mobile.html?w=1`) : missions en cours, vue d'ensemble, fiche de chaque PJ (modifiable), prétirés, badges, terminer | `PageWarden` |
+| Page Warden | Le mode Warden sur le téléphone ou la tablette (`mobile.html?w=1`) : missions en cours, vue d'ensemble, fiche de chaque PJ (modifiable), badges, terminer | `PageWarden` |
 | Mode Hors réseau | Bouton « Off grid » : la fiche vit seule sur le téléphone, sans connexion, pour jouer autour d'une table | `mode: 'offgrid'` |
 
 ## Visuels

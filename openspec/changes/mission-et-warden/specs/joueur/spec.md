@@ -6,3 +6,10 @@ Tout PJ créé par un joueur MUST appartenir à son badge. Le téléphone SHALL 
 #### Scenario: Fiche d'un PJ venu de Miro
 - **WHEN** A. ouvre sur son téléphone le lien d'un PJ créé dans le Comlink
 - **THEN** le menu du bandeau propose « + NOUVEAU PJ »
+
+### Requirement: Changer de badge sur le téléphone
+La page du badge SHALL proposer CHANGER DE BADGE, qui oublie le badge retenu et revient à l'accueil. Chaque fiche ouverte avec un badge SHALL proposer ← MES PJ.
+
+#### Scenario: Téléphone partagé
+- **WHEN** A. touche CHANGER DE BADGE sur la page de son badge
+- **THEN** l'accueil propose de nouveau J'AI DÉJÀ UN BADGE et CRÉER MON BADGE, et REPRENDRE MON BADGE n'apparaît plus

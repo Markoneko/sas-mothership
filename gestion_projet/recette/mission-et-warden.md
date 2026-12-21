@@ -12,6 +12,28 @@ Chaque ligne vient d'un « Scenario » de `openspec/changes/mission-et-warden/sp
 
 **Comment remplir** : `OK` ou `KO` dans *Résultat*, ce que tu as vu dans *Remarque*. Le reste en bas.
 
+## 0. Recette courte du 21 déc. (à faire en premier)
+
+Après la simplification (plus de PJ prétirés) et les corrections. **Rien à republier** : les règles Firestore n'ont pas changé, et la base n'a pas besoin d'être revidée. Attends 2 minutes après la fusion de la PR, le temps que GitHub Pages se mette à jour, puis recharge le Comlink.
+
+| N° | Scénario | Comment tester | Résultat | Remarque |
+| --- | --- | --- | --- | --- |
+| C1 | Outils Warden visibles | Comlink Warden d'un tableau avec mission, **sans toucher de PJ** : en haut, OUTILS WARDEN avec MISSION DU TABLEAU, RENOMMER, TERMINER, les imports et les badges | | |
+| C2 | Renommer | OUTILS WARDEN → RENOMMER LA MISSION → nouveau nom : le bandeau suit | | |
+| C3 | Terminer | TERMINER LA MISSION → mauvais nom : bouton grisé ; bon nom : mission terminée, les PJ vivants deviennent libres | | |
+| C4 | Réactiver | Juste après : RÉACTIVER <nom> → la mission repart (les joueurs ré-embarquent leurs PJ) | | |
+| C5 | Créer / relier | Tableau sans mission : OUTILS WARDEN propose RELIER (missions du téléphone) et CRÉER LA MISSION | | |
+| C6 | IN MEMORIAM | Un PJ meurt : « † IN MEMORIAM (1) » ouvert en haut du Comlink, avec ses derniers mots ; toujours là après TERMINER | | |
+| C7 | QR caché | Fiche d'un PJ dans le Comlink : le QR n'apparaît qu'en touchant « Ouvrir sur téléphone » | | |
+| C8 | Plus de prétirés | Nulle part de « + PJ PRÉTIRÉ » ni de « RATTACHER UN PJ » (Comlink, téléphone, page Warden) | | |
+| C9 | Changer de badge | Téléphone, page du badge → CHANGER DE BADGE → accueil sans REPRENDRE MON BADGE | | |
+| C10 | Retour à mes PJ | Téléphone, fiche d'un PJ → ← MES PJ → la page du badge | | |
+| C11 | Pseudo déjà pris | (ancien R31) Après C9 → CRÉER MON BADGE avec un pseudo existant → « Ce pseudo est déjà pris » | | |
+| C12 | Panique | Un PJ à stress 2 rate un jet de panique : la case EFFETS montre en rouge l'effet tiré (ligne 1 ou 2) ; avec un stress de 5 ou plus, une condition peut aussi s'ajouter (lignes 5-10, 12, 17) | | |
+| C13 | Warden modifie une fiche | Comlink Warden → touche un PJ → change ses PV : le joueur le voit sur son téléphone | | |
+
+Les sections 1 à 6 ci-dessous gardent tes réponses du 20 déc. La section 3 (prétirés), R35 et R36 n'ont plus d'objet.
+
 ## 1. Warden
 
 | N° | Scénario | Comment tester | Résultat | Remarque |
@@ -88,3 +110,11 @@ grosso mode le mode Warden fonctionne sous téléphone. mal sous Miro. les fonct
 les fonctions pretires ne fonctionnent oa snon plus
 vu la rapiditr de création je propose de supprimer cette fonctionnalité.
 ## 8. Classement par Claude
+
+- R12-R17, R35, R36 (prétirés) : **sans objet**, fonction retirée le 21 déc. (décision de Marko).
+- R22, R23 (terminer, réactiver introuvables dans le Comlink) : **anomalie**. Les gestes étaient cachés dans le menu du bandeau, visibles seulement avec un PJ choisi → bloc OUTILS WARDEN (C1-C5).
+- « Warden mal sous Miro » : même cause que R22-R23 → **anomalie**, corrigée par OUTILS WARDEN.
+- R24 (pas de condition après une panique) : **pas une anomalie** au sens des règles (stress bas = lignes 1-4, sans condition), mais trompeur → **évolution** : la case EFFETS montre l'effet tiré (C12).
+- R25 (IN MEMORIAM) : **anomalie** (replié, sous la fiche, perdu à la fin de la mission) → C6.
+- QR visible : **anomalie** → replié (C7).
+- R31 (impossible de sortir du badge sur le téléphone) et retour aux PJ : **évolution** → C9, C10.

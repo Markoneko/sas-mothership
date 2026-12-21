@@ -40,7 +40,7 @@ export function NouveauPJ({ catalogue, joueur = null, mission = '', extra, recap
   onIdentite?: (i: Identite) => void;
   /** Retour à l'étape précédente (création guidée). */
   onRetour?: () => void;
-  /** Joueur du badge : le PJ lui appartient et reprend ses initiales. Sans badge : PJ prétiré, on demande les initiales. */
+  /** Joueur du badge : le PJ lui appartient et reprend ses initiales. Sans badge (anciennes fiches) : initiales « X ». */
   joueur?: Joueur | null;
   /** Mission où le PJ embarque dès sa création ; '' : libre. */
   mission?: string;
@@ -97,7 +97,7 @@ export function NouveauPJ({ catalogue, joueur = null, mission = '', extra, recap
   }
 
   async function creer() {
-    // PJ prétiré : « X » jusqu'à ce qu'un joueur le prenne (ses initiales le remplacent alors).
+    // Sans joueur (ne devrait plus arriver) : « X ».
     const initiales = joueur ? joueur.initiales || 'X' : 'X';
     const manques = manquesCreation({ nom, initiale: initiales, visage, motSecurite: mot });
     if (manques.length) { setMessage(t(l, 'npIlManque', { m: manques.map((m) => (MANQUE[m] ? t(l, MANQUE[m]) : m)).join(', ') })); return; }
@@ -131,7 +131,6 @@ export function NouveauPJ({ catalogue, joueur = null, mission = '', extra, recap
       {extra && <label>{t(l, 'npTitreGrade')}<input value={titre} maxLength={40} onChange={maj('titre')} placeholder={t(l, 'npExGrade')} {...sansAuto('grade')} /></label>}
       <label>{t(l, 'npNom')}<input value={nom} maxLength={40} onChange={maj('nom')} placeholder="Cpl. Davis" {...sansAuto('indicatif')} /></label>
       {extra && <label>{t(l, 'npPrenom')}<input value={prenom} maxLength={40} onChange={maj('prenom')} placeholder="Ivo" {...sansAuto('appel')} /></label>}
-      {!joueur && <p className="note">{t(l, 'rlPretireAide')}</p>}
       <label>{t(l, 'npMot')}<input value={mot} maxLength={40} onChange={maj('mot')} {...sansAuto('mot')} /></label>
       <p className="note">{t(l, 'npMotAide')}</p>
 

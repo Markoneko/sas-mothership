@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Comlink joueur
-Hors mode Warden, le Comlink SHALL demander une fois le pseudo du joueur, ou permettre de créer son badge, et s'en souvenir. Il MUST montrer seulement les PJ de ce joueur dans la mission du tableau, avec leur fiche, leur pion, leur lien téléphone et IN MEMORIAM. Il MUST NOT proposer de créer un PJ prétiré.
+Hors mode Warden, le Comlink SHALL demander une fois le pseudo du joueur, ou permettre de créer son badge, et s'en souvenir. Il MUST montrer seulement les PJ de ce joueur dans la mission du tableau, avec leur fiche, leur pion, leur lien téléphone et IN MEMORIAM. Leur lien téléphone et son QR code MUST être repliés par défaut. IN MEMORIAM MUST être en haut du Comlink, ouvert, même mission terminée.
 
 #### Scenario: Premier lancement
 - **WHEN** A. ouvre le Comlink pour la première fois

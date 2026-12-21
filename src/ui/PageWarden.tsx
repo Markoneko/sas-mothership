@@ -1,18 +1,17 @@
 import { useEffect, useState } from 'react';
-import { confirmationFin, lienBadge, lienTelephone, nettoyerNom, nomListe, type Mission } from '../core/mission';
+import { confirmationFin, lienBadge, nettoyerNom, nomListe, type Mission } from '../core/mission';
 import {
   creerMission, lireJoueurParId, majPersonnage, suivreMembres, supprimerPJ, suivreMissionsActives, terminerMission,
   type Joueur, type Personnage,
 } from '../data/mission';
 import { abonnements, usePJ } from './usePJ';
 import { FicheComplete } from './FicheComplete';
-import { Creation } from './Creation';
 import { chargerCatalogue, type Visage } from '../core/portraits';
 import { t, useLangue } from './langue';
 
 /**
  * Page Warden hors Miro (option W de mission-et-warden) : missions en cours, nouvelle mission,
- * vue d'ensemble des PJ d'une mission (PV, stress, panique), fiche de chaque PJ (modifiable), PJ prétiré, badges, terminer la mission.
+ * vue d'ensemble des PJ d'une mission (PV, stress, panique), fiche de chaque PJ (modifiable), badges, terminer la mission.
  */
 export function PageWarden() {
   const l = useLangue();
@@ -65,12 +64,6 @@ function FichePJ({ id, onRetour }: { id: string; onRetour: () => void }) {
       <FicheComplete f={p} table={table} portrait={visages.get(p.visage)?.images[p.etat]}
         onModif={(modif) => { majPersonnage(p.id, modif).catch(() => undefined); }}
         onSupprimer={() => supprimerPJ(p.id).then(onRetour)} />
-      {!p.joueur && (
-        <div className="lien">
-          <span className="note">{t(l, 'rlPretireLien')}</span>
-          <input readOnly value={lienTelephone(p.id, location.href)} onFocus={(e) => e.currentTarget.select()} />
-        </div>
-      )}
     </section>
   );
 }
@@ -78,9 +71,6 @@ function FichePJ({ id, onRetour }: { id: string; onRetour: () => void }) {
 function VueMission({ m, onFin }: { m: Mission; onFin: () => void }) {
   const l = useLangue();
   const [ouvert, setOuvert] = useState('');
-  const [pretire, setPretire] = useState(false);
-  const [catalogue, setCatalogue] = useState<Visage[]>([]);
-  useEffect(() => { if (pretire) chargerCatalogue().then((c) => setCatalogue(c.visages)).catch(() => undefined); }, [pretire]);
   const [pjs, setPjs] = useState<Personnage[]>([]);
   const [joueurs, setJoueurs] = useState<Joueur[]>([]);
   const [saisie, setSaisie] = useState('');
@@ -106,9 +96,6 @@ function VueMission({ m, onFin }: { m: Mission; onFin: () => void }) {
   }
 
   if (ouvert) return <FichePJ id={ouvert} onRetour={() => setOuvert('')} />;
-  if (pretire) return (
-    <Creation catalogue={catalogue} mission={m.id} onCree={(id) => { setPretire(false); setOuvert(id); }} onAnnuler={() => setPretire(false)} />
-  );
 
   return (
     <section>
@@ -133,7 +120,6 @@ function VueMission({ m, onFin }: { m: Mission; onFin: () => void }) {
         </details>
       )}
       <p className="note">{t(l, 'rlToucherPJ')}</p>
-      <button type="button" className="btn discret" onClick={() => setPretire(true)}>{t(l, 'rlPretire')}</button>
       {!fin && <button type="button" className="btn discret" onClick={() => setFin(true)}>{t(l, 'rlTerminer')}</button>}
       {fin && (
         <form className="action" onSubmit={(e) => { e.preventDefault(); terminer(); }}>

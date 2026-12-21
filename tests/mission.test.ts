@@ -131,11 +131,6 @@ describe('rôles (mission-et-warden)', () => {
     expect(m.cleNomJoueur('Éloïse')).toBe(m.cleNomJoueur('eloise'));
     expect(m.cleNomJoueur('!!')).toBe('');
   });
-  it('PJ prétiré : récupérable par un badge, une seule fois', () => {
-    expect(m.recuperable({ joueur: '' }, 'A')).toBe(true);
-    expect(m.recuperable({ joueur: 'B' }, 'A')).toBe(false);
-    expect(m.recuperable({ joueur: '' }, '')).toBe(false);
-  });
   it('Mission introuvable : le tableau redevient « sans mission »', () => {
     expect(m.etatMissionTableau(undefined, undefined)).toBe('chargement');
     expect(m.etatMissionTableau(null, undefined)).toBe('aucune');
