@@ -13,12 +13,12 @@ Les lignes marquées « ok (21 déc.) » sont déjà validées : pas besoin de l
 | N° | Scénario | Comment tester | Résultat | Remarque |
 | --- | --- | --- | --- | --- |
 | T1 | Créer son badge | Téléphone → CRÉER MON BADGE → ton pseudo → MES PJ | ok (20 déc.) | |
-| T2 | Pseudo déjà pris | CRÉER MON BADGE avec un pseudo existant (même en minuscules) → « Ce pseudo est déjà pris » | | |
-| T3 | Changer de badge | Page du badge → CHANGER DE BADGE → accueil sans REPRENDRE MON BADGE | | |
-| T4 | Retrouver son badge | Accueil → J'AI DÉJÀ UN BADGE → ton pseudo → tes PJ (téléphone, puis Comlink) | | |
-| T5 | Pseudo inconnu | J'AI DÉJÀ UN BADGE → pseudo inventé → « Aucun joueur avec ce pseudo » | | |
-| T6 | Nouveau PJ | Téléphone : + NOUVEAU PJ ; Comlink joueur : menu du bandeau → + NOUVEAU PJ (embarqué dans la mission du tableau) | ok (20 déc.) | |
-| T7 | Retour à mes PJ | Téléphone, fiche d'un PJ → ← MES PJ → la page du badge | | |
+| T2 | Pseudo déjà pris | CRÉER MON BADGE avec un pseudo existant (même en minuscules) → « Ce pseudo est déjà pris » | ok | |
+| T3 | Changer de badge | Page du badge → CHANGER DE BADGE → accueil sans REPRENDRE MON BADGE | ok | |
+| T4 | Retrouver son badge | Accueil → J'AI DÉJÀ UN BADGE → ton pseudo → tes PJ (téléphone, puis Comlink) | ok | |
+| T5 | Pseudo inconnu | J'AI DÉJÀ UN BADGE → pseudo inventé → « Aucun joueur avec ce pseudo » | ok | |
+| T6 | Nouveau PJ | Téléphone : + NOUVEAU PJ ; Comlink joueur : menu du bandeau → + NOUVEAU PJ (embarqué dans la mission du tableau) | ok (20 déc.) | ok |
+| T7 | Retour à mes PJ | Téléphone, fiche d'un PJ → ← MES PJ → la page du badge | ok | |
 | T8 | Embarquer / quitter | Menu du bandeau → EMBARQUER → une mission ; puis Quitter la mission | ok (20 déc.) | |
 | T9 | Ses PJ seulement | Comlink joueur : seulement tes PJ, ni imports, ni badges, ni OUTILS WARDEN | ok (20 déc.) | |
 | T10 | Lien téléphone replié | Fiche dans le Comlink : le QR n'apparaît qu'en touchant « Ouvrir sur téléphone », et il est **centré** | ok nickel, corrigé | Le 21 déc. : pas centré, corrigé |
@@ -46,4 +46,7 @@ Les lignes marquées « ok (21 déc.) » sont déjà validées : pas besoin de l
 | T22 | Mots | Partout « mission » (FR et EN), nulle part « équipage » | ok (20 déc.) | |
 
 ## Remarques libres
+
+Les PJs libres ne sont pas visibles dans un tableau Miro. Je me demande si ce n'est pas lié au fait qu'un tableau Miro est lié à une mission toujours. A clarifier.
+En gors un PJ apparait dans le comlink si relié à la mission défini (je ne sais trop comment) par le warden.
 
