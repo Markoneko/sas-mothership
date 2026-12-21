@@ -45,6 +45,20 @@ Les lignes marquées « ok (21 déc.) » sont déjà validées : pas besoin de l
 | T21 | Un mort ne part pas | Menu du bandeau du mort : plus de « Quitter la mission » ; après TERMINER, il reste dans IN MEMORIAM | techniquement, un mort n'a plus acces au bouton quitter la mission, le test n'est pas possible donc. | Le 21 déc. : il disparaissait, corrigé |
 | T22 | Mots | Partout « mission » (FR et EN), nulle part « équipage » | ok (20 déc.) | |
 
+## Corrections du 22 déc.
+
+| N° | Scénario | Comment tester | Résultat | Remarque |
+| --- | --- | --- | --- | --- |
+| T23 | PJ bien séparés | Page Warden du téléphone → une mission : chaque PJ est un bouton encadré, facile à toucher (PV et stress à droite, panique en rouge, mort grisé) | | Suite de T17 |
+| T24 | Choisir un PJ dans le Comlink Warden | OUTILS WARDEN → PJ DE LA MISSION : touche un PJ → sa fiche s'affiche en dessous ; touches-en un autre → la fiche change | | Suite de T18 |
+
+## Classement par Claude (22 déc.)
+
+- T15 : **pas une anomalie**. Une mission créée sur le téléphone apparaît directement sous CHANGER LA MISSION DU TABLEAU (ou RELIER sur un tableau sans mission) : c'est le comportement voulu.
+- T17, T18 : **évolutions** → T23, T24.
+- T21 : **ok** (l'absence du bouton « Quitter la mission » pour un mort est justement ce qu'on vérifie).
+- PJ libres invisibles dans Miro : **voulu**. Le Comlink d'un tableau montre les PJ de **sa** mission ; un joueur fait apparaître son PJ en l'embarquant dans cette mission (menu du bandeau → EMBARQUER).
+
 ## Remarques libres
 
 Les PJs libres ne sont pas visibles dans un tableau Miro. Je me demande si ce n'est pas lié au fait qu'un tableau Miro est lié à une mission toujours. A clarifier.

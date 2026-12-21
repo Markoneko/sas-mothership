@@ -68,6 +68,25 @@ function FichePJ({ id, onRetour }: { id: string; onRetour: () => void }) {
   );
 }
 
+/**
+ * Les PJ d'une mission, un bouton par PJ (nom, initiales, PV, stress, panique ou mort) : page Warden du téléphone
+ * et OUTILS WARDEN du Comlink (recette T17, T18).
+ */
+export function ListePJ({ pjs, choisi = '', onChoisir }: { pjs: Personnage[]; choisi?: string; onChoisir: (id: string) => void }) {
+  const l = useLangue();
+  return (
+    <div className="vue-ensemble">
+      {pjs.map((p) => (
+        <button type="button" key={p.id} onClick={() => onChoisir(p.id)}
+          className={`${p.mort ? 'mort' : p.etat === 'panique' ? 'panique' : ''}${p.id === choisi ? ' on' : ''}`}>
+          <b>{p.mort ? '† ' : ''}{nomListe(p)}</b> {p.initiale && <small>({[...p.initiale].join('.')}.)</small>}
+          <small className="etat">{p.mort ? t(l, 'rlMort') : t(l, 'rlEtatPJ', { pv: p.pv, max: p.pvMax, s: p.stress })}{p.etat === 'panique' && !p.mort ? ` · ${t(l, 'rlPanique')}` : ''}</small>
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function VueMission({ m, onFin }: { m: Mission; onFin: () => void }) {
   const l = useLangue();
   const [ouvert, setOuvert] = useState('');
@@ -100,14 +119,7 @@ function VueMission({ m, onFin }: { m: Mission; onFin: () => void }) {
   return (
     <section>
       <h2>{t(l, 'rlVueEnsemble')} · {m.nom.toUpperCase()}</h2>
-      <ul className="membres vue-ensemble">
-        {pjs.map((p) => (
-          <li key={p.id} className={p.mort ? 'mort' : p.etat === 'panique' ? 'panique' : ''} onClick={() => setOuvert(p.id)} role="button" tabIndex={0}>
-            <b>{nomListe(p)}</b> {p.initiale && `(${[...p.initiale].join('.')}.)`}
-            <small> · {p.mort ? t(l, 'rlMort') : t(l, 'rlEtatPJ', { pv: p.pv, max: p.pvMax, s: p.stress })}{p.etat === 'panique' && !p.mort ? ` · ${t(l, 'rlPanique')}` : ''}</small>
-          </li>
-        ))}
-      </ul>
+      <ListePJ pjs={pjs} onChoisir={setOuvert} />
       {joueurs.length > 0 && (
         <details className="badges">
           <summary className="note">{t(l, 'wdBadges')}</summary>
