@@ -30,23 +30,24 @@ Les lignes marquées « ok (21 déc.) » sont déjà validées : pas besoin de l
 | T11 | Mot de passe Warden | JE SUIS LE WARDEN → bon mot : Comlink Warden ; mauvais mot : refusé | ok (20 déc.) | |
 | T12 | OUTILS WARDEN | Comlink Warden, sans toucher de PJ : en haut MISSION DU TABLEAU, RENOMMER, TERMINER, NOUVELLE MISSION, imports, badges | ok (21 déc.) | |
 | T13 | Renommer, terminer, réactiver | RENOMMER → le bandeau suit ; TERMINER (bon nom) → PJ vivants libres ; RÉACTIVER → la mission repart | ok (21 déc.) | |
-| T14 | Plusieurs missions | Mission en cours sur le tableau → NOUVELLE MISSION « Test 2 » : le tableau garde la sienne, « Test 2 » apparaît sous CHANGER LA MISSION DU TABLEAU → touche-la : elle devient celle du tableau | | Le 21 déc. : manquait, ajouté |
-| T15 | Tableau sans mission | Nouveau tableau : NOUVELLE MISSION la crée et la relie ; une mission créée sur le téléphone apparaît dans RELIER | | Le 21 déc. : ko, refait |
-| T16 | Warden modifie une fiche | Comlink Warden → touche un PJ → change ses PV : le joueur le voit sur son téléphone | | |
-| T17 | Page Warden du téléphone | Accueil → JE SUIS LE WARDEN → MISSIONS EN COURS → une mission : PJ avec PV, stress, PANIQUE, MORT ; touche un PJ → fiche modifiable | | |
-| T18 | Pas de création de PJ | Comlink Warden et page Warden : aucun bouton pour créer un PJ | | |
+| T14 | Plusieurs missions | Mission en cours sur le tableau → NOUVELLE MISSION « Test 2 » : le tableau garde la sienne, « Test 2 » apparaît sous CHANGER LA MISSION DU TABLEAU → touche-la : elle devient celle du tableau | ok, cela écrase ma première remarque libre, top | Le 21 déc. : manquait, ajouté |
+| T15 | Tableau sans mission | Nouveau tableau : NOUVELLE MISSION la crée et la relie ; une mission créée sur le téléphone apparaît dans RELIER | nok mais c'est mieux, il n'y a pas besoin de relier, les missions créés sur le tel sont directement visible sur el comlink, nice.| Le 21 déc. : ko, refait |
+| T16 | Warden modifie une fiche | Comlink Warden → touche un PJ → change ses PV : le joueur le voit sur son téléphone | ok | |
+| T17 | Page Warden du téléphone | Accueil → JE SUIS LE WARDEN → MISSIONS EN COURS → une mission : PJ avec PV, stress, PANIQUE, MORT ; touche un PJ → fiche modifiable | ok | Par contre, individualiser un peu mieux les PJs, qu'ils soient oplus facile à sélectionner.|
+| T18 | Pas de création de PJ | Comlink Warden et page Warden : aucun bouton pour créer un PJ | ok |  Il reste un petit soucis dans le comlink. En basculant en mode warden, il reste un PJ selectionné en dessous et il n'est pas possible de sélectionenr diférrnet PJ comme sur le téléphone. |
 
 ## Jeu
 
 | N° | Scénario | Comment tester | Résultat | Remarque |
 | --- | --- | --- | --- | --- |
-| T19 | Panique | PJ à stress 2 rate un jet de panique : la case EFFETS montre l'effet tiré en rouge. Stress 5 ou plus : une condition peut aussi s'ajouter | | |
-| T20 | Mort et IN MEMORIAM | Un PJ meurt : « † IN MEMORIAM (1) » ouvert en haut du Comlink, avec ses derniers mots | | |
-| T21 | Un mort ne part pas | Menu du bandeau du mort : plus de « Quitter la mission » ; après TERMINER, il reste dans IN MEMORIAM | | Le 21 déc. : il disparaissait, corrigé |
+| T19 | Panique | PJ à stress 2 rate un jet de panique : la case EFFETS montre l'effet tiré en rouge. Stress 5 ou plus : une condition peut aussi s'ajouter | ok | |
+| T20 | Mort et IN MEMORIAM | Un PJ meurt : « † IN MEMORIAM (1) » ouvert en haut du Comlink, avec ses derniers mots | ok | |
+| T21 | Un mort ne part pas | Menu du bandeau du mort : plus de « Quitter la mission » ; après TERMINER, il reste dans IN MEMORIAM | techniquement, un mort n'a plus acces au bouton quitter la mission, le test n'est pas possible donc. | Le 21 déc. : il disparaissait, corrigé |
 | T22 | Mots | Partout « mission » (FR et EN), nulle part « équipage » | ok (20 déc.) | |
 
 ## Remarques libres
 
 Les PJs libres ne sont pas visibles dans un tableau Miro. Je me demande si ce n'est pas lié au fait qu'un tableau Miro est lié à une mission toujours. A clarifier.
 En gors un PJ apparait dans le comlink si relié à la mission défini (je ne sais trop comment) par le warden.
+C'est bon, j'ai vu cette option dans le comlink du Warden. C'est presque clair donc bravo pour ce montage. 
 
