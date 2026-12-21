@@ -181,9 +181,9 @@ function ComlinkMission({ w, joueur, onChangerBadge }: { w: ReturnType<typeof us
     if (!nettoyerNom(nomMission)) { setMessage(t(l, 'wdManqueMission')); return; }
     try {
       const nouvelle = await creerMission(nomMission);
-      await lierMission(nouvelle);
       setNomMission('');
-      setMissionId(nouvelle);
+      // Un tableau sans mission prend la nouvelle ; sinon elle attend, dans la liste des autres missions.
+      if (etat !== 'en-cours') { await lierMission(nouvelle); setMissionId(nouvelle); }
       setMessage(t(l, 'wdMissionCree'));
     } catch {
       setMessage(t(l, 'wdMissionImpossible'));
@@ -194,11 +194,13 @@ function ComlinkMission({ w, joueur, onChangerBadge }: { w: ReturnType<typeof us
   const [enCoursAilleurs, setEnCoursAilleurs] = useState<Mission[]>([]);
   const sansMission = etat === 'aucune' || etat === 'terminee';
   useEffect(() => {
-    if (!warden || !sansMission) return;
+    if (!warden) return;
     const ab = abonnements();
     suivreMissionsActives(setEnCoursAilleurs).then(ab.garder).catch(() => undefined);
     return ab.arreter;
-  }, [warden, sansMission]);
+  }, [warden]);
+  // Les autres missions en cours : le Warden peut en gérer plusieurs et changer celle du tableau (recette C1, C5).
+  const autres = enCoursAilleurs.filter((m) => m.id !== missionId);
 
   async function relier(m: Mission) {
     try {
@@ -344,18 +346,20 @@ function ComlinkMission({ w, joueur, onChangerBadge }: { w: ReturnType<typeof us
             </section>
           )}
 
-          {miroOk && sansMission && enCoursAilleurs.length > 0 && (
+          {!enCours && etat !== 'terminee' && <h2>{t(l, 'wdMissionAucun')}</h2>}
+
+          {miroOk && autres.length > 0 && (
             <section>
-              <h2>{t(l, 'wdRelier')}</h2>
+              <h2>{t(l, sansMission ? 'wdRelier' : 'wdChangerMission')}</h2>
               <div className="actions">
-                {enCoursAilleurs.map((m) => <button type="button" key={m.id} onClick={() => relier(m)}>{m.nom}</button>)}
+                {autres.map((m) => <button type="button" key={m.id} onClick={() => relier(m)}>{m.nom}</button>)}
               </div>
             </section>
           )}
 
-          {miroOk && sansMission && (
+          {miroOk && (
             <form className="nouveau-pj" onSubmit={(e) => { e.preventDefault(); creerMissionTableau(); }}>
-              <h2>{etat === 'terminee' ? t(l, 'rlNouvelleMission') : t(l, 'wdMissionAucun')}</h2>
+              <h2>{t(l, 'rlNouvelleMission')}</h2>
               <label>{t(l, 'wdNomMission')}<input value={nomMission} maxLength={40} onChange={(e) => setNomMission(e.target.value)} placeholder="Another Bug Hunt" /></label>
               <button className="btn" type="submit">{t(l, 'wdCreerMission')}</button>
               <p className="note">{t(l, 'wdFacultatif')}</p>
@@ -399,10 +403,12 @@ function ComlinkMission({ w, joueur, onChangerBadge }: { w: ReturnType<typeof us
           <FicheComplete f={pAffiche} table={tablePanique} portrait={v?.images[pAffiche.etat]} glisser onModif={changer}
             onSupprimer={aMoi ? () => supprimerPJ(pAffiche.id).then(() => { setId(''); setMessage(t(l, 'wdSupprime', { n: pAffiche.nom })); }) : undefined} />
           <button className="btn discret" onClick={() => poser()}>{t(l, 'wdPoser')}</button>
-          <details className="lien">
+          <details className="lien-replie">
             <summary className="note">{t(l, 'wdOuvrirTelephone')} · {pAffiche.nom}</summary>
-            <QR lien={lien} alt={t(l, 'wdQrFiche', { n: pAffiche.nom })} />
-            <input readOnly value={lien} onFocus={(e) => e.currentTarget.select()} />
+            <div className="lien">
+              <QR lien={lien} alt={t(l, 'wdQrFiche', { n: pAffiche.nom })} />
+              <input readOnly value={lien} onFocus={(e) => e.currentTarget.select()} />
+            </div>
           </details>
         </>
       )}

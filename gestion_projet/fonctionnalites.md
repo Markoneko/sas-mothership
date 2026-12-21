@@ -96,7 +96,7 @@ Bonne taille d'une proposition : une chose testable en une séance. Le contexte 
 | 56 | Interface en anglais partout (création, Comlink Warden, messages) ; le bouton FR / EN du bandeau arrive avec la fiche console. Demandé par Marko à la recette du catalogue (14 déc.) : création en FR / EN | ✅ | Fait (15 déc., interface-anglaise) |
 | 57 | Supprimer un de ses PJ (le portrait redevient libre ; confirmation par le nom) et mort du PJ | ✅ | Fait (15 déc., supprimer-pj) |
 | 58 | Mort d'un PJ : à la mort, saisir la date, les conditions et ses « famous last words » (restent en anglais dans les deux langues), affichés sous le portrait barré | ✅ | Fait (15 déc., derniers-mots) |
-| 59 | Assainir joueur / PJ / Miro / Warden : Comlink du Warden séparé de celui des joueurs, un PJ venu de Miro ne bloque plus la création d'autres PJ sur le téléphone (recette interface-anglaise, 15 déc.) | 🧪 | mission-et-warden (équipage → mission, mot de passe Warden, PJ prétiré) |
+| 59 | Assainir joueur / PJ / Miro / Warden : Comlink du Warden séparé de celui des joueurs, un PJ venu de Miro ne bloque plus la création d'autres PJ sur le téléphone (recette interface-anglaise, 15 déc.) | 🧪 | mission-et-warden (équipage → mission, badge = pseudo, mot de passe Warden) |
 | 61 | Équipage au sens du jeu : le vaisseau et ses postes, possédé par une mission (idée de Marko, 20 déc.) | 🆕 | Plus tard |
 
 ## Images (cadrage du 3 déc. 2026 : PJ d'abord, images dans le dépôt, seul le Warden en ajoute)

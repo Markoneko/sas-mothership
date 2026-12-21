@@ -72,9 +72,10 @@ export function Bandeau({ p, mission, membres, pjs, titrePJs, onChoisirPJ, onNou
               <ul className="membres">
                 {membres.map((m) => <li key={m.id} className={m.id === p.id ? 'moi' : ''}>{libelleMembre(m)}</li>)}
               </ul>
-              <div className="actions">
+              {/* Un mort reste dans sa mission : il ne disparaît pas du Comlink ni d'IN MEMORIAM (recette C6). */}
+              {!(p.mort > 0) && <div className="actions">
                 <button type="button" onClick={() => agir(() => embarquer(p.id, ''))}>{tr(`Quitter la mission (${p.nom} redevient libre)`, `Leave the mission (${p.nom} becomes free)`)}</button>
-              </div>
+              </div>}
             </section>
           )}
 

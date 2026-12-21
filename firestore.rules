@@ -65,7 +65,7 @@ service cloud.firestore {
         && request.resource.data.get('mortDate', '') is string && request.resource.data.get('mortDate', '').size() <= 40
         && request.resource.data.get('mortConditions', '') is string && request.resource.data.get('mortConditions', '').size() <= 120
         && request.resource.data.get('derniersMots', '') is string && request.resource.data.get('derniersMots', '').size() <= 120
-        // Le joueur ne se fixe qu'une fois (un PJ prétiré est pris par le premier badge) ; ses initiales viennent avec.
+        // Le joueur d'un PJ ne change jamais une fois fixé ; ses initiales viennent avec.
         && (request.resource.data.joueur == resource.data.get('joueur', '') || resource.data.get('joueur', '') == '')
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['etat', 'stress', 'maj', 'mission', 'joueur', 'initiale',
           'classe', 'highScore', 'stats', 'sauvegardes', 'pv', 'pvMax', 'blessures', 'blessuresMax',

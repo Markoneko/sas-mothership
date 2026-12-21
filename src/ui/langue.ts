@@ -326,6 +326,7 @@ const TXT = {
   wdFacultatif: ['Une mission regroupe les PJ qui jouent ensemble sur ce tableau. Les joueurs y créent leurs PJ ou les y font embarquer.', 'A mission gathers the PCs who play together on this board. Players create their PCs in it or board them.'],
 
   // Rôles : joueur, Warden (proposition mission-et-warden)
+  wdChangerMission: ['CHANGER LA MISSION DU TABLEAU', 'SWITCH THIS BOARD’S MISSION'],
   wdOutils: ['OUTILS WARDEN', 'WARDEN TOOLS'],
   wdMissionDuTableau: ['MISSION DU TABLEAU : {n}', 'MISSION OF THIS BOARD: {n}'],
   wdRenommer: ['RENOMMER LA MISSION', 'RENAME THE MISSION'],
