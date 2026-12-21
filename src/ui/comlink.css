@@ -94,3 +94,11 @@ button.lienimport { background: none; border: 0; padding: 0; font: inherit; curs
 .outils-warden > summary { cursor: pointer; letter-spacing: 1px; }
 details.lien-replie > summary { cursor: pointer; }
 details.lien-replie > .lien { margin-top: 6px; }
+/* Liste des PJ côté Warden : un bouton par PJ, facile à toucher (recette T17, T18). */
+.vue-ensemble { display: grid; gap: 6px; }
+.vue-ensemble button { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; text-align: left; padding: 8px 10px; min-height: 44px;
+  border: 1px solid var(--ln); background: var(--pan); color: inherit; font: inherit; cursor: pointer; }
+.vue-ensemble button .etat { margin-left: auto; color: var(--dim); }
+.vue-ensemble button.on { border-color: var(--amb); color: var(--amb); }
+.vue-ensemble button.panique { border-color: var(--red); }
+.vue-ensemble button.mort { opacity: 0.6; }

@@ -21,6 +21,7 @@ import {
 import { dansMiro, missionDuTableau, lierMission, poserPion, surSelectionPion } from './pions';
 import { badgeRetenu, retenirBadge, useWarden } from '../ui/roles';
 import { FormConnexion, FormCreerBadge, FormWarden } from '../ui/Roles';
+import { ListePJ } from '../ui/PageWarden';
 import { suivreTableau } from './synchro';
 import '../ui/theme.css';
 import '../ui/comlink.css';
@@ -332,6 +333,12 @@ function ComlinkMission({ w, joueur, onChangerBadge }: { w: ReturnType<typeof us
                     <button className="btn discret" type="button" onClick={fermerGeste}>{t(l, 'crRetour')}</button>
                   </div>
                 </form>
+              )}
+              {liste.length > 0 && (
+                <>
+                  <h2>{t(l, 'wdPJTableau')}</h2>
+                  <ListePJ pjs={liste} choisi={pAffiche?.id} onChoisir={(x) => { setCreation(false); setId(x); }} />
+                </>
               )}
               <Badges membres={pjs} />
             </section>

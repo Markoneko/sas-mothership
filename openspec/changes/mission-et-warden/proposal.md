@@ -19,7 +19,7 @@ Backlog n° 59. Le modèle était devenu flou : dans Miro, tout le monde avait l
 
 **Où.**
 - **Comlink joueur** (Miro) : ses PJ de la mission du tableau, leur fiche, leur pion, leur lien téléphone (replié), IN MEMORIAM.
-- **Comlink Warden** (Miro) : en haut, un bloc **OUTILS WARDEN** toujours visible (mission du tableau, renommer, terminer, réactiver, changer de mission, nouvelle mission, imports, badges), puis IN MEMORIAM, puis la fiche du PJ choisi.
+- **Comlink Warden** (Miro) : en haut, un bloc **OUTILS WARDEN** toujours visible (mission du tableau, renommer, terminer, réactiver, changer de mission, nouvelle mission, liste des PJ de la mission à toucher pour ouvrir leur fiche, imports, badges), puis IN MEMORIAM, puis la fiche du PJ choisi.
 - **Téléphone** : accueil (REPRENDRE MON BADGE, J'AI DÉJÀ UN BADGE, CRÉER MON BADGE, JE SUIS LE WARDEN) ; page du badge (MES PJ, + NOUVEAU PJ, CHANGER DE BADGE) ; fiche (← MES PJ) ; **page Warden** (`mobile.html?w=1`) : missions en cours, vue d'ensemble des PJ, fiches modifiables, terminer.
 
 **Règles de jeu.**
