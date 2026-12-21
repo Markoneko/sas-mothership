@@ -18,13 +18,13 @@ Après la simplification (plus de PJ prétirés) et les corrections. **Rien à r
 
 | N° | Scénario | Comment tester | Résultat | Remarque |
 | --- | --- | --- | --- | --- |
-| C1 | Outils Warden visibles | Comlink Warden d'un tableau avec mission, **sans toucher de PJ** : en haut, OUTILS WARDEN avec MISSION DU TABLEAU, RENOMMER, TERMINER, les imports et les badges | | |
-| C2 | Renommer | OUTILS WARDEN → RENOMMER LA MISSION → nouveau nom : le bandeau suit | | |
-| C3 | Terminer | TERMINER LA MISSION → mauvais nom : bouton grisé ; bon nom : mission terminée, les PJ vivants deviennent libres | | |
-| C4 | Réactiver | Juste après : RÉACTIVER <nom> → la mission repart (les joueurs ré-embarquent leurs PJ) | | |
-| C5 | Créer / relier | Tableau sans mission : OUTILS WARDEN propose RELIER (missions du téléphone) et CRÉER LA MISSION | | |
-| C6 | IN MEMORIAM | Un PJ meurt : « † IN MEMORIAM (1) » ouvert en haut du Comlink, avec ses derniers mots ; toujours là après TERMINER | | |
-| C7 | QR caché | Fiche d'un PJ dans le Comlink : le QR n'apparaît qu'en touchant « Ouvrir sur téléphone » | | |
+| C1 | Outils Warden visibles | Comlink Warden d'un tableau avec mission, **sans toucher de PJ** : en haut, OUTILS WARDEN avec MISSION DU TABLEAU, RENOMMER, TERMINER, les imports et les badges | ok | Il manque l'outil ajouter une mission, un warden peut avor à gérer plusieurs missions|
+| C2 | Renommer | OUTILS WARDEN → RENOMMER LA MISSION → nouveau nom : le bandeau suit | ok | |
+| C3 | Terminer | TERMINER LA MISSION → mauvais nom : bouton grisé ; bon nom : mission terminée, les PJ vivants deviennent libres | ok | |
+| C4 | Réactiver | Juste après : RÉACTIVER <nom> → la mission repart (les joueurs ré-embarquent leurs PJ) | ok | |
+| C5 | Créer / relier | Tableau sans mission : OUTILS WARDEN propose RELIER (missions du téléphone) et CRÉER LA MISSION | nok | |
+| C6 | IN MEMORIAM | Un PJ meurt : « † IN MEMORIAM (1) » ouvert en haut du Comlink, avec ses derniers mots ; toujours là après TERMINER | s'il quitte la mission, il disparait. Le joueur n'a plus de trace. | |
+| C7 | QR caché | Fiche d'un PJ dans le Comlink : le QR n'apparaît qu'en touchant « Ouvrir sur téléphone » | ok | ATTENTION LE qr n'est plus centré|
 | C8 | Plus de prétirés | Nulle part de « + PJ PRÉTIRÉ » ni de « RATTACHER UN PJ » (Comlink, téléphone, page Warden) | | |
 | C9 | Changer de badge | Téléphone, page du badge → CHANGER DE BADGE → accueil sans REPRENDRE MON BADGE | | |
 | C10 | Retour à mes PJ | Téléphone, fiche d'un PJ → ← MES PJ → la page du badge | | |
@@ -109,6 +109,13 @@ depuis un PJ on peut retenir au menu des badges depuis ke comlomk mais pas depui
 grosso mode le mode Warden fonctionne sous téléphone. mal sous Miro. les fonctionnalités développée,import apparaissent sous le PJ selectionne et c,est tout
 les fonctions pretires ne fonctionnent oa snon plus
 vu la rapiditr de création je propose de supprimer cette fonctionnalité.
+
+En mode Warden du comlink, un PJ apparait en dessous des fonctions ce n'est pas normal.
+
+En cliquant sur la compétence d'un PJ, cela ne lance présélectionne plus la competence pour lancer un jet.
+
+En créant un nouveau PJ, li est dans une mission par defaut. pas normal. il devrait naitre libre.
+
 ## 8. Classement par Claude
 
 - R12-R17, R35, R36 (prétirés) : **sans objet**, fonction retirée le 21 déc. (décision de Marko).
