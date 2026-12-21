@@ -23,6 +23,13 @@ Un tableau dont la mission n'existe plus dans la base SHALL proposer de nouveau 
 - **WHEN** la base a été vidée et le Comlink s'ouvre sur un ancien tableau
 - **THEN** il propose CRÉER LA MISSION
 
+### Requirement: Un mort reste dans sa mission
+Un PJ mort MUST NOT pouvoir quitter sa mission, et TERMINER LA MISSION MUST NOT le libérer : IN MEMORIAM le garde.
+
+#### Scenario: Après la fin
+- **WHEN** « Pvt. Hinton » est mort dans « Bug Hunt » et que le Warden termine la mission
+- **THEN** IN MEMORIAM montre toujours « Pvt. Hinton » dans le Comlink du tableau
+
 ## REMOVED Requirements
 
 ### Requirement: Plusieurs équipages par tableau

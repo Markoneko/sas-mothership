@@ -1,5 +1,7 @@
 # Cadrage n° 59 : remettre au clair joueur, PJ, équipage, Warden
 
+> **Document historique** (questions du 16 déc. et réponses de Marko). Plusieurs réponses ont changé depuis (badge = pseudo seul, plus de PJ prétirés) : l'état actuel est dans `openspec/changes/mission-et-warden/proposal.md`.
+
 **Statut** : cadrage, pas encore de proposition OpenSpec. Écrit par Claude le 16 déc. 2026, à relire par Marko.
 **But** : se mettre d'accord sur les mots et sur qui fait quoi, avant d'écrire la proposition. Budget visé : moins de 2 jours ETP pour le sprint, avec des options plus chères à côté.
 

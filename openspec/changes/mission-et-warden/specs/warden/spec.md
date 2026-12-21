@@ -41,9 +41,16 @@ Le Warden SHALL pouvoir ouvrir et modifier la fiche de chaque PJ de la mission, 
 - **WHEN** le Warden touche « Cpl. Davis » sur la page Warden
 - **THEN** la fiche de Cpl. Davis s'ouvre et il peut changer ses PV
 
-### Requirement: Pas de PJ prétiré
-Un écran MUST NOT proposer de créer un PJ sans joueur : un PJ est créé par un joueur, avec son badge (décision du 21 déc.).
+### Requirement: Le Warden ne crée pas de PJ
+Un PJ MUST être créé par un joueur, avec son badge. Le Comlink Warden et la page Warden MUST NOT proposer de créer un PJ.
 
 #### Scenario: Comlink Warden
 - **WHEN** le Warden ouvre son Comlink
-- **THEN** il ne voit ni « + PJ PRÉTIRÉ » ni « + NOUVEAU PJ »
+- **THEN** il ne voit pas « + NOUVEAU PJ »
+
+### Requirement: Plusieurs missions
+Le Warden SHALL pouvoir créer une NOUVELLE MISSION à tout moment depuis OUTILS WARDEN, et changer la mission du tableau parmi les missions en cours. Une mission créée sur un tableau sans mission MUST devenir celle du tableau.
+
+#### Scenario: Deux groupes
+- **WHEN** le Warden a « Bug Hunt » sur ce tableau et crée « La Tour »
+- **THEN** « Bug Hunt » reste la mission du tableau, et « La Tour » apparaît sous CHANGER LA MISSION DU TABLEAU
