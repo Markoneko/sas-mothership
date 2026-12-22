@@ -37,15 +37,15 @@ Rien à republier si `firestore.rules` l'a été pour B1. Le fichier : `mission-
 
 | N° | Scénario | Comment tester | Résultat | Remarque |
 | --- | --- | --- | --- | --- |
-| S1 | Charger | Téléphone : page Warden → une mission → onglet PNJ → CHARGER UN SCÉNARIO → le fichier : 4 chapitres, 42 PNJ et menaces, 72 objets | | |
-| S2 | Deux écrans | Comlink Warden, même mission → PNJ : les mêmes fiches. Retire 5 PV sur le téléphone : le Comlink suit | | |
-| S3 | Dégâts | Sgt Abara → −5, puis ANNULER. Coup reçu 20 : l'armure arrête. Coup reçu 52 : armure détruite et une blessure | | |
-| S4 | Jets | Touche Combat → ENTRÉE → DÉGÂTS. Rien ne s'affiche chez les joueurs | | |
-| S5 | Signe | TIRER UN SIGNE PARTICULIER, puis + CARCINIDE : la nouvelle menace arrive avec son signe | | |
-| S6 | Fiche vierge | + FICHE VIERGE → un nom → AJOUTER. Puis MODIFIER et SUPPRIMER | | |
-| S7 | Dotation | MATÉRIEL → TOUTE LA DOTATION À TOUS LES PJ : chaque PJ reçoit l'équipement, un bandeau REÇU s'affiche | | |
-| S8 | Objet mystérieux | Donne le Traceur : le joueur lit seulement « Traceur portable allumé » | | |
-| S9 | Révéler | Retouche-le → Donner le nom seul, puis Donner le texte vert : le nom change, puis le texte arrive dans le journal du PJ | | |
-| S10 | Nouvel objet | + NOUVEL OBJET avec un nom vu par les PJ → donne-le | | |
-| S11 | Recharger | Charger un autre fichier : une confirmation est demandée. ANNULER ne change rien | | |
-| S12 | Côté joueur | Téléphone et Comlink d'un joueur : ni PNJ, ni matériel du scénario | | |
+| S1 | Charger | Téléphone : page Warden → une mission → onglet PNJ → CHARGER UN SCÉNARIO → le fichier : 4 chapitres, 42 PNJ et menaces, 72 objets | ok | |
+| S2 | Deux écrans | Comlink Warden, même mission → PNJ : les mêmes fiches. Retire 5 PV sur le téléphone : le Comlink suit | ok | |
+| S3 | Dégâts | Sgt Abara → −5, puis ANNULER. Coup reçu 20 : l'armure arrête. Coup reçu 52 : armure détruite et une blessure | ok | |
+| S4 | Jets | Touche Combat → ENTRÉE → DÉGÂTS. Rien ne s'affiche chez les joueurs | ok | |
+| S5 | Signe | TIRER UN SIGNE PARTICULIER, puis + CARCINIDE : la nouvelle menace arrive avec son signe | ok, c'est du détail merci !!! | |
+| S6 | Fiche vierge | + FICHE VIERGE → un nom → AJOUTER. Puis MODIFIER et SUPPRIMER | ok | |
+| S7 | Dotation | MATÉRIEL → TOUTE LA DOTATION À TOUS LES PJ : chaque PJ reçoit l'équipement, un bandeau REÇU s'affiche | ok, impressive | |
+| S8 | Objet mystérieux | Donne le Traceur : le joueur lit seulement « Traceur portable allumé » | je ne trouve pas cet objet | |
+| S9 | Révéler | Retouche-le → Donner le nom seul, puis Donner le texte vert : le nom change, puis le texte arrive dans le journal du PJ | ok | |
+| S10 | Nouvel objet | + NOUVEL OBJET avec un nom vu par les PJ → donne-le | ok | |
+| S11 | Recharger | Charger un autre fichier : une confirmation est demandée. ANNULER ne change rien | pas testé, je te fais confiance | |
+| S12 | Côté joueur | Téléphone et Comlink d'un joueur : ni PNJ, ni matériel du scénario | ok | |
