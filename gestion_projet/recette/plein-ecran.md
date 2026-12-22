@@ -1,6 +1,8 @@
 # Recette : installer SAS// sur le téléphone
 
-Proposition : `openspec/changes/plein-ecran/proposal.md`. À faire après la fusion et la publication (environ 2 minutes). Rien à republier dans Firebase.
+Proposition : `openspec/changes/archive/2026-12-22-plein-ecran/proposal.md`. À faire après la fusion et la publication (environ 2 minutes). Rien à republier dans Firebase.
+
+**Validée par Marko le 22 déc. (« C'est nickel »), sans détail ligne par ligne.**
 
 Adresse : https://markoneko.github.io/sas-mothership/dev/mobile.html, dans Chrome sur Android.
 

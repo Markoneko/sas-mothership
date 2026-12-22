@@ -87,7 +87,7 @@ Bonne taille d'une proposition : une chose testable en une séance. Le contexte 
 | 45 | Bouton « Fin de session » : repos, matériel et crédits trouvés, High Score +1, autres règles de fin de session du livre | 🆕 | |
 | 48 | Comlink Warden protégé par mot de passe : import de la table de panique, terminer une mission et la réactiver réservés au Warden | ✅ | mission-et-warden (protection « table d'amis » ; la vraie serrure Firebase reste à faire) |
 | 53 | Comlink Warden : gérer les missions, y compris vides (voir, terminer, réactiver) | ✅ | mission-et-warden (créer, renommer, terminer, réactiver, plusieurs missions ; supprimer une mission non fait) |
-| 54 | Fiche téléphone installable (PWA) : Marko donne l'adresse aux joueurs | 🧪 | Codé (22 déc., plein-ecran) |
+| 54 | Fiche téléphone installable (PWA) : Marko donne l'adresse aux joueurs | ✅ | Fait (22 déc., plein-ecran) |
 | 49 | Effets de panique restants sur la fiche : blessures max -1, [+] ou [-] à tous les jets pendant une durée | 🆕 | |
 | 46 | Jet générique : lancer n'importe quels dés (1d10, 2d10, 1d5…), par ex. pour les durées des effets de panique ou les dégâts | ✅ | Fait (15 déc., jet-libre) |
 | 47 | Mise en scène du tirage : un hasard visible, à l'allure SF, qui « tourne » avant de révéler le résultat (le plaisir de voir le dé rouler), avec un message bref sur le portrait (« Tu gardes ton sang-froid ») ; à trancher avec la fenêtre de jet (n° 40) | ✅ | Fait (15 déc., fiche-console, jet-libre ; message sur le portrait : optionnel, non fait) |
@@ -101,7 +101,7 @@ Bonne taille d'une proposition : une chose testable en une séance. Le contexte 
 | 62 | Dégâts, blessures tirées dans la table du livre, séquelles, saignement et jet de mort secret du PJ | ✅ | Fait (22 déc., blessures-et-scenario) |
 | 63 | Matériel du scénario donné aux PJ par le Warden, avec nom neutre et informations réservées au Warden | ✅ | Fait (22 déc., blessures-et-scenario) |
 | 64 | Habillage cathodique : plus SF, textes plus gros et plus contrastés, pupitre fixe, suspense du stress | ✅ | Fait (22 déc., blessures-et-scenario) |
-| 65 | Plein écran sur le téléphone (note libre de Marko, recette du 22 déc.) | 🧪 | Codé (22 déc., plein-ecran) |
+| 65 | Plein écran sur le téléphone (note libre de Marko, recette du 22 déc.) | ✅ | Fait (22 déc., plein-ecran) |
 
 ## Images (cadrage du 3 déc. 2026 : PJ d'abord, images dans le dépôt, seul le Warden en ajoute)
 
