@@ -22,7 +22,7 @@ Un seul mot de passe Warden SHALL protéger le rôle de Warden, pour tous les ta
 - **THEN** le Comlink répond « Mot de passe refusé » et reste un Comlink joueur
 
 ### Requirement: Gestes du Warden
-Seul le Comlink Warden SHALL proposer, dans un bloc OUTILS WARDEN toujours visible en haut (sans avoir à choisir un PJ) : créer ou relier, renommer, terminer et réactiver la mission ; importer la table de panique, les tables du livre et le catalogue d'équipement ; voir les badges des joueurs ; voir tous les PJ de la mission ; supprimer ou déclarer mort un PJ qui n'est pas à lui.
+Seul le Comlink Warden SHALL proposer, dans un bloc OUTILS WARDEN toujours visible en haut (sans avoir à choisir un PJ) : créer ou relier, renommer, terminer et réactiver la mission ; importer la table de panique et des blessures, les tables du livre et le catalogue d'équipement ; voir les badges des joueurs ; voir tous les PJ de la mission ; charger le scénario de la mission et ouvrir ses onglets PNJ et MATÉRIEL ; supprimer ou déclarer mort un PJ qui n'est pas à lui.
 
 #### Scenario: Terminer sans choisir de PJ
 - **WHEN** le Warden ouvre son Comlink sur un tableau dont la mission est en cours, sans toucher aucun PJ
@@ -38,7 +38,7 @@ Seul le Comlink Warden SHALL proposer, dans un bloc OUTILS WARDEN toujours visib
 
 #### Scenario: Comlink joueur
 - **WHEN** un joueur ouvre le Comlink avec son badge
-- **THEN** il ne voit ni les imports, ni les badges des autres, ni les gestes sur la mission
+- **THEN** il ne voit ni les imports, ni le scénario, ni les badges des autres, ni les gestes sur la mission
 
 ### Requirement: Fiches des PJ
 Le Warden SHALL pouvoir ouvrir et modifier la fiche de chaque PJ de la mission, dans le Comlink Warden et sur la page Warden du téléphone.

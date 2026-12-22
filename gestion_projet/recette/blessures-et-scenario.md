@@ -1,6 +1,6 @@
 # Recette : blessures et scénario
 
-Ce que fait l'appli : `openspec/changes/blessures-et-scenario/proposal.md`. B1 à B12 : la fiche du PJ. S1 à S12 : le scénario du Warden.
+Ce que fait l'appli : `openspec/changes/archive/2026-12-22-blessures-et-scenario/proposal.md`. B1 à B12 : la fiche du PJ. S1 à S12 : le scénario du Warden.
 
 **Comment répondre** : dans le fil (« B3 ok, B5 ko : … »), Claude recopie ici.
 
@@ -25,7 +25,7 @@ Prendre un PJ de test, pas un vrai.
 | B7 | Séquelle | La blessure reste sous PANIQUE ET BLESSURES. Si elle dit « [–] aux jets de Vitesse », touche Vitesse : [–] est déjà enfoncé | ok| |
 | B8 | Saignement | Avec une coupure qui saigne : 1 ROUND retire les PV, STOPPÉ l'arrête | ok, bravo genial | |
 | B9 | Coup du Warden | Le Warden ouvre la fiche → PV ± → un gros coup : le joueur voit la blessure à tirer sur son téléphone | ok | |
-| B10 | Jet de mort | Blessures au maximum : le joueur lit que le Warden lance en secret. Le Warden seul voit JET DE MORT SECRET et son résultat | | |
+| B10 | Jet de mort | Blessures au maximum : le joueur lit que le Warden lance en secret. Le Warden seul voit JET DE MORT SECRET et son résultat | ok | |
 | B11 | Soins | PV ± → SOINS → +5 → SOIGNER : jamais au-dessus du maximum | ok | |
 | B12 | Anglais | Bouton FR → EN : dégâts et blessures en anglais | ok | |
 
@@ -44,7 +44,7 @@ Rien à republier si `firestore.rules` l'a été pour B1. Le fichier : `mission-
 | S5 | Signe | TIRER UN SIGNE PARTICULIER, puis + CARCINIDE : la nouvelle menace arrive avec son signe | ok, c'est du détail merci !!! | |
 | S6 | Fiche vierge | + FICHE VIERGE → un nom → AJOUTER. Puis MODIFIER et SUPPRIMER | ok | |
 | S7 | Dotation | MATÉRIEL → TOUTE LA DOTATION À TOUS LES PJ : chaque PJ reçoit l'équipement, un bandeau REÇU s'affiche | ok, impressive | |
-| S8 | Objet mystérieux | Donne le Traceur : le joueur lit seulement « Traceur portable allumé » | je ne trouve pas cet objet | |
+| S8 | Objet mystérieux | Donne le Traceur : le joueur lit seulement « Traceur portable allumé » | non testé, mécanisme validé par S9 et S10 | Recette imprécise : c'est « Traceur de Hinton », chapitre 1, Habitat [6] |
 | S9 | Révéler | Retouche-le → Donner le nom seul, puis Donner le texte vert : le nom change, puis le texte arrive dans le journal du PJ | ok | |
 | S10 | Nouvel objet | + NOUVEL OBJET avec un nom vu par les PJ → donne-le | ok | |
 | S11 | Recharger | Charger un autre fichier : une confirmation est demandée. ANNULER ne change rien | pas testé, je te fais confiance | |

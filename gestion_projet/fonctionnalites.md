@@ -63,10 +63,10 @@ Bonne taille d'une proposition : une chose testable en une séance. Le contexte 
 | --- | --- | --- | --- |
 | 24 | Vue Warden : stress, PV et panique de toute la mission | ✅ | mission-et-warden : page Warden du téléphone et OUTILS WARDEN (PV, stress, panique, mort ; fiches modifiables) |
 | 25 | Jet de panique déclenché à distance par le Warden | 🆕 | |
-| 26 | PNJ et monstres réservés au Warden, rangés par scénario | 🆕 | Proposé (22 déc., blessures-et-scenario) |
-| 27 | Jets du Warden pour ses PNJ et monstres, comme les joueurs | 🆕 | Proposé (22 déc., blessures-et-scenario) |
+| 26 | PNJ et monstres réservés au Warden, rangés par scénario | ✅ | Fait (22 déc., blessures-et-scenario) |
+| 27 | Jets du Warden pour ses PNJ et monstres, comme les joueurs | ✅ | Fait (22 déc., blessures-et-scenario) |
 | 28 | Jets du Warden secrets ou partagés, au choix | 🆕 | |
-| 29 | Prévoir un Comlink avec plusierus PNJs ou monstre affichabe pour le Warden, dans la limite de taille. Les fiches sont simplifiées cela devrait aider. | 🆕 | Proposé (22 déc., blessures-et-scenario) |
+| 29 | Prévoir un Comlink avec plusierus PNJs ou monstre affichabe pour le Warden, dans la limite de taille. Les fiches sont simplifiées cela devrait aider. | ✅ | Fait (22 déc., blessures-et-scenario) |
 
 ## Partie et groupe
 
@@ -87,7 +87,7 @@ Bonne taille d'une proposition : une chose testable en une séance. Le contexte 
 | 45 | Bouton « Fin de session » : repos, matériel et crédits trouvés, High Score +1, autres règles de fin de session du livre | 🆕 | |
 | 48 | Comlink Warden protégé par mot de passe : import de la table de panique, terminer une mission et la réactiver réservés au Warden | ✅ | mission-et-warden (protection « table d'amis » ; la vraie serrure Firebase reste à faire) |
 | 53 | Comlink Warden : gérer les missions, y compris vides (voir, terminer, réactiver) | ✅ | mission-et-warden (créer, renommer, terminer, réactiver, plusieurs missions ; supprimer une mission non fait) |
-| 54 | Fiche téléphone installable (PWA) : Marko donne l'adresse aux joueurs | 🆕 | Plus tard |
+| 54 | Fiche téléphone installable (PWA) : Marko donne l'adresse aux joueurs | 🆕 | Proposé avec le plein écran (22 déc., plein-ecran) |
 | 49 | Effets de panique restants sur la fiche : blessures max -1, [+] ou [-] à tous les jets pendant une durée | 🆕 | |
 | 46 | Jet générique : lancer n'importe quels dés (1d10, 2d10, 1d5…), par ex. pour les durées des effets de panique ou les dégâts | ✅ | Fait (15 déc., jet-libre) |
 | 47 | Mise en scène du tirage : un hasard visible, à l'allure SF, qui « tourne » avant de révéler le résultat (le plaisir de voir le dé rouler), avec un message bref sur le portrait (« Tu gardes ton sang-froid ») ; à trancher avec la fenêtre de jet (n° 40) | ✅ | Fait (15 déc., fiche-console, jet-libre ; message sur le portrait : optionnel, non fait) |
@@ -98,9 +98,10 @@ Bonne taille d'une proposition : une chose testable en une séance. Le contexte 
 | 58 | Mort d'un PJ : à la mort, saisir la date, les conditions et ses « famous last words » (restent en anglais dans les deux langues), affichés sous le portrait barré | ✅ | Fait (15 déc., derniers-mots) |
 | 59 | Assainir joueur / PJ / Miro / Warden : Comlink du Warden séparé de celui des joueurs, un PJ venu de Miro ne bloque plus la création d'autres PJ sur le téléphone (recette interface-anglaise, 15 déc.) | ✅ | mission-et-warden (équipage → mission, badge = pseudo, mot de passe Warden) |
 | 61 | Équipage au sens du jeu : le vaisseau et ses postes, possédé par une mission (idée de Marko, 20 déc.) | 🆕 | Plus tard |
-| 62 | Dégâts, blessures tirées dans la table du livre, séquelles, saignement et jet de mort secret du PJ | 🧪 | Codé (22 déc., blessures-et-scenario, étape 1) |
-| 63 | Matériel du scénario donné aux PJ par le Warden, avec nom neutre et informations réservées au Warden | 🧪 | Codé (22 déc., blessures-et-scenario, étape 2) |
-| 64 | Habillage cathodique : plus SF, textes plus gros et plus contrastés, pupitre fixe, suspense du stress | 🧪 | Codé (22 déc., blessures-et-scenario, étape 1) |
+| 62 | Dégâts, blessures tirées dans la table du livre, séquelles, saignement et jet de mort secret du PJ | ✅ | Fait (22 déc., blessures-et-scenario) |
+| 63 | Matériel du scénario donné aux PJ par le Warden, avec nom neutre et informations réservées au Warden | ✅ | Fait (22 déc., blessures-et-scenario) |
+| 64 | Habillage cathodique : plus SF, textes plus gros et plus contrastés, pupitre fixe, suspense du stress | ✅ | Fait (22 déc., blessures-et-scenario) |
+| 65 | Plein écran sur le téléphone (note libre de Marko, recette du 22 déc.) | 🆕 | Proposé (22 déc., plein-ecran) |
 
 ## Images (cadrage du 3 déc. 2026 : PJ d'abord, images dans le dépôt, seul le Warden en ajoute)
 
