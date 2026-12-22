@@ -281,6 +281,8 @@ const TXT = {
   mbReprendre: ['REPRENDRE MON BADGE', 'RESUME MY BADGE'],
   mbCreerBadge: ['CRÉER MON BADGE', 'CREATE MY BADGE'],
   mbBadgeAide: ['Ton badge, c’est ton pseudo : il ouvre tous tes PJ, sur n’importe quel appareil, dans Miro comme sur le téléphone.', 'Your badge is your nickname: it opens all your PCs, on any device, in Miro as on the phone.'],
+  mbInstaller: ['INSTALLER SUR L’ÉCRAN D’ACCUEIL', 'INSTALL ON HOME SCREEN'],
+  mbInstallerApple: ['Plein écran : touche Partager, puis « Sur l’écran d’accueil ». Ouvre ensuite l’appli par son icône et retape ton pseudo une fois.', 'Full screen: tap Share, then “Add to Home Screen”. Then open the app from its icon and type your nickname once.'],
   mbTonNom: ['Ton pseudo', 'Your nickname'],
   mbTesInitiales: ['Tes initiales', 'Your initials'],
   // Comlink du Warden (Miro).

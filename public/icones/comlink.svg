@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Icône de l'appli : un Comlink, sans nom. Tout tient dans le cercle central de 80 % (icône découpée par Android). -->
+  <defs>
+    <radialGradient id="fond" cx=".5" cy=".48" r=".62"><stop offset="0" stop-color="#1d2a17"/><stop offset=".6" stop-color="#0b100a"/><stop offset="1" stop-color="#050705"/></radialGradient>
+    <linearGradient id="coque" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a4230"/><stop offset=".45" stop-color="#262318"/><stop offset="1" stop-color="#12110c"/></linearGradient>
+    <radialGradient id="ecran" cx=".5" cy=".45" r=".75"><stop offset="0" stop-color="#1f4a22"/><stop offset="1" stop-color="#071207"/></radialGradient>
+    <filter id="halo" x="-40%" y="-60%" width="180%" height="220%"><feGaussianBlur stdDeviation="7" result="f"/><feMerge><feMergeNode in="f"/><feMergeNode in="f"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="512" height="512" fill="url(#fond)"/>
+  <!-- antenne et ses ondes, sur le côté comme un appareil de poche -->
+  <path d="M190 176V108" stroke="#ffc04a" stroke-width="14" stroke-linecap="round"/>
+  <path d="M174 176v-26h32v26" fill="#262318" stroke="#ffc04a" stroke-width="8" stroke-linejoin="round"/>
+  <circle cx="190" cy="100" r="13" fill="#ffc04a" filter="url(#halo)"/>
+  <g fill="none" stroke="#a6eb9f" stroke-width="10" stroke-linecap="round" filter="url(#halo)">
+    <path d="M224 82a30 30 0 0 1 0 38"/><path d="M250 66a60 60 0 0 1 0 70" opacity=".6"/>
+  </g>
+  <!-- touche latérale -->
+  <path d="M352 226h12v58h-12" fill="#d99a24" stroke="#d99a24" stroke-width="6" stroke-linejoin="round"/>
+  <!-- coque aux coins coupés -->
+  <path d="M176 172h144l32 32v196l-32 32H192l-32-32V188z" fill="url(#coque)" stroke="#ffc04a" stroke-width="11" stroke-linejoin="round"/>
+  <!-- écran cathodique et son signal -->
+  <rect x="180" y="200" width="152" height="112" rx="14" fill="url(#ecran)" stroke="#63a35d" stroke-width="6"/>
+  <path d="M184 218h144M184 232h144M184 246h144M184 260h144M184 274h144M184 288h144" stroke="#050805" stroke-width="3" opacity=".45"/>
+  <path d="M192 258h24l12-20 17 48 21-72 19 62 12-18h22" fill="none" stroke="#c8ffc0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" filter="url(#halo)"/>
+  <!-- grille du haut-parleur et bouton d'appel -->
+  <path d="M190 342h62M190 362h62M190 382h62M206 402h46" stroke="#d99a24" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="302" cy="370" r="24" fill="#2a0d09" stroke="#ffc04a" stroke-width="7"/><circle cx="302" cy="370" r="12" fill="#ff6a5c" filter="url(#halo)"/>
+</svg>
