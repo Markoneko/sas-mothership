@@ -16,18 +16,20 @@ Prendre un PJ de test, pas un vrai.
 
 | N° | Scénario | Comment tester | Résultat | Remarque |
 | --- | --- | --- | --- | --- |
-| B1 | Import | OUTILS WARDEN affiche « PANIQUE ET BLESSURES : importées » | | |
-| B2 | Lisibilité | Téléphone et Comlink : fiche, matériel, arbre, création. Tout se lit, rien ne dépasse | | |
-| B3 | Suspense | Touche une stat → ENTRÉE jusqu'à un échec : le stress ne bouge qu'à la fin du tirage, avec un éclat rouge | | |
-| B4 | Dégâts | PV ± → +5 → ENCAISSER : les PV baissent. ANNULER les rend | | |
-| B5 | Armure | Avec une armure portée : un petit coup est arrêté, un gros la détruit. AA la détruit toujours | | |
-| B6 | Blessure | Assez de dégâts pour tomber à 0 PV → choisis ce qui a touché → les tubes tirent, la blessure s'affiche, les PV remontent | | |
-| B7 | Séquelle | La blessure reste sous PANIQUE ET BLESSURES. Si elle dit « [–] aux jets de Vitesse », touche Vitesse : [–] est déjà enfoncé | | |
-| B8 | Saignement | Avec une coupure qui saigne : 1 ROUND retire les PV, STOPPÉ l'arrête | | |
-| B9 | Coup du Warden | Le Warden ouvre la fiche → PV ± → un gros coup : le joueur voit la blessure à tirer sur son téléphone | | |
+| B1 | Import | OUTILS WARDEN affiche « PANIQUE ET BLESSURES : importées » | ok | |
+| B2 | Lisibilité | Téléphone et Comlink : fiche, matériel, arbre, création. Tout se lit, rien ne dépasse | ok | |
+| B3 | Suspense | Touche une stat → ENTRÉE jusqu'à un échec : le stress ne bouge qu'à la fin du tirage, avec un éclat rouge | ok | |
+| B4 | Dégâts | PV ± → +5 → ENCAISSER : les PV baissent. ANNULER les rend |ok | |
+| B5 | Armure | Avec une armure portée : un petit coup est arrêté, un gros la détruit. AA la détruit toujours | ok | |
+| B6 | Blessure | Assez de dégâts pour tomber à 0 PV → choisis ce qui a touché → les tubes tirent, la blessure s'affiche, les PV remontent | ok | |
+| B7 | Séquelle | La blessure reste sous PANIQUE ET BLESSURES. Si elle dit « [–] aux jets de Vitesse », touche Vitesse : [–] est déjà enfoncé | ok| |
+| B8 | Saignement | Avec une coupure qui saigne : 1 ROUND retire les PV, STOPPÉ l'arrête | ok, bravo genial | |
+| B9 | Coup du Warden | Le Warden ouvre la fiche → PV ± → un gros coup : le joueur voit la blessure à tirer sur son téléphone | ok | |
 | B10 | Jet de mort | Blessures au maximum : le joueur lit que le Warden lance en secret. Le Warden seul voit JET DE MORT SECRET et son résultat | | |
-| B11 | Soins | PV ± → SOINS → +5 → SOIGNER : jamais au-dessus du maximum | | |
-| B12 | Anglais | Bouton FR → EN : dégâts et blessures en anglais | | |
+| B11 | Soins | PV ± → SOINS → +5 → SOIGNER : jamais au-dessus du maximum | ok | |
+| B12 | Anglais | Bouton FR → EN : dégâts et blessures en anglais | ok | |
+
+Notes libres, il faudrait pouvoir mettre en plein écran sous telephone.
 
 ## Le scénario du Warden
 
