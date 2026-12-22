@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { FicheComplete } from '../ui/FicheComplete';
+import { Ecran } from '../ui/Ecran';
+import { FicheComplete, Jauge } from '../ui/FicheComplete';
 import { Bandeau, BoutonLangue } from '../ui/Bandeau';
-import { t, useLangue, type CleTexte } from '../ui/langue';
+import { nomClasse, t, useLangue, type CleTexte } from '../ui/langue';
 import { Creation } from '../ui/Creation';
 import { abonnements, usePJ } from '../ui/usePJ';
 import { lienBadge, nomListe } from '../core/mission';
@@ -14,6 +15,7 @@ import { FormConnexion, FormCreerBadge, FormWarden } from '../ui/Roles';
 import { PageWarden } from '../ui/PageWarden';
 import '../ui/theme.css';
 import '../ui/comlink.css';
+import '../ui/habillage.css';
 
 // Téléphone (capacités « joueur » et « fiche-telephone ») :
 //   mobile.html             accueil : créer mon badge, ou un PJ sans badge
@@ -70,7 +72,7 @@ function CarteBadge({ joueur }: { joueur: Joueur }) {
 
 function Fiche({ visages, joueur, mesPJ }: { visages: Map<string, Visage>; joueur: Joueur | null; mesPJ: Personnage[] }) {
   const l = useLangue();
-  const { p, mission, membres, table } = usePJ(persoId);
+  const { p, mission, membres, table, blessures } = usePJ(persoId);
   const [message, setMessage] = useState('');
 
   if (p === undefined) return <Connexion />;
@@ -81,11 +83,10 @@ function Fiche({ visages, joueur, mesPJ }: { visages: Map<string, Visage>; joueu
 
   return (
     <main className="comlink-panel">
-      <Bandeau p={p} mission={mission} membres={membres} pjs={joueur ? mesPJ : [p]}
+      <Bandeau onRetour={joueur ? () => aller({ j: joueur.id }) : undefined} p={p} mission={mission} membres={membres} pjs={joueur ? mesPJ : [p]}
         titrePJs={joueur ? `${t(l, 'mbMesPJ')} · ${joueur.nom} (${[...joueur.initiales].join('.')}.)` : t(l, 'mbPJ')}
         onChoisirPJ={ouvrirPJ} onNouveauPJ={() => aller(joueur ? { j: joueur.id, nouveau: '1' } : {})} />
-      {joueur && <button type="button" className="btn discret retour-pjs" onClick={() => aller({ j: joueur.id })}>← {t(l, 'mbMesPJ')}</button>}
-      <FicheComplete f={p} table={table} portrait={v?.images[p.etat]} onModif={changer}
+      <FicheComplete key={p.id} f={p} table={table} blessures={blessures} portrait={v?.images[p.etat]} onModif={changer}
         onSupprimer={() => supprimerPJ(p.id).then(() => aller(joueur ? { j: joueur.id } : {}))} />
       {message && <p className="refus alerte-fixe" role="alert" onClick={() => setMessage('')}>{message}</p>}
     </main>
@@ -102,7 +103,19 @@ function Badge({ catalogue, joueur, mesPJ }: { catalogue: Visage[]; joueur: Joue
       {!creation && (
         <div className="actions">
           <p className="note">{t(l, 'mbMesPJ')}</p>
-          {mesPJ.map((x) => <button type="button" key={x.id} onClick={() => ouvrirPJ(x.id)}>{nomListe(x)}</button>)}
+          {mesPJ.map((x) => (
+            <button type="button" className={`carte-pj ${x.etat}`} key={x.id} onClick={() => ouvrirPJ(x.id)}>
+              <img src={catalogue.find((v) => v.id === x.visage)?.images[x.etat]} alt="" />
+              <span className="texte">
+                <b>{x.mort ? '† ' : ''}{nomListe(x)}</b>
+                <small>{x.classe ? nomClasse(l, x.classe).toUpperCase() : '—'}{x.mort ? ` · ${t(l, 'rlMort')}` : x.etat === 'panique' ? ` · ${t(l, 'rlPanique')}` : ''}</small>
+                <span className="grille g2 jauges">
+                  <Jauge nom={t(l, 'pv')} v={x.pv} max={x.pvMax} alerte={x.pv <= x.pvMax / 3} />
+                  <Jauge nom={t(l, 'stress')} v={x.stress} max={20} min={x.stressMin} alerte={x.stress >= 12} />
+                </span>
+              </span>
+            </button>
+          ))}
           <button type="button" className="btn" onClick={() => aller({ j: joueur.id, nouveau: '1' })}>{t(l, 'mbNouveauPJ')}</button>
         </div>
       )}
@@ -183,4 +196,4 @@ function App() {
   return <Accueil />;
 }
 
-createRoot(document.getElementById('root')!).render(<App />);
+createRoot(document.getElementById('root')!).render(<><Ecran /><App /></>);

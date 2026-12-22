@@ -180,7 +180,7 @@ export function equiperDuLot(lot: string, c: Catalogue | null, l: Langue = 'fr')
 export interface Degats { des: number[]; total: number }
 
 /**
- * Lance les dégâts d'une arme : « 3d10 », « 1d10+1 », « 2d10 + 5 », « 1 », « For/10 » (mains nues).
+ * Lance les dégâts d'une arme : « 3d10 », « 1d10+1 », « 2d10 + 5 », « 2d10x5 », « 1 », « For/10 » (mains nues).
  * Un d10 va de 1 à 10 (le 0 compte 10), un d100 de 1 à 100. Renvoie null si la formule n'est pas lisible.
  */
 export function lancerDegats(formule: string, force: number, de: (faces: number) => number = d): Degats | null {
@@ -188,12 +188,12 @@ export function lancerDegats(formule: string, force: number, de: (faces: number)
   if (/^(str|for|force)\/10/.test(f)) return { des: [], total: Math.floor(force / 10) };
   const fixe = /^(\d+)(?:dmg|dég|deg)?$/.exec(f);
   if (fixe) return { des: [], total: Number(fixe[1]) };
-  const m = /^(\d*)d(\d+)([+-]\d+)?/.exec(f);
+  const m = /^(\d*)d(\d+)(?:[x×](\d+))?([+-]\d+)?/.exec(f);
   if (!m) return null;
   const n = Math.min(20, Number(m[1] || 1)), faces = Number(m[2]);
   if (n < 1 || faces < 2) return null;
   const des = Array.from({ length: n }, () => de(faces));
-  return { des, total: Math.max(0, des.reduce((a, b) => a + b, 0) + Number(m[3] ?? 0)) };
+  return { des, total: Math.max(0, des.reduce((a, b) => a + b, 0) * Number(m[3] ?? 1) + Number(m[4] ?? 0)) };
 }
 
 /** Jet de dégâts d'une arme de la fiche, enregistré dans les derniers jets. */

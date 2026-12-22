@@ -5,20 +5,20 @@
 .comlink-panel select { background: var(--pan); color: var(--txt); border: 1px solid var(--ln); font: inherit; padding: 6px; }
 .portrait-zone { display: flex; justify-content: center; }
 .etats { display: flex; border: 1px solid var(--ln); }
-.etats button { flex: 1; background: none; border: 0; border-right: 1px solid var(--ln); color: var(--dim); font: inherit; font-size: 12px; padding: 8px 0; cursor: pointer; }
+.etats button { flex: 1; background: none; border: 0; border-right: 1px solid var(--ln); color: var(--dim); font: inherit; font-size: 14px; padding: 8px 0; cursor: pointer; }
 .etats button:last-child { border-right: 0; }
 .etats button.on { background: var(--amb2); color: var(--bg); }
 .etats button.on.rouge { background: var(--red); }
 .btn { background: var(--pan); color: var(--amb); border: 1px solid var(--amb2); font: inherit; padding: 8px 10px; cursor: pointer; letter-spacing: 1px; }
 .btn:disabled { opacity: .4; cursor: default; }
-.note { font-size: 11px; color: var(--dim); margin: 0; }
+.note { font-size: 14px; color: var(--dim); margin: 0; }
 .lien { display: grid; gap: 6px; justify-items: center; border: 1px dashed var(--ln); padding: 8px; }
 .lien img { width: 140px; height: 140px; image-rendering: pixelated; }
-.lien input { width: 100%; background: var(--pan); color: var(--dim); border: 1px solid var(--ln); font: inherit; font-size: 11px; padding: 4px; }
+.lien input { width: 100%; background: var(--pan); color: var(--dim); border: 1px solid var(--ln); font: inherit; font-size: 14px; padding: 4px; }
 .perdu { text-align: center; padding-top: 30vh; }
 .perdu h1 { font-family: var(--big); font-weight: normal; color: var(--red); font-size: 40px; letter-spacing: 3px; margin: 0; }
 .trop { border: 1px solid var(--red); padding: 8px; display: grid; gap: 6px; }
-.trop p { margin: 0; color: var(--red); font-size: 12px; }
+.trop p { margin: 0; color: var(--red); font-size: 14px; }
 /* Panneau Miro : la page ne défile pas toute seule dans l'iframe du panneau,
    on fait défiler un conteneur de la hauteur du panneau (anomalie de recette M2). */
 html:has(body.panneau-miro), body.panneau-miro { height: 100%; overflow: hidden; }
@@ -37,20 +37,20 @@ body.panneau-miro #root { height: 100%; overflow-y: auto; -webkit-overflow-scrol
 .comlink-panel .ligne select, .comlink-panel .ligne input { flex: 1; min-width: 0; }
 .comlink-panel input:not([type]), .comlink-panel input[type=text] { background: var(--pan); color: var(--txt); border: 1px solid var(--amb2); font: inherit; font-size: 16px; padding: 6px; }
 .comlink-panel input.code { text-transform: uppercase; letter-spacing: 3px; }
-.refus { margin: 0; color: var(--red); font-size: 12px; letter-spacing: 1px; }
+.refus { margin: 0; color: var(--red); font-size: 14px; letter-spacing: 1px; }
 .btn.discret { border-color: var(--ln); color: var(--dim); }
 fieldset.lecture { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 10px; }
 fieldset.lecture:disabled { opacity: .55; }
 .bandeau { display: grid; gap: 6px; }
 .bandeau header { padding: 0; }
 .bandeau .titre { flex: 1; display: flex; align-items: baseline; gap: 8px; background: none; border: 0; padding: 6px 8px; min-height: 44px; color: inherit; font: inherit; cursor: pointer; text-align: left; min-width: 0; }
-.bandeau .pj { color: var(--txt); font-size: 15px; white-space: nowrap; }
+.bandeau .pj { color: var(--txt); font-size: 17px; white-space: nowrap; }
 .bandeau .sep { font-family: var(--big); color: var(--amb); font-size: 22px; line-height: 1; }
-.bandeau .mission { color: var(--dim); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
+.bandeau .mission { color: var(--dim); font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
 .bandeau .fleche { color: var(--amb); }
 .menu-bandeau { border: 1px solid var(--amb2); padding: 8px; display: grid; gap: 10px; }
 .menu-bandeau section { display: grid; gap: 6px; }
-.menu-bandeau h2 { font-size: 11px; color: var(--dim); letter-spacing: 2px; margin: 0; font-weight: normal; border-bottom: 1px solid var(--ln); }
+.menu-bandeau h2 { font-size: 14px; color: var(--dim); letter-spacing: 2px; margin: 0; font-weight: normal; border-bottom: 1px solid var(--ln); }
 .menu-bandeau .actions button { display: flex; justify-content: space-between; gap: 8px; min-height: 40px; align-items: center; }
 .menu-bandeau .actions button small { color: var(--dim); }
 .menu-bandeau .actions button.on { border-color: var(--amb); color: var(--amb); }
@@ -58,16 +58,16 @@ fieldset.lecture:disabled { opacity: .55; }
 .badges summary { cursor: pointer; padding: 4px 0; }
 .badges .actions button.on { border-color: var(--amb); color: var(--amb); }
 .comlink-panel select { width: 100%; }
-.membres { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: 13px; }
+.membres { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: 15px; }
 .membres li::before { content: '› '; color: var(--dim); }
 .membres li.moi { color: var(--amb); }
 .code { color: var(--amb); letter-spacing: 3px; font-weight: normal; }
 .actions { display: grid; gap: 4px; }
-.actions button { background: var(--pan); border: 1px solid var(--ln); color: var(--txt); font: inherit; font-size: 13px; padding: 8px; text-align: left; cursor: pointer; }
+.actions button { background: var(--pan); border: 1px solid var(--ln); color: var(--txt); font: inherit; font-size: 15px; padding: 8px; text-align: left; cursor: pointer; }
 .actions button.rouge { color: var(--red); border-color: var(--red); }
 .menu-bandeau .action, .nouveau-pj { display: grid; gap: 8px; }
-.menu-bandeau label, .nouveau-pj label { display: grid; gap: 3px; font-size: 11px; color: var(--dim); letter-spacing: 1px; }
-.nouveau-pj h2 { font-size: 11px; color: var(--dim); letter-spacing: 2px; margin: 4px 0 0; font-weight: normal; border-bottom: 1px solid var(--ln); }
+.menu-bandeau label, .nouveau-pj label { display: grid; gap: 3px; font-size: 14px; color: var(--dim); letter-spacing: 1px; }
+.nouveau-pj h2 { font-size: 14px; color: var(--dim); letter-spacing: 2px; margin: 4px 0 0; font-weight: normal; border-bottom: 1px solid var(--ln); }
 .nouveau-pj input.court { width: 3em; }
 .visages { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
 .visages button { background: none; border: 1px solid var(--ln); padding: 2px; cursor: pointer; line-height: 0; }
@@ -75,17 +75,17 @@ fieldset.lecture:disabled { opacity: .55; }
 .visages img { width: 100%; height: auto; aspect-ratio: 128 / 197; image-rendering: pixelated; }
 /* Bouton de langue, tout petit, à droite du bandeau */
 .bandeau header { align-items: center; }
-.bandeau .langue { flex: none; background: none; border: 1px solid var(--ln); color: var(--dim); font: inherit; font-size: 10px; letter-spacing: 1px; padding: 2px 4px; margin-right: 6px; cursor: pointer; }
+.bandeau .langue { flex: none; background: none; border: 1px solid var(--ln); color: var(--dim); font: inherit; font-size: 14px; letter-spacing: 1px; padding: 2px 4px; margin-right: 6px; cursor: pointer; }
 
 .badge-replie summary { cursor: pointer; letter-spacing: 1px; }
 .badge-replie[open] { display: grid; gap: 6px; }
 /* IN MEMORIAM (proposition derniers-mots, option A). */
 .memorial summary { cursor: pointer; padding: 4px 0; }
-.memorial .mort-memorial { border-left: 2px solid var(--red); padding: 4px 8px; margin: 6px 0; font-size: 12px; }
+.memorial .mort-memorial { border-left: 2px solid var(--red); padding: 4px 8px; margin: 6px 0; font-size: 14px; }
 /* En-tête des écrans sans bandeau, avec le bouton FR / EN (proposition interface-anglaise). */
 .entete-simple { align-items: center !important; }
 .entete-simple small { margin-left: auto; margin-right: 8px; }
-.entete-simple .langue, .comlink-langue .langue { flex: none; background: none; border: 1px solid var(--ln); color: var(--dim); font: inherit; font-size: 10px; letter-spacing: 1px; padding: 2px 4px; cursor: pointer; }
+.entete-simple .langue, .comlink-langue .langue { flex: none; background: none; border: 1px solid var(--ln); color: var(--dim); font: inherit; font-size: 14px; letter-spacing: 1px; padding: 2px 4px; cursor: pointer; }
 /* Écriture refusée par la base : bien visible en haut de l'écran (recette derniers-mots R2). */
 .alerte-fixe { position: fixed; top: 8px; left: 8px; right: 8px; z-index: 50; background: #2a0a07; border: 1px solid var(--red); color: var(--red); padding: 8px; text-align: center; cursor: pointer; }
 button.lienimport { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; min-height: 0; }

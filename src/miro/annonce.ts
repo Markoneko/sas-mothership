@@ -17,6 +17,7 @@ const derniers = new Map<string, number>();
 /** Les 3 lignes de la bulle (recette R7) : nom, jet, résultat. */
 export function texteBulle(p: Pick<Personnage, 'nom'>, j: Jet, l = langueActuelle()): [string, string, string] {
   if (j.type === 'des' || j.type === 'degats') return [p.nom, j.formule ?? j.nom, `= ${j.valeur}`];
+  if (j.type === 'blessure') return [p.nom, `${t(l, 'blBlessure')} · d10 ${j.n}`, verdict(l, j)];
   const nom = j.type === 'panique' ? (l === 'en' ? 'Panic' : 'Panique') : j.cle ? nomCarac(l, j.cle) : j.nom;
   const contre = j.type === 'panique' ? `${t(l, 'stress').toLowerCase()} ${j.cible}` : String(j.cible);
   return [p.nom, `${nom} ${String(j.n).padStart(2, '0')} / ${contre}`, verdict(l, j)];

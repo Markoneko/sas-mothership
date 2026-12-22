@@ -5,7 +5,7 @@ Bonne taille d'une proposition : une chose testable en une séance. Le contexte 
 
 **Relu par Marko le 2 déc. 2026.** Priorités : `Indispensable`, `Ensuite`, `Plus tard` ou `Jamais`.
 
-**Numéros** : ils servent d'identifiant et ne changent plus. Une nouvelle ligne prend le prochain numéro libre, même si tu l'insères au milieu d'un bloc. Prochain numéro libre : 62.
+**Numéros** : ils servent d'identifiant et ne changent plus. Une nouvelle ligne prend le prochain numéro libre, même si tu l'insères au milieu d'un bloc. Prochain numéro libre : 65.
 
 État : ✅ fait dans la nouvelle version · 🧪 codé, recette en cours · ♻️ existe dans la V0, à reprendre · 🆕 nouveau
 
@@ -63,10 +63,10 @@ Bonne taille d'une proposition : une chose testable en une séance. Le contexte 
 | --- | --- | --- | --- |
 | 24 | Vue Warden : stress, PV et panique de toute la mission | ✅ | mission-et-warden : page Warden du téléphone et OUTILS WARDEN (PV, stress, panique, mort ; fiches modifiables) |
 | 25 | Jet de panique déclenché à distance par le Warden | 🆕 | |
-| 26 | PNJ et monstres réservés au Warden, rangés par scénario | 🆕 | |
-| 27 | Jets du Warden pour ses PNJ et monstres, comme les joueurs | 🆕 | |
+| 26 | PNJ et monstres réservés au Warden, rangés par scénario | 🆕 | Proposé (22 déc., blessures-et-scenario) |
+| 27 | Jets du Warden pour ses PNJ et monstres, comme les joueurs | 🆕 | Proposé (22 déc., blessures-et-scenario) |
 | 28 | Jets du Warden secrets ou partagés, au choix | 🆕 | |
-| 29 | Prévoir un Comlink avec plusierus PNJs ou monstre affichabe pour le Warden, dans la limite de taille. Les fiches sont simplifiées cela devrait aider. | 🆕 | |
+| 29 | Prévoir un Comlink avec plusierus PNJs ou monstre affichabe pour le Warden, dans la limite de taille. Les fiches sont simplifiées cela devrait aider. | 🆕 | Proposé (22 déc., blessures-et-scenario) |
 
 ## Partie et groupe
 
@@ -98,6 +98,9 @@ Bonne taille d'une proposition : une chose testable en une séance. Le contexte 
 | 58 | Mort d'un PJ : à la mort, saisir la date, les conditions et ses « famous last words » (restent en anglais dans les deux langues), affichés sous le portrait barré | ✅ | Fait (15 déc., derniers-mots) |
 | 59 | Assainir joueur / PJ / Miro / Warden : Comlink du Warden séparé de celui des joueurs, un PJ venu de Miro ne bloque plus la création d'autres PJ sur le téléphone (recette interface-anglaise, 15 déc.) | ✅ | mission-et-warden (équipage → mission, badge = pseudo, mot de passe Warden) |
 | 61 | Équipage au sens du jeu : le vaisseau et ses postes, possédé par une mission (idée de Marko, 20 déc.) | 🆕 | Plus tard |
+| 62 | Dégâts, blessures tirées dans la table du livre, séquelles, saignement et jet de mort secret du PJ | 🧪 | Codé (22 déc., blessures-et-scenario, étape 1) |
+| 63 | Matériel du scénario donné aux PJ par le Warden, avec nom neutre et informations réservées au Warden | 🆕 | Validé, étape 2 (22 déc., blessures-et-scenario) |
+| 64 | Habillage cathodique : plus SF, textes plus gros et plus contrastés, pupitre fixe, suspense du stress | 🧪 | Codé (22 déc., blessures-et-scenario, étape 1) |
 
 ## Images (cadrage du 3 déc. 2026 : PJ d'abord, images dans le dépôt, seul le Warden en ajoute)
 

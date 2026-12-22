@@ -98,6 +98,7 @@ export const OBJETS_MAX = 40;
 export const NOTES_MAX = 60;
 export const ARMURES_MAX = 6;
 export const TEXTE_MAX = 300;
+export const RECU_MAX = 20;
 
 export interface Fiche {
   nom: string;
@@ -140,6 +141,12 @@ export interface Fiche {
   pvMax: number;
   blessures: number;
   blessuresMax: number;
+  /** PV perdus à chaque round, 0 si le PJ ne saigne pas (capacité « blessures »). */
+  saignement: number;
+  /** Blessures gagnées mais pas encore tirées dans la table. */
+  aTirer: number;
+  /** Matériel tout juste donné par le Warden, jusqu'à ce que le joueur touche OK (capacité « scenario »). */
+  recu: string[];
   /** Les derniers jets, du plus récent au plus ancien. */
   jets: Jet[];
   /** PJ supprimé par son joueur : la fiche reste dans la base, invisible partout (proposition supprimer-pj). */
@@ -265,6 +272,9 @@ export function normaliserFiche(d: Partial<Fiche> & Pick<Fiche, 'nom' | 'visage'
     pvMax,
     blessures: borner(d.blessures ?? 0, 0, blessuresMax),
     blessuresMax,
+    saignement: borner(d.saignement ?? 0, 0, 99),
+    aTirer: borner(d.aTirer ?? 0, 0, borner(d.blessures ?? 0, 0, blessuresMax)),
+    recu: (Array.isArray(d.recu) ? d.recu : []).filter((x) => typeof x === 'string').slice(0, RECU_MAX),
     jets: (d.jets ?? []).slice(0, HISTORIQUE_MAX),
     stressEnTrop: borner(d.stressEnTrop ?? 0, 0, 99),
     supprime: d.supprime === true,

@@ -4,7 +4,7 @@ import {
   creerMission, lireJoueurParId, majPersonnage, suivreMembres, supprimerPJ, suivreMissionsActives, terminerMission,
   type Joueur, type Personnage,
 } from '../data/mission';
-import { abonnements, usePJ } from './usePJ';
+import { abonnements, useJetMort, usePJ } from './usePJ';
 import { FicheComplete } from './FicheComplete';
 import { chargerCatalogue, type Visage } from '../core/portraits';
 import { t, useLangue } from './langue';
@@ -41,11 +41,13 @@ export function PageWarden() {
         {missions?.map((x) => <button type="button" key={x.id} className={x.id === choisie ? 'on' : ''} onClick={() => setChoisie(x.id)}>{x.nom}</button>)}
       </div>
       {m && <VueMission m={m} onFin={() => setChoisie('')} />}
-      <form className="nouveau-pj" onSubmit={(e) => { e.preventDefault(); nouvelle(); }}>
-        <h2>{t(l, 'rlNouvelleMission')}</h2>
-        <label>{t(l, 'wdNomMission')}<input value={nom} maxLength={40} onChange={(e) => setNom(e.target.value)} placeholder="Another Bug Hunt" /></label>
-        <button className="btn" type="submit">{t(l, 'wdCreerMission')}</button>
-      </form>
+      <details className="replie">
+        <summary>+ {t(l, 'rlNouvelleMission')}</summary>
+        <form className="nouveau-pj" onSubmit={(e) => { e.preventDefault(); nouvelle(); }}>
+          <label>{t(l, 'wdNomMission')}<input value={nom} maxLength={40} onChange={(e) => setNom(e.target.value)} placeholder="Another Bug Hunt" /></label>
+          <button className="btn" type="submit">{t(l, 'wdCreerMission')}</button>
+        </form>
+      </details>
       {message && <p className="note">{message}</p>}
     </>
   );
@@ -54,14 +56,15 @@ export function PageWarden() {
 /** Fiche d'un PJ ouverte par le Warden : il peut la modifier, comme dans le Comlink (décision de Marko, 20 déc.). */
 function FichePJ({ id, onRetour }: { id: string; onRetour: () => void }) {
   const l = useLangue();
-  const { p, table } = usePJ(id);
+  const { p, table, blessures } = usePJ(id);
+  const jetMort = useJetMort(p?.mission ?? '', id);
   const [visages, setVisages] = useState<Map<string, Visage>>(new Map());
   useEffect(() => { chargerCatalogue().then((c) => setVisages(new Map(c.visages.map((v) => [v.id, v])))).catch(() => undefined); }, []);
   if (!p) return <p className="note">{t(l, 'mbConnexion')}</p>;
   return (
     <section>
-      <button type="button" className="btn discret" onClick={onRetour}>{t(l, 'crRetour')}</button>
-      <FicheComplete f={p} table={table} portrait={visages.get(p.visage)?.images[p.etat]}
+      <button type="button" className="btn discret retour-pj" onClick={onRetour}>{t(l, 'crRetour')}</button>
+      <FicheComplete key={p.id} f={p} table={table} blessures={blessures} jetMort={jetMort} portrait={visages.get(p.visage)?.images[p.etat]}
         onModif={(modif) => { majPersonnage(p.id, modif).catch(() => undefined); }}
         onSupprimer={() => supprimerPJ(p.id).then(onRetour)} />
     </section>

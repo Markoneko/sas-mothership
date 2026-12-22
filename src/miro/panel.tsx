@@ -6,8 +6,10 @@ import { DerniersMots, FicheComplete, dateMort } from '../ui/FicheComplete';
 import { t, useLangue } from '../ui/langue';
 import { Bandeau } from '../ui/Bandeau';
 import { Creation } from '../ui/Creation';
-import { abonnements, usePJ } from '../ui/usePJ';
-import { validerTable } from '../core/panique';
+import { Ecran } from '../ui/Ecran';
+import { abonnements, useJetMort, usePJ } from '../ui/usePJ';
+import { validerFichierPanique, type TablesBlessures } from '../core/blessures';
+import type { TablePanique } from '../core/panique';
 import { validerTablesLivre } from '../core/creation';
 import { importerCatalogue, importerTablesLivre, lireCatalogue, lireTablesLivre } from '../data/tables';
 import { validerCatalogue } from '../core/equipement';
@@ -25,6 +27,7 @@ import { ListePJ } from '../ui/PageWarden';
 import { suivreTableau } from './synchro';
 import '../ui/theme.css';
 import '../ui/comlink.css';
+import '../ui/habillage.css';
 
 /** QR code d'un lien, aux couleurs du thème. */
 function QR({ lien, alt }: { lien: string; alt: string }) {
@@ -136,12 +139,13 @@ function ComlinkMission({ w, joueur, onChangerBadge }: { w: ReturnType<typeof us
   const [id, setId] = useState('');
   const [creation, setCreation] = useState(false);
   const [nomMission, setNomMission] = useState('');
-  const [table, setTable] = useState<ReturnType<typeof validerTable> | null>(null);
+  const [table, setTable] = useState<{ panique: TablePanique | null; blessures: TablesBlessures | null }>({ panique: null, blessures: null });
   const [message, setMessage] = useState('');
   const [tablesLivre, setTablesLivre] = useState<boolean | null>(null);
   const [catalogue, setCatalogue] = useState<{ a: number; r: number; o: number } | null>(null);
   const miroOk = dansMiro();
   const { p, mission, membres } = usePJ(id);
+  const jetMort = useJetMort(warden ? p?.mission ?? '' : '', id);
 
   useEffect(() => {
     chargerCatalogue().then((c) => setVisages(new Map(c.visages.map((v) => [v.id, v])))).catch((e: Error) => setMessage(e.message));
@@ -165,7 +169,7 @@ function ComlinkMission({ w, joueur, onChangerBadge }: { w: ReturnType<typeof us
   // Une seule table de panique pour toute la table.
   useEffect(() => {
     const ab = abonnements();
-    suivreTablePanique(setTable).then(ab.garder).catch(() => undefined);
+    suivreTablePanique((panique, blessures) => setTable({ panique, blessures })).then(ab.garder).catch(() => undefined);
     return ab.arreter;
   }, []);
 
@@ -174,7 +178,6 @@ function ComlinkMission({ w, joueur, onChangerBadge }: { w: ReturnType<typeof us
   const liste = pjsDuComlink(etat === 'aucune' ? [] : pjs, joueur?.id ?? '', warden);
   useEffect(() => { setId((cur) => (cur && liste.some((x) => x.id === cur) ? cur : liste[0]?.id || '')); }, [liste.map((x) => x.id).join(',')]);
 
-  const tablePanique = table && typeof table !== 'string' ? table : null;
   const v = p ? visages.get(p.visage) : undefined;
   const lien = useMemo(() => (p ? lienTelephone(p.id, location.href) : ''), [p?.id]);
 
@@ -220,10 +223,10 @@ function ComlinkMission({ w, joueur, onChangerBadge }: { w: ReturnType<typeof us
     try {
       const brut = JSON.parse(await fichier.text());
       if (quoi === 'panique') {
-        const tab = validerTable(brut);
+        const tab = validerFichierPanique(brut);
         if (typeof tab === 'string') { setMessage(t(l, 'wdImportRefuse', { r: tab })); return; }
-        await importerTablePanique(tab);
-        setMessage(t(l, 'wdPaniqueImportee'));
+        await importerTablePanique(tab.panique, tab.blessures);
+        setMessage(t(l, tab.blessures ? 'wdPaniqueBlessures' : 'wdPaniqueImportee'));
       } else if (quoi === 'livre') {
         const tab = validerTablesLivre(brut);
         if (typeof tab === 'string') { setMessage(t(l, 'wdImportRefuse', { r: tab })); return; }
@@ -374,7 +377,7 @@ function ComlinkMission({ w, joueur, onChangerBadge }: { w: ReturnType<typeof us
           )}
 
           <label className="import note">
-            {t(l, 'wdTablePanique')} : {t(l, tablePanique ? 'wd20Entrees' : 'wdVide')} · <span className="lienimport">{t(l, 'wdImporter')}</span>
+            {t(l, 'wdTablePanique')} : {t(l, !table.panique ? 'wdVide' : table.blessures ? 'wdAvecBlessures' : 'wdSansBlessures')} · <span className="lienimport">{t(l, 'wdImporter')}</span>
             <input type="file" accept="application/json,.json" hidden onChange={(e) => { importer(e.target.files?.[0], 'panique'); e.target.value = ''; }} />
           </label>
           <label className="import note">
@@ -407,7 +410,7 @@ function ComlinkMission({ w, joueur, onChangerBadge }: { w: ReturnType<typeof us
 
       {!creation && pAffiche && (
         <>
-          <FicheComplete f={pAffiche} table={tablePanique} portrait={v?.images[pAffiche.etat]} glisser onModif={changer}
+          <FicheComplete key={pAffiche.id} f={pAffiche} table={table.panique} blessures={table.blessures} jetMort={jetMort} portrait={v?.images[pAffiche.etat]} glisser onModif={changer}
             onSupprimer={aMoi ? () => supprimerPJ(pAffiche.id).then(() => { setId(''); setMessage(t(l, 'wdSupprime', { n: pAffiche.nom })); }) : undefined} />
           <button className="btn discret" onClick={() => poser()}>{t(l, 'wdPoser')}</button>
           <details className="lien-replie">
@@ -431,4 +434,4 @@ function ComlinkMission({ w, joueur, onChangerBadge }: { w: ReturnType<typeof us
   );
 }
 
-createRoot(document.getElementById('root')!).render(<Comlink />);
+createRoot(document.getElementById('root')!).render(<><Ecran /><Comlink /></>);

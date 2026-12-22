@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { libelleMembre, nomListe, type Mission } from '../core/mission';
 import { embarquer, suivreMissionsActives, type Personnage } from '../data/mission';
 import { abonnements } from './usePJ';
-import { changerLangue, useLangue } from './langue';
+import { changerLangue, useLangue, t } from './langue';
 
 /**
  * Bandeau (capacité « mission ») : « SAS// <PJ> // <mission> ▾ », même forme sur le téléphone et dans Miro.
@@ -10,7 +10,9 @@ import { changerLangue, useLangue } from './langue';
  * ou « embarquer » s'il est libre. Les gestes du Warden sur la mission sont dans ses OUTILS WARDEN (Comlink)
  * ou sur sa page du téléphone, plus dans ce menu (recette mission-et-warden, R22-R23).
  */
-export function Bandeau({ p, mission, membres, pjs, titrePJs, onChoisirPJ, onNouveauPJ }: {
+export function Bandeau({ p, mission, membres, pjs, titrePJs, onChoisirPJ, onNouveauPJ, onRetour }: {
+  /** Téléphone : flèche vers « mes PJ ». */
+  onRetour?: () => void;
   p: Personnage | null;
   mission: Mission | null;
   membres: Personnage[];
@@ -43,6 +45,7 @@ export function Bandeau({ p, mission, membres, pjs, titrePJs, onChoisirPJ, onNou
   return (
     <div className="bandeau">
       <header>
+        {onRetour && <button type="button" className="retour-bandeau" onClick={onRetour} aria-label={t(l, 'mbMesPJ')}>←</button>}
         <button type="button" className="titre" onClick={() => (ouvert ? fermer() : setOuvert(true))} aria-expanded={ouvert}>
           <h1>SAS//</h1>
           <span className="pj">{p ? p.nom : '—'}</span>

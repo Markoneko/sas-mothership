@@ -3,7 +3,8 @@
 //   noms/{clé du pseudo} : { joueur } pour retrouver son badge par son pseudo
 //   missions/{id}     : nom, statut (actif | archive), cree
 //   personnages/{id}  : la fiche, avec `joueur` (toujours un joueur ; '' seulement pour d'anciennes fiches) et `mission` ('' : libre)
-//   tables/panique    : { entrees } la table de panique de toute la table
+//   tables/panique    : { entrees, blessures, mort } panique, blessures et jet de mort, pour toute la table
+//   scenarios/{mission} : réservé au Warden, voir scenario.ts
 //   config/warden     : { empreinte, sel } du mot de passe Warden, choisi une fois
 //   visages/{visage}  : { personnage, reserve, pris } pour qu'un portrait ne serve qu'à un PJ
 import {
@@ -12,6 +13,7 @@ import {
 } from 'firebase/firestore';
 import { normaliserFiche, nouvelleFiche, type Fiche } from '../core/fiche';
 import { cleNomJoueur, nettoyerNom, normaliserInitiale, visageLibre, visibles, type Mission, type Reservation } from '../core/mission';
+import { validerBlessures, type TablesBlessures } from '../core/blessures';
 import { validerTable, type TablePanique } from '../core/panique';
 import { base } from './firebase';
 
@@ -216,18 +218,21 @@ export async function reactiverMission(missionId: string) {
 
 // ---------- Table de panique (une seule pour toute la table, proposition mission-et-warden) ----------
 
-/** Suit la table de panique de la table ; `null` tant que le Warden n'en a pas importé une valide. */
-export async function suivreTablePanique(rappel: (t: TablePanique | null) => void): Promise<Unsubscribe> {
+/** Suit la table de panique et celle des blessures ; `null` tant que le Warden n'en a pas importé une valide. */
+export async function suivreTablePanique(rappel: (t: TablePanique | null, b: TablesBlessures | null) => void): Promise<Unsubscribe> {
   const db = await base();
   return onSnapshot(doc(db, 'tables', 'panique'), (d) => {
-    const t = validerTable(d.data()?.entrees);
-    rappel(typeof t === 'string' ? null : t);
-  }, () => rappel(null));
+    const t = validerTable(d.data()?.entrees), b = validerBlessures(d.data()?.blessures, d.data()?.mort);
+    rappel(typeof t === 'string' ? null : t, typeof b === 'string' ? null : b);
+  }, () => rappel(null, null));
 }
 
-/** Enregistre la table de panique de la table (déjà validée par `validerTable`). Warden. */
-export async function importerTablePanique(table: TablePanique) {
-  await setDoc(doc(await base(), 'tables', 'panique'), { entrees: table });
+/**
+ * Enregistre la table de panique et, si le fichier les contient, les blessures (déjà validées par `validerFichierPanique`).
+ * Un ancien fichier sans blessures n'efface pas celles déjà importées. Warden.
+ */
+export async function importerTablePanique(table: TablePanique, b?: TablesBlessures) {
+  await setDoc(doc(await base(), 'tables', 'panique'), { entrees: table, ...(b ? { blessures: b.types, mort: b.mort } : {}) }, { merge: true });
 }
 
 // ---------- Mot de passe Warden (config/warden) ----------
