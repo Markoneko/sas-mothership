@@ -1,6 +1,6 @@
 # Recette : blessures et scénario
 
-Ce que fait l'appli : `openspec/changes/blessures-et-scenario/proposal.md`. Cette recette couvre l'**étape 1** (la fiche du PJ). L'étape 2 (PNJ et matériel du Warden) aura ses lignes à sa livraison.
+Ce que fait l'appli : `openspec/changes/blessures-et-scenario/proposal.md`. B1 à B12 : la fiche du PJ. S1 à S12 : le scénario du Warden.
 
 **Comment répondre** : dans le fil (« B3 ok, B5 ko : … »), Claude recopie ici.
 
@@ -11,6 +11,8 @@ Ce que fait l'appli : `openspec/changes/blessures-et-scenario/proposal.md`. Cett
 3. Comlink Warden → OUTILS WARDEN → PANIQUE ET BLESSURES → « importer un fichier » → `panique-et-blessures.json`. Il remplace `table-panique.json`.
 
 Prendre un PJ de test, pas un vrai.
+
+## La fiche du PJ
 
 | N° | Scénario | Comment tester | Résultat | Remarque |
 | --- | --- | --- | --- | --- |
@@ -26,3 +28,22 @@ Prendre un PJ de test, pas un vrai.
 | B10 | Jet de mort | Blessures au maximum : le joueur lit que le Warden lance en secret. Le Warden seul voit JET DE MORT SECRET et son résultat | | |
 | B11 | Soins | PV ± → SOINS → +5 → SOIGNER : jamais au-dessus du maximum | | |
 | B12 | Anglais | Bouton FR → EN : dégâts et blessures en anglais | | |
+
+## Le scénario du Warden
+
+Rien à republier si `firestore.rules` l'a été pour B1. Le fichier : `mission-another-bug-hunt.json`.
+
+| N° | Scénario | Comment tester | Résultat | Remarque |
+| --- | --- | --- | --- | --- |
+| S1 | Charger | Téléphone : page Warden → une mission → onglet PNJ → CHARGER UN SCÉNARIO → le fichier : 4 chapitres, 42 PNJ et menaces, 72 objets | | |
+| S2 | Deux écrans | Comlink Warden, même mission → PNJ : les mêmes fiches. Retire 5 PV sur le téléphone : le Comlink suit | | |
+| S3 | Dégâts | Sgt Abara → −5, puis ANNULER. Coup reçu 20 : l'armure arrête. Coup reçu 52 : armure détruite et une blessure | | |
+| S4 | Jets | Touche Combat → ENTRÉE → DÉGÂTS. Rien ne s'affiche chez les joueurs | | |
+| S5 | Signe | TIRER UN SIGNE PARTICULIER, puis + CARCINIDE : la nouvelle menace arrive avec son signe | | |
+| S6 | Fiche vierge | + FICHE VIERGE → un nom → AJOUTER. Puis MODIFIER et SUPPRIMER | | |
+| S7 | Dotation | MATÉRIEL → TOUTE LA DOTATION À TOUS LES PJ : chaque PJ reçoit l'équipement, un bandeau REÇU s'affiche | | |
+| S8 | Objet mystérieux | Donne le Traceur : le joueur lit seulement « Traceur portable allumé » | | |
+| S9 | Révéler | Retouche-le → Donner le nom seul, puis Donner le texte vert : le nom change, puis le texte arrive dans le journal du PJ | | |
+| S10 | Nouvel objet | + NOUVEL OBJET avec un nom vu par les PJ → donne-le | | |
+| S11 | Recharger | Charger un autre fichier : une confirmation est demandée. ANNULER ne change rien | | |
+| S12 | Côté joueur | Téléphone et Comlink d'un joueur : ni PNJ, ni matériel du scénario | | |

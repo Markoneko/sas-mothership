@@ -6,6 +6,7 @@ import {
 } from '../data/mission';
 import { abonnements, useJetMort, usePJ } from './usePJ';
 import { FicheComplete } from './FicheComplete';
+import { OngletsMission, type Onglet } from './Scenario';
 import { chargerCatalogue, type Visage } from '../core/portraits';
 import { t, useLangue } from './langue';
 
@@ -40,7 +41,7 @@ export function PageWarden() {
       <div className="actions">
         {missions?.map((x) => <button type="button" key={x.id} className={x.id === choisie ? 'on' : ''} onClick={() => setChoisie(x.id)}>{x.nom}</button>)}
       </div>
-      {m && <VueMission m={m} onFin={() => setChoisie('')} />}
+      {m && <VueMission key={m.id} m={m} onFin={() => setChoisie('')} />}
       <details className="replie">
         <summary>+ {t(l, 'rlNouvelleMission')}</summary>
         <form className="nouveau-pj" onSubmit={(e) => { e.preventDefault(); nouvelle(); }}>
@@ -97,6 +98,7 @@ function VueMission({ m, onFin }: { m: Mission; onFin: () => void }) {
   const [joueurs, setJoueurs] = useState<Joueur[]>([]);
   const [saisie, setSaisie] = useState('');
   const [fin, setFin] = useState(false);
+  const [onglet, setOnglet] = useState<Onglet>('pj');
 
   useEffect(() => {
     const ab = abonnements();
@@ -121,7 +123,8 @@ function VueMission({ m, onFin }: { m: Mission; onFin: () => void }) {
 
   return (
     <section>
-      <h2>{t(l, 'rlVueEnsemble')} · {m.nom.toUpperCase()}</h2>
+      <h2>{m.nom.toUpperCase()}</h2>
+      <OngletsMission missionId={m.id} pjs={pjs} onglet={onglet} onOnglet={setOnglet}>
       <ListePJ pjs={pjs} onChoisir={setOuvert} />
       {joueurs.length > 0 && (
         <details className="badges">
@@ -145,6 +148,7 @@ function VueMission({ m, onFin }: { m: Mission; onFin: () => void }) {
           </div>
         </form>
       )}
+      </OngletsMission>
     </section>
   );
 }

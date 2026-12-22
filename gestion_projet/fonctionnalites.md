@@ -99,7 +99,7 @@ Bonne taille d'une proposition : une chose testable en une séance. Le contexte 
 | 59 | Assainir joueur / PJ / Miro / Warden : Comlink du Warden séparé de celui des joueurs, un PJ venu de Miro ne bloque plus la création d'autres PJ sur le téléphone (recette interface-anglaise, 15 déc.) | ✅ | mission-et-warden (équipage → mission, badge = pseudo, mot de passe Warden) |
 | 61 | Équipage au sens du jeu : le vaisseau et ses postes, possédé par une mission (idée de Marko, 20 déc.) | 🆕 | Plus tard |
 | 62 | Dégâts, blessures tirées dans la table du livre, séquelles, saignement et jet de mort secret du PJ | 🧪 | Codé (22 déc., blessures-et-scenario, étape 1) |
-| 63 | Matériel du scénario donné aux PJ par le Warden, avec nom neutre et informations réservées au Warden | 🆕 | Validé, étape 2 (22 déc., blessures-et-scenario) |
+| 63 | Matériel du scénario donné aux PJ par le Warden, avec nom neutre et informations réservées au Warden | 🧪 | Codé (22 déc., blessures-et-scenario, étape 2) |
 | 64 | Habillage cathodique : plus SF, textes plus gros et plus contrastés, pupitre fixe, suspense du stress | 🧪 | Codé (22 déc., blessures-et-scenario, étape 1) |
 
 ## Images (cadrage du 3 déc. 2026 : PJ d'abord, images dans le dépôt, seul le Warden en ajoute)

@@ -346,6 +346,12 @@ export function FicheComplete({ f: vraie, table, blessures, portrait: vraiPortra
         </div>
         {!mort && <SuitesBlessure f={f} l={l} tables={blessures} mort={jetMort} onModif={onModif} onTirer={ouvrirDegats} />}
       </div>
+      {vraie.recu.length > 0 && (
+        <div className="recu" role="status"><small>{t(l, 'scRecu')}</small>
+          <b>{vraie.recu.map((n) => (l === 'en' && [...(cat?.armes ?? []), ...(cat?.armures ?? []), ...(cat?.objets ?? [])].find((x) => x.nom.fr === n)?.nom.en) || n).join(', ')}</b>
+          {!jetMort && !mort && <button type="button" className="touche ambre" onClick={() => onModif({ recu: [] })}>OK</button>}
+        </div>
+      )}
 
       <h2>{t(l, 'stats')}</h2>
       <div className="grille g4">{touchesCarac(STATS)}</div>
