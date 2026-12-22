@@ -49,8 +49,8 @@ Les lignes marquées « ok (21 déc.) » sont déjà validées : pas besoin de l
 
 | N° | Scénario | Comment tester | Résultat | Remarque |
 | --- | --- | --- | --- | --- |
-| T23 | PJ bien séparés | Page Warden du téléphone → une mission : chaque PJ est un bouton encadré, facile à toucher (PV et stress à droite, panique en rouge, mort grisé) | | Suite de T17 |
-| T24 | Choisir un PJ dans le Comlink Warden | OUTILS WARDEN → PJ DE LA MISSION : touche un PJ → sa fiche s'affiche en dessous ; touches-en un autre → la fiche change | | Suite de T18 |
+| T23 | PJ bien séparés | Page Warden du téléphone → une mission : chaque PJ est un bouton encadré, facile à toucher (PV et stress à droite, panique en rouge, mort grisé) | ok | Suite de T17 |
+| T24 | Choisir un PJ dans le Comlink Warden | OUTILS WARDEN → PJ DE LA MISSION : touche un PJ → sa fiche s'affiche en dessous ; touches-en un autre → la fiche change | ok | Suite de T18 |
 
 ## Classement par Claude (22 déc.)
 
