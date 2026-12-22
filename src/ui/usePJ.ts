@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { Mission } from '../core/mission';
 import type { TablePanique } from '../core/panique';
+import type { JetDeMort, TablesBlessures } from '../core/blessures';
+import { noterMort, suivreMorts } from '../data/scenario';
 import { suivreMission, suivreMembres, suivrePersonnage, suivreTablePanique, type Personnage } from '../data/mission';
 
 /** Abonnements Firestore d'un effet React : ceux qui arrivent après la fin de l'effet sont coupés aussitôt. */
@@ -14,7 +16,7 @@ export function abonnements() {
 }
 
 /**
- * Suit un PJ, sa mission, les membres de la mission et la table de panique (commune à toute la table).
+ * Suit un PJ, sa mission, les membres de la mission, la table de panique et celle des blessures (communes à toute la table).
  * `p` vaut `undefined` pendant le chargement et `null` si le lien ne mène à rien.
  */
 export function usePJ(persoId: string) {
@@ -22,6 +24,7 @@ export function usePJ(persoId: string) {
   const [mission, setMission] = useState<Mission | null>(null);
   const [membres, setMembres] = useState<Personnage[]>([]);
   const [table, setTable] = useState<TablePanique | null>(null);
+  const [blessures, setBlessures] = useState<TablesBlessures | null>(null);
 
   useEffect(() => {
     if (!persoId) { setP(null); return; }
@@ -45,9 +48,23 @@ export function usePJ(persoId: string) {
   useEffect(() => {
     if (!persoId) return;
     const ab = abonnements();
-    suivreTablePanique(setTable).then(ab.garder).catch(() => undefined);
+    suivreTablePanique((t, b) => { setTable(t); setBlessures(b); }).then(ab.garder).catch(() => undefined);
     return ab.arreter;
   }, [persoId]);
 
-  return { p, mission, membres, table };
+  return { p, mission, membres, table, blessures };
+}
+
+/** Jet de mort secret d'un PJ, pour le Warden seulement ; `undefined` si le PJ n'a pas de mission ou si l'écran n'est pas celui du Warden. */
+export function useJetMort(missionId: string, persoId: string) {
+  const [morts, setMorts] = useState<Record<string, JetDeMort>>({});
+  useEffect(() => {
+    setMorts({});
+    if (!missionId) return;
+    const ab = abonnements();
+    suivreMorts(missionId, setMorts).then(ab.garder).catch(() => undefined);
+    return ab.arreter;
+  }, [missionId]);
+  if (!missionId || !persoId) return undefined;
+  return { jet: morts[persoId], noter: (j: JetDeMort | null) => { noterMort(missionId, persoId, j).catch(() => undefined); } };
 }

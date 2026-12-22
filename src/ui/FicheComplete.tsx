@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import {
   CLASSES, SAUVEGARDES, STATS, armuresPortees, borner, estStat, retirerStressEnTrop,
   type CaracCle, type ClasseCle, type Fiche,
 } from '../core/fiche';
+import { blessureAffichee, desavantageDe, type TablesBlessures } from '../core/blessures';
 import { bonusCompetence, COMPETENCES } from '../core/competences';
 import { armeAffichee, armureAffichee, jetDegats } from '../core/equipement';
 import { useTraductions } from './useCatalogue';
@@ -17,11 +18,12 @@ import type { ModifFiche } from '../data/mission';
 import { nomConfirme } from '../core/mission';
 import { Arbre } from './Arbre';
 import {
-  MotifHex, PictoArbre, PictoCerveau, PictoTablette, Pupitre, Touche, verdict,
+  dureeJet, MotifHex, PictoArbre, PictoCerveau, PictoTablette, Pupitre, Touche, verdict,
 } from './Console';
 import { EtatPortrait } from './EtatPortrait';
 import { Materiel } from './Materiel';
 import { nomCarac, nomClasse, nomCompetence, nomPortee, t, traumaEn, useLangue, type Langue } from './langue';
+import { PanneauDegats, SuitesBlessure, decrireBlessure, type OutilsMort } from './Degats';
 import './fiche.css';
 
 /** Source choisie en mode console : stat, sauvegarde, arme, jet de panique (cerveau) ou repos. */
@@ -42,9 +44,19 @@ function nomJet(l: Langue, j: Jet): string {
   return j.competence ? `${base} + ${nomCompetence(l, j.competence)}` : base;
 }
 
-function LigneJet({ j, l, table }: { j: Jet; l: Langue; table: TablePanique | null }) {
+function LigneJet({ j, l, table, blessures }: { j: Jet; l: Langue; table: TablePanique | null; blessures: TablesBlessures | null }) {
   const mode = j.mode === 'avantage' ? ' [+]' : j.mode === 'desavantage' ? ' [–]' : '';
   const des = j.des.length > 1 && <small> ({j.des.map(deux).join(', ')})</small>;
+  if (j.type === 'blessure') {
+    const b = decrireBlessure(l, blessures, j);
+    return (
+      <li className="ko">
+        <small>{heure(l, j.heure)}</small> <b>{t(l, 'blBlessure')} · {blessures?.types.find((x) => x.id === j.blessure?.type)?.nom[l] ?? j.nom}</b> {j.n}
+        {j.des.length > 1 && <small> ({j.des.join(', ')})</small>} · <span className="res">{b.gravite}</span>
+        {[b.texte, ...b.notes].map((e) => <span key={e} className="effet">{e}</span>)}
+      </li>
+    );
+  }
   if (j.type === 'degats' || j.type === 'des') return (
     <li className="degats">
       <small>{heure(l, j.heure)}</small> <b>{nomJet(l, j)}</b>{j.des.length > 0 && <small> ({j.des.join(' + ')})</small>} · <span className="res">{verdict(l, j)}</span>
@@ -59,13 +71,36 @@ function LigneJet({ j, l, table }: { j: Jet; l: Langue; table: TablePanique | nu
   );
 }
 
+/** Jauge à segments : l'état du PJ se lit d'un coup d'œil. */
+export function Jauge({ nom, v, max, min = 0, alerte = false, rouge = false, onClick }: {
+  nom: string; v: number; max: number;
+  /** Segments marqués comme plancher (stress minimum). */
+  min?: number; alerte?: boolean; rouge?: boolean;
+  /** Rend la jauge touchable (noter des dégâts). */
+  onClick?: () => void;
+}) {
+  const l = useLangue();
+  const contenu = (
+    <>
+      <small>{nom}</small><b>{v}</b><span>/{max}</span>
+      <span className="segments" aria-hidden="true">{Array.from({ length: max }, (_, i) => <i key={i} className={i < v ? (i < min ? 'plein min' : 'plein') : ''} />)}</span>
+    </>
+  );
+  const classe = `jauge${alerte ? ' alerte' : ''}${rouge ? ' rouge' : ''}${v === 0 ? ' zero' : ''}`;
+  return onClick
+    ? <button type="button" className={classe} onClick={onClick} aria-label={t(l, 'jaugeDegats', { n: nom, v, max })}>{contenu}</button>
+    : <div className={classe}>{contenu}</div>;
+}
+
 /**
  * Fiche d'un PJ sur une page, en mode console (capacités « fiche-personnage », « jets », « panique »),
  * commune au téléphone et au Comlink. Toucher une source de jet grise le reste ; ENTRÉE tire, enregistre,
  * puis les tubes nixie révèlent le résultat.
  */
-export function FicheComplete({ f, table, portrait, glisser = false, onModif, onSupprimer }: {
-  f: Fiche; table: TablePanique | null; portrait?: string;
+export function FicheComplete({ f: vraie, table, blessures, portrait: vraiPortrait, glisser = false, jetMort, onModif, onSupprimer }: {
+  f: Fiche; table: TablePanique | null; blessures: TablesBlessures | null; portrait?: string;
+  /** Fiche ouverte par le Warden : lui seul lance et lit le jet de mort. */
+  jetMort?: OutilsMort;
   /** Supprime le PJ (proposition supprimer-pj), après confirmation par le nom. */
   onSupprimer?: () => Promise<void>;
   /** Dans Miro : le portrait se glisse sur le tableau pour poser le pion. */
@@ -85,8 +120,39 @@ export function FicheComplete({ f, table, portrait, glisser = false, onModif, on
   const [erreurDegats, setErreurDegats] = useState(false);
   const [poignee, setPoignee] = useState<Poignee>({});
 
+  const [degatsOuvert, setDegatsOuvert] = useState(false);
+  // Suspense : pendant l'animation d'un jet, la fiche montre encore l'état d'avant (stress, panique, derniers jets).
+  // La base est déjà à jour ; seul l'affichage attend.
+  const [gel, setGel] = useState<{ f: Fiche; portrait?: string } | null>(null);
+  const [monte, setMonte] = useState<{ de: number; a: number } | null>(null);
+  const [eclair, setEclair] = useState(false);
+  const avant = useRef({ f: vraie, portrait: vraiPortrait });
+  const f = gel?.f ?? vraie;
+  const portrait = gel ? gel.portrait : vraiPortrait;
+  const heureJet = vraie.jets[0]?.heure ?? 0;
+  useLayoutEffect(() => {
+    const a = avant.current;
+    if (!heureJet || heureJet <= (a.f.jets[0]?.heure ?? 0)) return;
+    setGel(a); setMonte(null);
+    const m = setTimeout(() => {
+      setGel(null);
+      if (vraie.stress > a.f.stress) { setMonte({ de: a.f.stress, a: vraie.stress }); setEclair(true); }
+    }, dureeJet(vraie.jets[0]));
+    return () => { clearTimeout(m); setGel(null); };
+  }, [heureJet]); // eslint-disable-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => { avant.current = { f: vraie, portrait: vraiPortrait }; });
+  useEffect(() => { if (!eclair) return; const m = setTimeout(() => setEclair(false), 1500); return () => clearTimeout(m); }, [eclair]);
+
+  // Une blessure attend son tirage (coup noté ici, par le Warden, ou page rechargée) : le panneau s'ouvre.
+  // Si personne n'y a touché ici et que la blessure est tirée sur un autre écran, il se referme.
+  const ouvertDoffice = useRef(false);
+  useEffect(() => {
+    if (vraie.aTirer > 0 && !vraie.mort) { if (!degatsOuvert) { ouvertDoffice.current = true; setDegatsOuvert(true); } }
+    else if (ouvertDoffice.current) { ouvertDoffice.current = false; setDegatsOuvert(false); }
+  }, [vraie.aTirer, vraie.mort]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Option A (jet-libre) : un jet arrivé d'un autre écran (téléphone ↔ Comlink) se rejoue dans les tubes.
-  const dernier = f.jets[0];
+  const dernier = vraie.jets[0];
   const vu = useRef(dernier?.heure ?? 0);
   useEffect(() => {
     if (!dernier || dernier.heure <= vu.current) return;
@@ -108,10 +174,12 @@ export function FicheComplete({ f, table, portrait, glisser = false, onModif, on
 
   /** Touche une source : l'enfonce, relâche la précédente ; retoucher la même quitte le mode console. */
   function choisir(c: Choix) {
-    setPoignee({});
+    setPoignee({}); setMonte(null);
     if (idChoix(c) === idChoix(choix)) { setChoix(null); setAvantage(false); setDesavantage(false); setComp(''); setLance(null); return; }
     setChoix(c);
-    setLance(null);
+    setLance(null); setDegatsOuvert(false);
+    // Une blessure gardée sur la fiche enfonce [–] toute seule ; le joueur peut la relâcher.
+    setDesavantage(c.type === 'carac' ? desavantageDe(blessures, f, c.cle) : c.type === 'arme' ? desavantageDe(blessures, f, 'combat') : false);
     setErreurDegats(false);
     if (c.type === 'arme') setComp(competenceDeLArme(f, c.index));
     else if (c.type !== 'carac') setComp('');
@@ -132,7 +200,7 @@ export function FicheComplete({ f, table, portrait, glisser = false, onModif, on
     if (choix.type === 'arme' && chargeurVide(f, choix.index)) ligne = t(l, 'chargeurVide');
   }
   if (choix?.type === 'des') ligne = nombreDes(poignee) ? formulePoignee(poignee) : t(l, 'desChoisir');
-  else if (lance && !choix) ligne = nomJet(l, lance.jet);
+  else if (lance && !choix) ligne = lance.jet.type === 'blessure' ? t(l, 'blBlessure') : nomJet(l, lance.jet);
   if (lance?.jet.type === 'des') ligne = `${lance.jet.formule} : ${lance.jet.des.join(' + ')}`;
   if (lance?.jet.type === 'degats') {
     const j = lance.jet;
@@ -143,14 +211,16 @@ export function FicheComplete({ f, table, portrait, glisser = false, onModif, on
   /** Option A : lance les dégâts de l'arme enfoncée et les révèle dans les tubes. */
   function degats() {
     if (choix?.type !== 'arme') return;
-    const m = jetDegats(f, choix.index);
+    const m = jetDegats(vraie, choix.index);
     if (!m) { setErreurDegats(true); return; }
     onModif(m);
     setLance({ jet: m.jets[0], id: Date.now() });
   }
 
+  const ouvrirDegats = () => { if (gel) return; setChoix(null); setLance(null); setMonte(null); setAvantage(false); setDesavantage(false); setComp(''); setDegatsOuvert(true); };
+
   function entree() {
-    if (!choix || !entreeOk) return;
+    if (!choix || !entreeOk || gel) return;
     let modif: ModifFiche;
     if (choix.type === 'des') {
       const m = lancerPoignee(f, poignee);
@@ -187,14 +257,14 @@ export function FicheComplete({ f, table, portrait, glisser = false, onModif, on
   const touchesCarac = (liste: typeof STATS | typeof SAUVEGARDES) => liste.map(([cle]) => (
     <Touche key={cle} className="carac" on={idChoix(choix) === `carac:${cle}` || statDeLArme === cle} disabled={!peutJeter}
       onClick={() => (choix?.type === 'arme' && estStat(cle)
-        ? (setChoix({ ...choix, cle }), setLance(null))
+        ? (setChoix({ ...choix, cle }), setLance(null), setDesavantage(desavantageDe(blessures, f, cle)))
         : choisir({ type: 'carac', cle }))}>
       <span>{nomCarac(l, cle)}</span><b>{valeurCarac(f, cle)}</b>
     </Touche>
   ));
 
   return (
-    <section className={`fiche${enConsole ? ' en-console' : ''}${mort ? ' fiche-morte' : ''}`}>
+    <section className={`fiche${enConsole ? ' en-console' : ''}${mort ? ' fiche-morte' : ''}${f.etat === 'panique' ? ' en-panique' : ''}`}>
       <MotifHex />
       {mort && <div className="bandeau-mort">✝ {t(l, 'mortLe', { d: dateMort(l, f) })}</div>}
       <div className="entete">
@@ -248,7 +318,7 @@ export function FicheComplete({ f, table, portrait, glisser = false, onModif, on
               ))}
               {f.conditions.length === 0 && !dernierePanique && <span className="aucun">{t(l, 'aucun')}</span>}
               {f.conditions.map((c) => (
-                <span key={c} className="condition">{conditionAffichee(table, c, l === 'en')}
+                <span key={c} className="condition">{blessureAffichee(blessures, conditionAffichee(table, c, l === 'en'), l === 'en')}
                   {!mort && <button type="button" onClick={() => onModif({ conditions: f.conditions.filter((x) => x !== c) })} aria-label={`${t(l, 'retirer')} ${c}`}>×</button>}
                 </span>
               ))}
@@ -268,24 +338,20 @@ export function FicheComplete({ f, table, portrait, glisser = false, onModif, on
         </div>
       )}
 
-      <h2>{t(l, 'sauvegardes')}</h2>
-      <div className="grille g3">{touchesCarac(SAUVEGARDES)}</div>
-
-      <div {...eteint}>
+      <div {...eteint} className={`eteignable${enConsole && !eclair ? ' eteint' : ''}${eclair ? ' eclair' : ''}`}>
         <div className="grille g3 jauges">
-          <div><small>{t(l, 'pv')}</small><b>{f.pv}</b><span> / {f.pvMax}</span><small>{t(l, 'max')}</small></div>
-          <div><small>{t(l, 'blessures')}</small><b>{f.blessures}</b><span> / {f.blessuresMax}</span><small>{t(l, 'max')}</small></div>
-          <div><small>{t(l, 'stress')}</small><b>{f.stress}</b><span> / 20</span><small>{t(l, 'min')} {f.stressMin}</small></div>
+          <Jauge nom={t(l, 'pv')} v={f.pv} max={f.pvMax} alerte={f.pv <= f.pvMax / 3} onClick={mort ? undefined : ouvrirDegats} />
+          <Jauge nom={t(l, 'blessures')} v={f.blessures} max={f.blessuresMax} rouge onClick={mort ? undefined : ouvrirDegats} />
+          <Jauge nom={t(l, 'stress')} v={f.stress} max={20} min={f.stressMin} alerte={f.stress >= 12} />
         </div>
+        {!mort && <SuitesBlessure f={f} l={l} tables={blessures} mort={jetMort} onModif={onModif} onTirer={ouvrirDegats} />}
       </div>
 
       <h2>{t(l, 'stats')}</h2>
       <div className="grille g4">{touchesCarac(STATS)}</div>
 
-      <div className="grille g2">
-        <Touche on={avantage} disabled={!enConsole || choix?.type === 'des'} onClick={() => setAvantage(!avantage)}>{t(l, 'avantage')}</Touche>
-        <Touche on={desavantage} disabled={!enConsole || choix?.type === 'des'} onClick={() => setDesavantage(!desavantage)}>{t(l, 'desavantage')}</Touche>
-      </div>
+      <h2>{t(l, 'sauvegardes')}</h2>
+      <div className="grille g3">{touchesCarac(SAUVEGARDES)}</div>
 
       <div className="titre-competences">
         <h2>{t(l, 'competences')}</h2>
@@ -301,35 +367,6 @@ export function FicheComplete({ f, table, portrait, glisser = false, onModif, on
             {nomCompetence(l, id)}<br /><b>+{bonusCompetence(id)}</b>
           </Touche>
         ))}
-      </div>
-
-      <Pupitre lance={lance} ligne={ligne} pret={enConsole} l={l} />
-      {armeChoisie && choix?.type === 'arme' && (
-        <div className="infos-arme">
-          <div className="caracteristiques">
-            {[nomPortee(l, armeChoisie.portee), armeChoisie.blessure, armeChoisie.max > 0 ? `${armeChoisie.munitions}/${armeChoisie.max}` : ''].filter(Boolean).join(' · ')}
-            {armeChoisie.aa && <span className="aa">{t(l, 'aaCourt')}</span>}
-            {armeChoisie.special && <small>{armeChoisie.special}</small>}
-            {erreurDegats && <small className="erreur">{t(l, 'degatsIllisibles')}</small>}
-          </div>
-          <div className="boutons">
-            {armeChoisie.max > 0 && (
-              <Touche disabled={armeChoisie.munitions === armeChoisie.max}
-                onClick={() => onModif({ armes: f.armes.map((a, k) => (k === choix.index ? { ...a, munitions: a.max } : a)) })}>{t(l, 'recharger')}</Touche>
-            )}
-            {armeChoisie.degats && <Touche className="degats" onClick={degats}>{t(l, 'degatsTouche')} {armeChoisie.degats}</Touche>}
-          </div>
-        </div>
-      )}
-      {/* Barre de dés (jet-libre) : ⚄ scinde ENTRÉE en d5 d10 d20 d100 ; retoucher ⚄ la referme. */}
-      <div className={`barre-entree${choix?.type === 'des' ? ' scindee' : ''}`}>
-        <Touche className="bouton-des" on={choix?.type === 'des'} disabled={bloque || aFaire} label={t(l, 'desLibres')} onClick={() => choisir({ type: 'des' })}>⚄</Touche>
-        {choix?.type === 'des' && FACES_LIBRES.map((faces) => (
-          <Touche key={faces} className="de-libre" on={(poignee[faces] ?? 0) > 0} onClick={() => { setLance(null); setPoignee(ajouterDe(poignee, faces)); }}>
-            d{faces}{(poignee[faces] ?? 0) > 0 && <small className="compte">×{poignee[faces]}</small>}
-          </Touche>
-        ))}
-        <button type="button" className="touche entree" disabled={!entreeOk} onClick={entree}>{t(l, 'entree')}</button>
       </div>
 
       <h2>{t(l, 'armes')}</h2>
@@ -362,11 +399,53 @@ export function FicheComplete({ f, table, portrait, glisser = false, onModif, on
         {f.jets.length > 0 && (
           <>
             <h2>{t(l, 'derniersJets')}</h2>
-            <ol className="jets">{f.jets.map((j) => <LigneJet key={`${j.heure}-${j.type ?? 'carac'}-${j.cle ?? ''}`} j={j} l={l} table={table} />)}</ol>
+            <ol className="jets">{f.jets.map((j) => <LigneJet key={`${j.heure}-${j.type ?? 'carac'}-${j.cle ?? ''}`} j={j} l={l} table={table} blessures={blessures} />)}</ol>
           </>
         )}
         <button type="button" className="btn discret modifier" onClick={() => setVue('edition')}>{t(l, 'modifier')}</button>
       </div>
+      {degatsOuvert && !enConsole && !mort ? (
+        <PanneauDegats f={vraie} l={l} tables={blessures} fige={!!gel} mort={jetMort} onModif={(m) => { ouvertDoffice.current = false; onModif(m); }} onFermer={() => { setDegatsOuvert(false); setLance(null); }} />
+      ) : (
+      <div className={`console-fixe${enConsole || lance ? ' ouverte' : ''}`}>
+      <Pupitre lance={lance} ligne={ligne} pret={enConsole} l={l} />
+      {monte && <div className="stress-monte" role="status">{t(l, 'stressMonte')} <span>{monte.de}</span> ▸ <b>{monte.a}</b></div>}
+      {enConsole && choix?.type !== 'des' && (
+        <div className="grille g2">
+          <Touche on={avantage} onClick={() => setAvantage(!avantage)}>{t(l, 'avantage')}</Touche>
+          <Touche on={desavantage} onClick={() => setDesavantage(!desavantage)}>{t(l, 'desavantage')}</Touche>
+        </div>
+      )}
+      {armeChoisie && choix?.type === 'arme' && (
+        <div className="infos-arme">
+          <div className="caracteristiques">
+            {[nomPortee(l, armeChoisie.portee), armeChoisie.blessure, armeChoisie.max > 0 ? `${armeChoisie.munitions}/${armeChoisie.max}` : ''].filter(Boolean).join(' · ')}
+            {armeChoisie.aa && <span className="aa">{t(l, 'aaCourt')}</span>}
+            {armeChoisie.special && <small>{armeChoisie.special}</small>}
+            {erreurDegats && <small className="erreur">{t(l, 'degatsIllisibles')}</small>}
+          </div>
+          <div className="boutons">
+            {armeChoisie.max > 0 && (
+              <Touche disabled={armeChoisie.munitions === armeChoisie.max}
+                onClick={() => onModif({ armes: f.armes.map((a, k) => (k === choix.index ? { ...a, munitions: a.max } : a)) })}>{t(l, 'recharger')}</Touche>
+            )}
+            {armeChoisie.degats && <Touche className="degats" onClick={degats}>{t(l, 'degatsTouche')} {armeChoisie.degats}</Touche>}
+          </div>
+        </div>
+      )}
+      {/* Barre de dés (jet-libre) : ⚄ scinde ENTRÉE en d5 d10 d20 d100 ; retoucher ⚄ la referme. */}
+      <div className={`barre-entree${choix?.type === 'des' ? ' scindee' : ''}`}>
+        <Touche className="bouton-des" on={choix?.type === 'des'} disabled={bloque || aFaire} label={t(l, 'desLibres')} onClick={() => choisir({ type: 'des' })}>⚄</Touche>
+        {choix?.type === 'des' && FACES_LIBRES.map((faces) => (
+          <Touche key={faces} className="de-libre" on={(poignee[faces] ?? 0) > 0} onClick={() => { setLance(null); setPoignee(ajouterDe(poignee, faces)); }}>
+            d{faces}{(poignee[faces] ?? 0) > 0 && <small className="compte">×{poignee[faces]}</small>}
+          </Touche>
+        ))}
+        <button type="button" className="touche entree" disabled={!entreeOk || !!gel} onClick={entree}>{t(l, 'entree')}</button>
+      </div>
+      {!enConsole && !lance && !mort && <button type="button" className="touche rouge bouton-pv" onClick={ouvrirDegats} aria-label={t(l, 'blBoutonAide')}>{t(l, 'blBouton')}</button>}
+      </div>
+      )}
     </section>
   );
 }

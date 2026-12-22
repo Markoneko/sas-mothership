@@ -71,6 +71,7 @@ describe('dégâts', () => {
   it('lit les formules du livre', () => {
     expect(lancerDegats('3d10', 30, des(4, 10, 1))).toEqual({ des: [4, 10, 1], total: 15 });
     expect(lancerDegats('1d10+1', 30, des(7))?.total).toBe(8);
+    expect(lancerDegats('2d10x5', 30, des(3, 4))).toEqual({ des: [3, 4], total: 35 });
     expect(lancerDegats('1', 30)?.total).toBe(1);
     expect(lancerDegats('For/10', 34)?.total).toBe(3);
     expect(lancerDegats('beaucoup', 30)).toBeNull();

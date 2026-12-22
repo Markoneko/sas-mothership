@@ -69,7 +69,7 @@ service cloud.firestore {
         && (request.resource.data.joueur == resource.data.get('joueur', '') || resource.data.get('joueur', '') == '')
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['etat', 'stress', 'maj', 'mission', 'joueur', 'initiale',
           'classe', 'highScore', 'stats', 'sauvegardes', 'pv', 'pvMax', 'blessures', 'blessuresMax',
-          'jets', 'stressEnTrop', 'stressEnTropSur', 'stressMin', 'conditions', 'motSecurite',
+          'saignement', 'aTirer', 'recu', 'jets', 'stressEnTrop', 'stressEnTropSur', 'stressMin', 'conditions', 'motSecurite',
           'titre', 'prenom', 'credits', 'competences', 'armes', 'armures', 'materiel', 'trinket', 'patch', 'trad', 'journal', 'supprime', 'mort',
           'mortDate', 'mortConditions', 'derniersMots']);
       allow delete: if false;
@@ -78,12 +78,14 @@ service cloud.firestore {
     // Tables du livre (lots, trinkets, patchs) : importées une fois par le Warden depuis le Comlink,
     // lues par tous à la création d'un PJ (proposition creation-guidee).
     // Catalogue d'équipement (armes, armures, objets) : même circuit (proposition catalogue-equipement).
-    // Table de panique : une seule pour toute la table (proposition mission-et-warden).
+    // Table de panique, blessures et jet de mort : une seule pour toute la table (mission-et-warden, blessures-et-scenario).
     match /tables/{table} {
       allow get: if request.auth != null;
       allow create, update: if request.auth != null && ((table == 'panique'
-        && request.resource.data.keys().hasOnly(['entrees'])
-        && request.resource.data.entrees is list && request.resource.data.entrees.size() == 20)
+        && request.resource.data.keys().hasOnly(['entrees', 'blessures', 'mort'])
+        && request.resource.data.entrees is list && request.resource.data.entrees.size() == 20
+        && (!('blessures' in request.resource.data) || (request.resource.data.blessures is list && request.resource.data.blessures.size() == 5))
+        && (!('mort' in request.resource.data) || (request.resource.data.mort is list && request.resource.data.mort.size() <= 10)))
         || (table == 'livre'
         && request.resource.data.keys().hasOnly(['lots', 'trinkets', 'patchs', 'en'])
         && request.resource.data.trinkets is list && request.resource.data.trinkets.size() == 100
@@ -93,6 +95,18 @@ service cloud.firestore {
         && request.resource.data.armes is list && request.resource.data.armes.size() <= 60
         && request.resource.data.armures is list && request.resource.data.armures.size() <= 30
         && request.resource.data.objets is list && request.resource.data.objets.size() <= 150));
+      allow list, delete: if false;
+    }
+
+    // Scénario d'une mission, PNJ, dons et jets de mort secrets : réservé au Warden par l'écran (« table d'amis », n° 48).
+    // La liste est refusée et l'appli des joueurs ne lit jamais ce document.
+    match /scenarios/{missionId} {
+      allow get: if request.auth != null;
+      allow create, update: if request.auth != null
+        && exists(/databases/$(database)/documents/missions/$(missionId))
+        && request.resource.data.keys().hasOnly(['scenario', 'chapitres', 'modeles', 'donnes', 'reveles', 'notes', 'mort'])
+        && request.resource.data.get('chapitres', []) is list && request.resource.data.get('chapitres', []).size() <= 20
+        && request.resource.data.get('mort', {}) is map;
       allow list, delete: if false;
     }
 
@@ -135,6 +149,10 @@ service cloud.firestore {
         && (!('jets' in d) || (d.jets is list && d.jets.size() <= 10))
         && (!('pv' in d) || (d.pv is int && d.pv >= 0 && d.pv <= 99))
         && (!('blessures' in d) || (d.blessures is int && d.blessures >= 0 && d.blessures <= 9))
+        // Blessures et matériel reçu (proposition blessures-et-scenario).
+        && (!('saignement' in d) || (d.saignement is int && d.saignement >= 0 && d.saignement <= 99))
+        && (!('aTirer' in d) || (d.aTirer is int && d.aTirer >= 0 && d.aTirer <= 9))
+        && (!('recu' in d) || (d.recu is list && d.recu.size() <= 20))
         // Fiche console (12 déc. 2026) : compétences, armes, matériel et journal.
         && (!('competences' in d) || (d.competences is list && d.competences.size() <= 42))
         && (!('armes' in d) || (d.armes is list && d.armes.size() <= 12))

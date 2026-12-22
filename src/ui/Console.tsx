@@ -1,5 +1,6 @@
 // Mode console de la fiche (capacité « jets ») : touches qui s'enfoncent, tubes nixie, pupitre.
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { gravite } from '../core/blessures';
 import type { Jet } from '../core/rules';
 import { t, type Langue } from './langue';
 
@@ -42,13 +43,20 @@ export const MotifHex = () => (
 
 const GRESILLEMENT = 1000;
 const PAR_TUBE = 180;
+/** Tubes par dé : le total d'une main (3 au-delà de 99), un seul pour le d10 d'une blessure, deux pour un d100. */
+const parTotal = (j: Jet) => j.type === 'degats' || j.type === 'des';
+const tubesParDe = (j: Jet): number => (parTotal(j) ? Math.max(2, String(j.valeur).length) : j.type === 'blessure' ? 1 : 2);
 const mouvementReduit = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** Durée de la révélation d'un jet (ms) : le reste de la fiche attend la fin pour changer. */
+export const dureeJet = (j: Jet): number =>
+  (mouvementReduit() ? 0 : GRESILLEMENT + (parTotal(j) ? 1 : j.des.length) * tubesParDe(j) * PAR_TUBE + 80);
 
 /** Verdict d'un jet déjà tiré, dans la langue choisie. */
 export function verdict(l: Langue, j: Jet): string {
   if (j.type === 'panique') return t(l, j.ok ? 'sangFroid' : 'panique');
   if (j.type === 'degats') return t(l, 'degatsResultat', { n: j.valeur });
   if (j.type === 'des') return t(l, 'desResultat', { n: j.valeur });
+  if (j.type === 'blessure') return t(l, `blGravite_${gravite(j.n)}`);
   return t(l, j.ok ? (j.crit ? 'reussiteCrit' : 'reussite') : j.crit ? 'echecCrit' : 'echec');
 }
 
@@ -66,9 +74,9 @@ export function Pupitre({ lance, ligne, pret, l }: {
   const [, setTic] = useState(0);
   const jet = lance?.jet;
   // Dégâts : les tubes montrent le total (3 tubes au-delà de 99) ; un jet d100 : une paire par dé.
-  const total = jet?.type === 'degats' || jet?.type === 'des';
+  const total = !!jet && parTotal(jet);
   const valeurs = jet ? (total ? [jet.valeur] : jet.des) : [0];
-  const largeur = total ? Math.max(2, String(jet!.valeur).length) : 2;
+  const largeur = jet ? tubesParDe(jet) : 2;
   const n = valeurs.length;
   const fin = GRESILLEMENT + n * largeur * PAR_TUBE;
   // Heure de début de l'animation, fixée à chaque nouveau jet.

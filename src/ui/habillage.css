@@ -1,0 +1,111 @@
+/* Habillage cathodique (proposition blessures-et-scenario) : lisibilité, touches de console, écran à tube.
+   Chargé après theme.css, comlink.css et fiche.css. Fond noir, ambre pour l'interface, vert pour les portraits
+   et les informations du Warden, rouge pour les dégâts et la panique. Aucun texte sous 14 px. */
+html { color-scheme: dark; }
+html, body { font-size: 16px; font-weight: 500; }
+b, h1, h2, button { font-weight: 600; }
+
+/* Titres, petits textes, valeurs */
+.comlink-panel h1, .titre-ecran, .safeword .question { font-weight: 700; letter-spacing: 1px; }
+.comlink-panel h2, .fiche h2, .menu-bandeau h2, .nouveau-pj h2 { display: flex; align-items: center; gap: 8px; margin: 4px 0 0; border: 0; font-size: 15px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--amb); }
+.comlink-panel h2::after, .fiche h2::after { content: ''; flex: 1; height: 5px; background: repeating-linear-gradient(115deg, var(--ln) 0 2px, transparent 2px 6px); }
+.titre-ecran::after, .colonne h2::after { display: none !important; }
+.titre-competences h2, .titre-section h2 { flex: 1; margin-right: 10px; }
+.fiche small, .note, .fiche label, .champ { font-size: 14px; letter-spacing: .3px; font-weight: 600; }
+.fiche input::placeholder { color: #9a8b62; }
+.membres { font-size: 16px; }
+.identite .gros, .identite .moyen, .entete .classe, .jauge b, .pupitre .verdict, .carte-pj .texte > b, .noeud { font-weight: 700; }
+.identite .gros { font-size: 26px; } .identite .moyen { font-size: 20px; }
+.entete .classe { font-size: 19px; letter-spacing: 1px; }
+.effets { font-weight: 600; } .bouton-trauma { font-weight: 700; white-space: nowrap; letter-spacing: 1px; }
+.import { display: block; margin: 0; padding: 8px 0; }
+
+/* Bandeau et boutons simples */
+.bandeau .pj { font-size: 17px; font-weight: 700; } .bandeau .mission { font-size: 15px; }
+.retour-bandeau + .titre h1 { display: none; }
+.bandeau .langue, .entete-simple .langue, .comlink-langue .langue { font-size: 14px; min-width: 40px; min-height: 36px; color: var(--txt); }
+.btn { min-height: 46px; font-size: 15px; } .btn.discret { color: var(--dim); }
+.actions button { min-height: 48px; font-size: 16px; }
+.replie summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--dim); }
+
+/* Coins coupés et touches en relief */
+.jauges > .jauge, .effets, .pupitre, .objets li, .armures > div, .texte-trauma, .ligne-des, .vue-ensemble button, .actions button { clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px)); }
+.touche { min-height: 44px; font-size: 15px; border-radius: 4px; background: linear-gradient(#2d3125, #171a12); border-color: #6a5c3a; box-shadow: inset 0 1px 0 #ffffff2e, inset 0 -3px 0 #0008, 0 3px 0 #000; }
+.touche.on { background: linear-gradient(#4a3308, #6b4a0c); border-color: var(--amb); box-shadow: inset 0 2px 6px #000, 0 0 14px rgba(255, 176, 46, .35); }
+.touche:disabled { opacity: .55; color: #b9a878; }
+.touche.rouge { color: #ff9b90; border-color: #8a3a31; }
+.touche.rouge.on { background: linear-gradient(#3a0d09, #5a1711); border-color: var(--red); }
+.touche.ambre { background: var(--amb2); color: #1a1000; }
+.touche.degats { color: var(--amb); border-color: var(--amb2); }
+.touche.entree { font-size: 21px; font-weight: 700; background: linear-gradient(#ffcb61, #cf8d15); color: #1a1000; border-color: #ffdf97; }
+.touche.entree:disabled { background: #4b3a17; color: #cdb27a; }
+.touche.carac { padding: 6px 2px; } .touche.carac b { font-size: 30px; font-weight: 700; color: #fff; } .touche.carac.on b { color: var(--amb); }
+.grille.g4 { gap: 6px; } .grille.g4 .touche.carac { letter-spacing: -.2px; }
+.touche.competence b { color: var(--amb); font-size: 16px; }
+.touche.arme span { font-size: 16px; font-weight: 700; } .touche.arme span + span { color: var(--amb); } .touche.arme small { opacity: 1; }
+.eteignable.eteint { opacity: .38; }
+.colonnes { gap: 5px; } .noeud { overflow-wrap: anywhere; hyphens: auto; min-height: 40px; } .colonne h2 { letter-spacing: 0; font-size: 14px; }
+.noeud.acquise.prerequis { color: #140d00; text-shadow: none; }
+
+/* Écran à tube : lueur, lignes de balayage, portrait qui saute de temps en temps */
+#root > .comlink-panel, #root > .perdu { width: 100%; max-width: 460px; margin: 0 auto; }
+.comlink-panel { padding: 12px 18px; gap: 12px; min-height: 100%; align-content: start; background: radial-gradient(ellipse 90% 60vh at 50% 32vh, #17230f 0, #0a0e0a 60%, #050706); text-shadow: 0 0 7px color-mix(in srgb, currentColor 38%, transparent); }
+body:not(.panneau-miro) .comlink-panel { min-height: 100vh; }
+.ecran-tube { position: fixed; inset: 0 max(0px, calc(50vw - 230px)); overflow: hidden; pointer-events: none; z-index: 7; background: repeating-linear-gradient(0deg, #0000 0 2px, #0000001f 2px 4px), radial-gradient(ellipse 95% 85%, #0000 62%, #0008); }
+.ecran-tube::after { content: ''; position: absolute; left: 0; right: 0; height: 90px; background: linear-gradient(#0000, #b6ffab12, #0000); animation: balaye 6s linear infinite; }
+@keyframes balaye { from { transform: translateY(-90px); } to { transform: translateY(100vh); } }
+.grand-portrait { box-shadow: 0 0 0 3px #1a1e16, 0 0 0 4px #6a745c, 0 0 22px rgba(143, 209, 138, .28); }
+.grand-portrait img { animation: sautille 7s infinite steps(1); filter: contrast(1.12) brightness(1.08); }
+.en-panique .grand-portrait img { animation-duration: 1.3s; }
+@keyframes sautille { 0%, 91%, 95%, 100% { transform: none; clip-path: none; } 92% { transform: translateX(3px) skewX(-2deg); } 93% { transform: translateX(-4px); clip-path: inset(18% 0 30% 0); } 94% { transform: translateX(2px); } }
+.voile { z-index: 20; }
+
+/* Pupitre fixe en bas de l'écran, au-dessus de l'effet de tube */
+.console-fixe { background: #0b0d0a; margin: 0 -18px -12px; padding: 12px 18px calc(12px + env(safe-area-inset-bottom)); z-index: 9; }
+.console-fixe:not(.ouverte) { grid-template-columns: 48px 1fr 62px; }
+.console-fixe:not(.ouverte) .barre-entree { order: -1; min-width: 44px; }
+.pupitre .ligne-calcul { font-size: 15px; font-weight: 600; } .pupitre .verdict { font-size: 22px; }
+.infos-arme { flex-wrap: wrap; } .infos-arme .caracteristiques { flex: 1 1 150px; }
+.bouton-pv { height: 44px; padding: 0; font-weight: 700; }
+
+/* Le stress qui monte, à la fin du tirage */
+.stress-monte { text-align: center; color: var(--red); border: 1px solid var(--red); background: #1c0705; font-weight: 700; font-size: 18px; letter-spacing: 1px; padding: 5px; animation: eclair .5s 1; }
+.stress-monte b { font-size: 24px; }
+@keyframes eclair { 0% { background: var(--red); color: #fff; box-shadow: 0 0 30px var(--red); } 100% { background: #1c0705; } }
+.eclair .jauge:last-child { animation: eclair-jauge 1s ease-out 1; }
+@keyframes eclair-jauge { 0%, 35% { background: #8a1c12; border-color: #fff; } 100% { background: var(--pan); } }
+
+/* Jauges */
+button.jauge { font: inherit; color: inherit; cursor: pointer; position: relative; min-width: 0; }
+.jauge b { font-size: 30px; }
+button.jauge:not(.rouge)::after { content: '±'; position: absolute; top: 2px; right: 12px; color: var(--txt); font-weight: 700; font-size: 18px; }
+
+/* Dégâts, blessures, saignement, jet de mort */
+.panneau-degats { gap: 10px; background: #0a0c0a; border-top-color: var(--red); max-height: 78vh; overflow-y: auto; }
+.tete-degats { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+.tete-degats > b { font-size: 20px; color: var(--red); letter-spacing: 1px; } .tete-degats .grille { flex: 1; }
+.tete-degats > button { background: none; border: 1px solid var(--ln); color: var(--txt); font-size: 24px; width: 46px; height: 46px; cursor: pointer; }
+.saisie-degats { display: grid; grid-template-columns: 108px 1fr; gap: 8px; }
+.saisie-degats output { display: grid; place-items: center; background: #000; border: 1px solid var(--red); color: var(--red); font-weight: 700; font-size: 40px; }
+.saisie-degats output.soin { color: var(--com); border-color: var(--com-dim); }
+.saisie-degats > div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .saisie-degats .touche { font-size: 20px; font-weight: 700; min-height: 48px; }
+.ligne-armure-coup { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; } .ligne-armure-coup .touche { width: 60px; }
+.retour-coup { margin: 0; display: flex; gap: 10px; align-items: center; justify-content: space-between; background: #000; border: 1px solid var(--amb2); padding: 6px 10px; font-size: 16px; font-weight: 600; }
+.retour-coup button { background: none; border: 0; color: var(--amb); font: 700 15px var(--mono); min-height: 44px; cursor: pointer; text-decoration: underline; }
+.consigne { margin: 0; font-size: 17px; font-weight: 600; }
+.types-blessure { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.types-blessure .touche { display: grid; min-height: 56px; } .types-blessure .touche b { font-size: 17px; } .types-blessure .touche:last-child { grid-column: 1 / -1; } .fiche .types-blessure small { color: var(--txt); }
+.resultat-blessure { background: #1c0705; border: 1px solid var(--red); padding: 10px 12px; display: grid; gap: 4px; font-size: 16px; font-weight: 600; animation: eclair .5s 1; }
+.fiche .resultat-blessure small { color: var(--red); font-size: 15px; font-weight: 700; letter-spacing: 1px; } .resultat-blessure b { font-size: 21px; line-height: 1.2; } .resultat-blessure span { color: var(--amb); }
+.saignement, .a-tirer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; border: 1px solid var(--red); background: #1c0705; padding: 8px; }
+.saignement b, .a-tirer b { flex: 1 0 100%; color: var(--red); font-size: 17px; } .saignement .touche, .a-tirer .touche { flex: 1; }
+.jet-mort { border: 2px solid var(--red); background: #1c0705; padding: 10px; display: grid; gap: 6px; font-size: 16px; font-weight: 600; } .jet-mort b { color: var(--red); }
+.eteignable > .jet-mort { margin-top: 8px; }
+.jet-mort .secret { color: var(--com); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ecran-tube::after, .grand-portrait img, .en-panique .grand-portrait img, .stress-monte, .eclair .jauge:last-child, .resultat-blessure { animation: none; }
+}
+
+.retour-pj { margin-bottom: 12px; }
+.tete-degats .touche[aria-pressed=true] { color: #fff; }

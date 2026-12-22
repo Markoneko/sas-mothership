@@ -4,7 +4,7 @@ import { estStat, HISTORIQUE_MAX, libelleCarac, STRESS_MAX, STRESS_MIN, type Car
 import { bonusCompetence, competence as laCompetence } from './competences';
 
 /** Un jet de panique est à faire si le dernier jet (hors dégâts) est un échec critique. */
-export const paniqueAFaire = (f: Fiche): boolean => f.jets.find((j) => j.type !== 'degats' && j.type !== 'des')?.panique === true;
+export const paniqueAFaire = (f: Fiche): boolean => f.jets.find((j) => j.type !== 'degats' && j.type !== 'des' && j.type !== 'blessure')?.panique === true;
 
 export interface RollResult {
   /** Valeur du d100, de 0 à 99. */
@@ -57,7 +57,7 @@ export const isPanic = (d20: number, stress: number): boolean => d20 <= stress;
 /** Un jet de l'historique : stat ou sauvegarde, panique (d20) ou repos. */
 export interface Jet {
   /** Absent sur les jets enregistrés avant la proposition B : 'carac'. */
-  type?: 'carac' | 'panique' | 'repos' | 'degats' | 'des';
+  type?: 'carac' | 'panique' | 'repos' | 'degats' | 'des' | 'blessure';
   /** Stat ou sauvegarde du jet (pire sauvegarde pour le repos) ; absent pour la panique. */
   cle?: CaracCle;
   /** Nom affiché : « Force », « Peur »… */
@@ -82,6 +82,13 @@ export interface Jet {
   formule?: string;
   /** Effets de panique tirés (jet de panique raté). */
   effets?: string[];
+  /** Blessure tirée : sa case dans la table et ce qu'elle a coûté (capacité « blessures »). */
+  blessure?: {
+    type: 'contondant' | 'hemorragie' | 'balle' | 'feu' | 'carnage'; ligne: number;
+    saignement?: number; stress?: number; stressMin?: number; force?: number; corps?: number;
+    /** Rounds avant le jet de mort, sans soins. */
+    rounds?: number; mortImmediate?: boolean;
+  };
   /** Heure du jet (ms depuis 1970). */
   heure: number;
 }

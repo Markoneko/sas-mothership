@@ -37,9 +37,18 @@ Ajoute une ligne dès qu'un nouveau terme apparaît dans une discussion ou une s
 | High Score | Nombre de séances survécues par le PJ | `highScore` |
 | Historique des jets | Les 10 derniers jets d'un PJ, avec leur heure | `jets` |
 | Mot de sécurité | Mot choisi par le joueur pour son PJ ; le taper dans « WHAT IS THE SAFE WORD? » sort le PJ de la panique | `motSecurite` |
+| Jauge | Case PV, Blessures ou Stress de la fiche, avec sa barre ; toucher PV ou Blessures ouvre les dégâts et soins | `jauge` |
+| Pupitre | Bandeau fixe en bas de la fiche : dés, tubes, ENTRÉE et PV ± | `console-fixe` |
 | Stress minimum | Plancher du stress, 2 au départ, augmenté par certains effets de panique | `stressMin` |
 | Condition | Séquelle durable donnée par la table de panique, jusqu'à ce qu'elle soit soignée | `conditions` |
-| Table de panique | Les 20 effets de panique, à recopier depuis le livre (usage privé) ; une seule pour toute la table, importée par le Warden | `tables/panique` |
+| Table de panique | Les 20 effets de panique, à recopier depuis le livre (usage privé) ; une seule pour toute la table de jeu, dans le fichier « panique et blessures » | `tables/panique` |
+| Panique et blessures | Fichier importé une fois par le Warden : effets de panique, blessures et jet de mort | `panique-et-blessures.json` |
+| Blessure | Ce qui arrive à 0 PV : on tire 1d10 dans la table du type de coup (contondant, coupure, balle, feu, carnage), et les PV remontent | `tirerBlessure`, `aTirer` |
+| Séquelle | Effet durable d'une blessure, gardé sur la fiche avec ceux de la panique ; peut enfoncer [–] tout seul | `conditions` |
+| Saignement | PV perdus à chaque round jusqu'à STOPPÉ | `saignement` |
+| PA (points d'armure) | Un coup inférieur aux PA est arrêté ; sinon l'armure est détruite et seul le reste passe | `pa` |
+| AA (antiarmure) | Coup qui détruit l'armure, quels que soient les dégâts | `aa` |
+| Jet de mort | Lancé en secret par le Warden quand les blessures sont au maximum | `lancerMort` |
 
 ## Miro
 

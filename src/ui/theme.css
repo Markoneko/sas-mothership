@@ -1,25 +1,25 @@
 /* Thème SAS// : ambre pour l'interface, vert comlink pour les portraits.
    Tout passe par ces variables : changer de thème = changer ces lignes. */
 :root {
-  --bg: #0b0d0a;
-  --pan: #131610;
-  --ln: #3a3220;
-  --txt: #f1e4c4;
-  --dim: #8f7f5c;
-  --red: #ff4b3e;
+  --bg: #07090a;
+  --pan: #12150f;
+  --ln: #5d5034;
+  --txt: #fff3d2;
+  --dim: #d3bf8c;
+  --red: #ff6a5c;
   --ok: #d9f2a0;
 
   /* Interface (ambre) */
-  --amb: #ffb62e;
-  --amb2: #c98a12;
+  --amb: #ffc04a;
+  --amb2: #d99a24;
 
   /* Comlink (vert phosphore) */
-  --com: #8fd18a;
-  --com-dim: #2f5a2c;
+  --com: #a6eb9f;
+  --com-dim: #63a35d;
   --com-bg: #050805;
 
-  --mono: 'Share Tech Mono', ui-monospace, Menlo, Consolas, monospace;
-  --big: 'VT323', var(--mono);
+  --mono: 'Chakra Petch', ui-monospace, sans-serif;
+  --big: 'Chakra Petch', sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -28,7 +28,7 @@ html, body {
   background: var(--bg);
   color: var(--txt);
   font-family: var(--mono);
-  font-size: 14px;
+  font-size: 16px;
 }
 
 /* Cadre d'un portrait comlink : 128×197 + 1 px de bord de chaque côté = 130×199 */
@@ -43,5 +43,5 @@ html, body {
 .comlink .vide {
   width: 128px; height: 197px;
   display: grid; place-items: center;
-  color: var(--com-dim); font-size: 11px; text-align: center;
+  color: var(--com-dim); font-size: 14px; text-align: center;
 }

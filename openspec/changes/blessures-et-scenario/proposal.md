@@ -1,6 +1,6 @@
 # Proposal
 
-> Maquette validée par Marko le 22 déc. 2026 (version test 5) : https://claude.ai/artifact/JXXC8q2xo7TjQF2ZyiLyzt. Elle fait foi pour l'apparence. Pour répondre, le plus simple est d'écrire dans le fil : Claude recopie ici.
+> Maquette validée par Marko le 22 déc. 2026 (version test 5) : https://claude.ai/artifact/JXXC8q2xo7TjQF2ZyiLyzt. Elle fait foi pour l'apparence. **Go de Marko le 22 déc. à 10 h 36**, choix de Claude gardés.
 
 ## Why
 
@@ -29,7 +29,7 @@ La fiche marche, mais elle est trop lisse, certains textes sont trop petits, et 
 
 **Hors périmètre** : jets du Warden partagés avec les joueurs (n° 28), effets de panique limités dans le temps (n° 49), images de PNJ sur le tableau (n° 52), fin de session (n° 45), vraie serrure Firebase du Warden (n° 48).
 
-## Choix pris par Claude, à corriger si besoin
+## Choix de Claude, validés par Marko
 
 1. **Qui note les dégâts ?** Le joueur sur sa fiche, et le Warden sur toutes les fiches.
 2. **Jets des PNJ** : ils restent secrets, visibles seulement chez le Warden.
@@ -37,9 +37,9 @@ La fiche marche, mais elle est trop lisse, certains textes sont trop petits, et 
 4. **Recharger un scénario** dans une mission qui en a déjà un demande une confirmation, car les PV et les dons notés sont remplacés. Les fiches des PJ ne bougent pas.
 5. **Langue** : l'interface et les blessures sont en français et en anglais. Le contenu du scénario reste dans la langue du fichier.
 
-## Option
+## Chapitres du scénario
 
-- **A. Chapitres 2 à 4 d'Another Bug Hunt** : Claude complète le fichier de mission avec leurs PNJ, menaces et matériel. Aucun code en plus, il suffit de recharger le fichier. Recommandé, après l'étape 2.
+Le fichier d'Another Bug Hunt contient dès maintenant ses **quatre chapitres** (demande de Marko), pour ne le charger qu'une fois.
 
 ## Capabilities
 
@@ -56,7 +56,7 @@ La fiche marche, mais elle est trop lisse, certains textes sont trop petits, et 
 ## Impact
 
 - **Firebase** : `firestore.rules` à republier une fois (nouveaux champs de fiche, `tables/panique` élargie, nouvelle collection `scenarios`).
-- **Fichiers privés à importer**, déjà prêts, hors du dépôt : `panique-et-blessures.json` et `mission-another-bug-hunt.json` (chapitre 1).
+- **Fichiers privés à importer**, déjà prêts, hors du dépôt : `panique-et-blessures.json` et `mission-another-bug-hunt.json` (chapitres 1 à 4).
 - **Code** : `src/core` (blessures, scénario), `src/data`, `src/ui`, `src/mobile/main.tsx`, `src/miro/panel.tsx`. Une police libre ajoutée au projet.
 - **Données existantes** : aucune fiche à refaire. L'ancien fichier de panique reste accepté.
 - **Documentation** : glossaire, backlog, recette `gestion_projet/recette/blessures-et-scenario.md`.
