@@ -13,6 +13,7 @@ import { lireJoueurParId, majPersonnage, suivreMesPJ, supprimerPJ, type Joueur, 
 import { badgeRetenu, retenirBadge, useWarden } from '../ui/roles';
 import { FormConnexion, FormCreerBadge, FormWarden } from '../ui/Roles';
 import { PageWarden } from '../ui/PageWarden';
+import { Installer } from './Installer';
 import '../ui/theme.css';
 import '../ui/comlink.css';
 import '../ui/habillage.css';
@@ -53,7 +54,7 @@ function Connexion() {
 
 /**
  * Lien du badge, replié par défaut (recette creation-guidee : pas de QR code sur le téléphone,
- * le lien sert à rouvrir ses PJ ailleurs ; la PWA, n° 54, viendra plus tard).
+ * le lien sert à rouvrir ses PJ ailleurs).
  */
 function CarteBadge({ joueur }: { joueur: Joueur }) {
   const l = useLangue();
@@ -124,6 +125,7 @@ function Badge({ catalogue, joueur, mesPJ }: { catalogue: Visage[]; joueur: Joue
           onAnnuler={mesPJ.length ? () => aller({ j: joueur.id }) : undefined} />
       )}
       <CarteBadge joueur={joueur} />
+      <Installer />
       <button type="button" className="btn discret" onClick={() => { retenirBadge(''); aller({}); }}>{t(l, 'rlChangerBadge')}</button>
       <a className="note" href="mobile.html?w=1">{t(l, 'rlModeWarden')}</a>
     </main>
@@ -145,6 +147,7 @@ function Accueil() {
           <button type="button" className="btn" onClick={() => setMode('badge')}>{t(l, 'mbCreerBadge')}</button>
           <button type="button" className="btn discret" onClick={() => aller({ w: '1' })}>{t(l, 'rlJeSuisWarden')}</button>
           <p className="note">{t(l, 'mbBadgeAide')}</p>
+          <Installer />
         </div>
       )}
       {mode === 'badge' && (

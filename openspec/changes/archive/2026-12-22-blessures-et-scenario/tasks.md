@@ -17,7 +17,7 @@
 - [x] 2.5 Jet de mort secret côté Warden, gardé après rechargement (vérif : absent de la fiche du joueur) ; il crée `scenarios/{missionId}` au besoin, règle Firestore comprise
 - [x] 2.6 Textes en français et en anglais (vérif : parcours en EN)
 - [x] 2.7 Glossaire, backlog et recette de l'étape 1
-- [ ] 2.8 `npm run typecheck && npm test && npm run build`, PR, recette par Marko
+- [x] 2.8 `npm run typecheck && npm test && npm run build`, PR, recette par Marko
 
 ## 3. Étape 2 : scénario, règles et données
 
@@ -30,4 +30,4 @@
 - [x] 4.2 PNJ et menaces : liste par chapitre, fiche, jets, dégâts, signe, fiche vierge (vérif : parcours complet dans un navigateur)
 - [x] 4.3 Matériel : dons, dotation, nouvel objet, textes verts, révélations, bandeau REÇU (vérif : le vrai nom et le texte vert sont absents de la fiche du PJ avant révélation)
 - [x] 4.4 Textes en français et en anglais, glossaire, backlog et recette de l'étape 2
-- [ ] 4.5 `npm run typecheck && npm test && npm run build`, PR, recette par Marko
+- [x] 4.5 `npm run typecheck && npm test && npm run build`, PR, recette par Marko
