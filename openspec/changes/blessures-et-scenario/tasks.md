@@ -21,13 +21,13 @@
 
 ## 3. Étape 2 : scénario, règles et données
 
-- [ ] 3.1 `src/core/scenario.ts` : validation du fichier, dégâts et jets des PNJ, signes, dons et révélations (vérif : tests Vitest de chaque scénario de la spec `scenario`)
-- [ ] 3.2 `src/data/scenario.ts` et règles `scenarios/{missionId}` complètes, avec transactions (vérif : émulateur, deux écrans en même temps)
+- [x] 3.1 `src/core/scenario.ts` : validation du fichier, dégâts et jets des PNJ, signes, dons et révélations (vérif : tests Vitest de chaque scénario de la spec `scenario`)
+- [x] 3.2 `src/data/scenario.ts` et règles `scenarios/{missionId}` complètes, avec transactions (vérif : émulateur, deux écrans en même temps)
 
 ## 4. Étape 2 : écrans du Warden
 
-- [ ] 4.1 Onglets PJ, PNJ, MATÉRIEL et CHARGER UN SCÉNARIO, page Warden et Comlink Warden (vérif : mêmes données sur les deux)
-- [ ] 4.2 PNJ et menaces : liste par chapitre, fiche, jets, dégâts, signe, fiche vierge (vérif : parcours complet dans un navigateur)
-- [ ] 4.3 Matériel : dons, dotation, nouvel objet, textes verts, révélations, bandeau REÇU (vérif : le vrai nom et le texte vert sont absents de la fiche du PJ avant révélation)
-- [ ] 4.4 Textes en français et en anglais, glossaire, backlog et recette de l'étape 2
+- [x] 4.1 Onglets PJ, PNJ, MATÉRIEL et CHARGER UN SCÉNARIO, page Warden et Comlink Warden (vérif : mêmes données sur les deux)
+- [x] 4.2 PNJ et menaces : liste par chapitre, fiche, jets, dégâts, signe, fiche vierge (vérif : parcours complet dans un navigateur)
+- [x] 4.3 Matériel : dons, dotation, nouvel objet, textes verts, révélations, bandeau REÇU (vérif : le vrai nom et le texte vert sont absents de la fiche du PJ avant révélation)
+- [x] 4.4 Textes en français et en anglais, glossaire, backlog et recette de l'étape 2
 - [ ] 4.5 `npm run typecheck && npm test && npm run build`, PR, recette par Marko

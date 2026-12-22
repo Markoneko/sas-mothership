@@ -24,6 +24,7 @@ import { dansMiro, missionDuTableau, lierMission, poserPion, surSelectionPion } 
 import { badgeRetenu, retenirBadge, useWarden } from '../ui/roles';
 import { FormConnexion, FormCreerBadge, FormWarden } from '../ui/Roles';
 import { ListePJ } from '../ui/PageWarden';
+import { OngletsMission, type Onglet } from '../ui/Scenario';
 import { suivreTableau } from './synchro';
 import '../ui/theme.css';
 import '../ui/comlink.css';
@@ -138,6 +139,7 @@ function ComlinkMission({ w, joueur, onChangerBadge }: { w: ReturnType<typeof us
   const [pjs, setPjs] = useState<Personnage[]>([]);
   const [id, setId] = useState('');
   const [creation, setCreation] = useState(false);
+  const [onglet, setOnglet] = useState<Onglet>('pj');
   const [nomMission, setNomMission] = useState('');
   const [table, setTable] = useState<{ panique: TablePanique | null; blessures: TablesBlessures | null }>({ panique: null, blessures: null });
   const [message, setMessage] = useState('');
@@ -151,7 +153,7 @@ function ComlinkMission({ w, joueur, onChangerBadge }: { w: ReturnType<typeof us
     chargerCatalogue().then((c) => setVisages(new Map(c.visages.map((v) => [v.id, v])))).catch((e: Error) => setMessage(e.message));
     if (miroOk) {
       missionDuTableau().then(setMissionId);
-      surSelectionPion((m) => { setCreation(false); setId(m.perso); });
+      surSelectionPion((m) => { setCreation(false); setOnglet('pj'); setId(m.perso); });
     } else setMissionId(null);
   }, [miroOk]);
 
@@ -307,7 +309,7 @@ function ComlinkMission({ w, joueur, onChangerBadge }: { w: ReturnType<typeof us
     <main className="comlink-panel">
       <Bandeau p={creation ? null : pAffiche} mission={pAffiche && !creation ? mission : (missionTableau ?? null)}
         membres={pAffiche ? membres : pjs} pjs={liste} titrePJs={t(l, warden ? 'wdPJTableau' : 'mbMesPJ')}
-        onChoisirPJ={(x) => { setCreation(false); setId(x); }}
+        onChoisirPJ={(x) => { setCreation(false); setOnglet('pj'); setId(x); }}
         onNouveauPJ={peutCreer ? () => setCreation(true) : undefined} />
       {!miroOk && <p className="note">{t(l, 'wdHorsMiro')}</p>}
 
@@ -337,12 +339,9 @@ function ComlinkMission({ w, joueur, onChangerBadge }: { w: ReturnType<typeof us
                   </div>
                 </form>
               )}
-              {liste.length > 0 && (
-                <>
-                  <h2>{t(l, 'wdPJTableau')}</h2>
-                  <ListePJ pjs={liste} choisi={pAffiche?.id} onChoisir={(x) => { setCreation(false); setId(x); }} />
-                </>
-              )}
+              <OngletsMission missionId={enCours.id} pjs={liste} onglet={onglet} onOnglet={setOnglet}>
+                <ListePJ pjs={liste} choisi={pAffiche?.id} onChoisir={(x) => { setCreation(false); setId(x); }} />
+              </OngletsMission>
               <Badges membres={pjs} />
             </section>
           )}
@@ -408,7 +407,7 @@ function ComlinkMission({ w, joueur, onChangerBadge }: { w: ReturnType<typeof us
       {!creation && !warden && etat === 'aucune' && <p className="note">{t(l, 'rlAttenteMission')}</p>}
       {!creation && !warden && etat === 'terminee' && <p className="note">{t(l, 'rlMissionTerminee', { n: missionTableau?.nom ?? '' })}</p>}
 
-      {!creation && pAffiche && (
+      {!creation && pAffiche && (onglet === 'pj' || !enCours) && (
         <>
           <FicheComplete key={pAffiche.id} f={pAffiche} table={table.panique} blessures={table.blessures} jetMort={jetMort} portrait={v?.images[pAffiche.etat]} glisser onModif={changer}
             onSupprimer={aMoi ? () => supprimerPJ(pAffiche.id).then(() => { setId(''); setMessage(t(l, 'wdSupprime', { n: pAffiche.nom })); }) : undefined} />

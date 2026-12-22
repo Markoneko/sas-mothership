@@ -48,6 +48,14 @@ Ajoute une ligne dès qu'un nouveau terme apparaît dans une discussion ou une s
 | Saignement | PV perdus à chaque round jusqu'à STOPPÉ | `saignement` |
 | PA (points d'armure) | Un coup inférieur aux PA est arrêté ; sinon l'armure est détruite et seul le reste passe | `pa` |
 | AA (antiarmure) | Coup qui détruit l'armure, quels que soient les dégâts | `aa` |
+| Scénario | Fichier privé chargé par le Warden dans une mission : chapitres, PNJ, menaces et matériel ; les joueurs ne le voient jamais | `scenarios/{missionId}` |
+| Chapitre | Partie d'un scénario, avec son lieu, ses PNJ et son matériel | `Chapitre` |
+| PNJ | Personnage du scénario joué par le Warden, avec Combat, Instinct, PV, blessures et PA | `Pnj` |
+| Menace | Créature ou adversaire ; même fiche qu'un PNJ, en rouge | `genre: 'menace'` |
+| Signe particulier | Détail tiré au d100 pour une menace, qui peut changer ses PA ou son attaque | `signe` |
+| Dotation | Matériel fourni à tous les PJ, donné en un geste | `dotation` |
+| Nom neutre | Nom d'un objet pour les PJ tant qu'ils ne savent pas ce que c'est | `vu` |
+| Texte vert | Ce que le Warden est seul à voir : vrai nom, effet, cachette | `note` |
 | Jet de mort | Lancé en secret par le Warden quand les blessures sont au maximum | `lancerMort` |
 
 ## Miro
