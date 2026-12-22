@@ -26,4 +26,4 @@
 ## 5. Vérification
 
 - [x] 5.1 `npm run typecheck && npm test && npm run build`
-- [ ] 5.2 Recette par Marko
+- [x] 5.2 Recette par Marko (OK le 22 déc.)
