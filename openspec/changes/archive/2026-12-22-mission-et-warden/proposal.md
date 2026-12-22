@@ -6,7 +6,9 @@
 
 Backlog n° 59. Le modèle était devenu flou : dans Miro, tout le monde avait les boutons du Warden, un PJ créé dans Miro n'appartenait à personne, la table de panique dépendait de l'équipage et un tableau pouvait rester bloqué sur un équipage disparu. Cadrage : `gestion_projet/cadrage-59-roles.md`.
 
-## Ce que fait l'appli (décisions finales de Marko)
+## What Changes
+
+Ce que fait l'appli (décisions finales de Marko) :
 
 **Trois mots.**
 - **Joueur / badge** : le joueur crée son badge avec **son pseudo seul** (unique, sans mot de passe). Taper ce pseudo (« J'AI DÉJÀ UN BADGE ») ouvre ses PJ partout, sur le téléphone comme dans Miro. L'appareil s'en souvient ; CHANGER DE BADGE l'oublie.
