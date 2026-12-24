@@ -80,6 +80,15 @@ button.jauge { font: inherit; color: inherit; cursor: pointer; position: relativ
 .jauge b { font-size: 30px; }
 button.jauge:not(.rouge)::after { content: '±'; position: absolute; top: 2px; right: 12px; color: var(--txt); font-weight: 700; font-size: 18px; }
 
+/* Stress et crédits : augmenter ou baisser */
+.panneau-degats.panneau-valeur { border-top-color: var(--amb2); } .panneau-valeur .tete-degats > b { color: var(--amb); }
+.saisie-degats .montant { display: flex; align-items: center; justify-content: center; min-width: 0; overflow: hidden; background: #000; border: 1px solid var(--amb2); color: var(--amb); font-weight: 700; font-size: 30px; letter-spacing: 0; cursor: text; }
+.fiche .montant input { background: none; border: 0; padding: 0; color: inherit; font: inherit; box-sizing: content-box; max-width: 100%; }
+.panneau-valeur .saisie-degats { grid-template-columns: 1fr 1.2fr; }
+.avant-apres { text-align: center; font-size: 18px; font-weight: 600; color: var(--dim); } .avant-apres b { font-size: 24px; color: var(--amb); }
+.identite .chiffres { flex-wrap: wrap; }
+.identite button.credits { background: var(--pan); border: 1px solid var(--ln); border-radius: 4px; color: inherit; font: inherit; text-align: left; padding: 4px 6px; min-height: 44px; min-width: 0; cursor: pointer; }
+
 /* Dégâts, blessures, saignement, jet de mort */
 .panneau-degats { gap: 10px; background: #0a0c0a; border-top-color: var(--red); max-height: 78vh; overflow-y: auto; }
 .tete-degats { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
@@ -90,6 +99,7 @@ button.jauge:not(.rouge)::after { content: '±'; position: absolute; top: 2px; r
 .saisie-degats output.soin { color: var(--com); border-color: var(--com-dim); }
 .saisie-degats > div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .saisie-degats .touche { font-size: 20px; font-weight: 700; min-height: 48px; }
 .ligne-armure-coup { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; } .ligne-armure-coup .touche { width: 60px; }
+.ligne-armure-coup > div { display: flex; gap: 8px; flex: none; } .ligne-armure-coup .sans-armure { width: auto; padding: 6px 10px; }
 .retour-coup { margin: 0; display: flex; gap: 10px; align-items: center; justify-content: space-between; background: #000; border: 1px solid var(--amb2); padding: 6px 10px; font-size: 16px; font-weight: 600; }
 .retour-coup button { background: none; border: 0; color: var(--amb); font: 700 15px var(--mono); min-height: 44px; cursor: pointer; text-decoration: underline; }
 .consigne { margin: 0; font-size: 17px; font-weight: 600; }

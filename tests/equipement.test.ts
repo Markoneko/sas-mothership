@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  armeDuCatalogue, armureDuCatalogue, chercher, equiperDuLot, jetDegats, lancerDegats, objetDuCatalogue, payer,
+  armeDuCatalogue, armureDuCatalogue, chercher, equiperDuLot, jetDegats, lancerDegats, modifierCredits, objetDuCatalogue, payer,
   validerCatalogue, type Catalogue,
 } from '../src/core/equipement';
 import { normaliserFiche } from '../src/core/fiche';
@@ -38,6 +38,11 @@ describe('catalogue', () => {
     expect(armeDuCatalogue(CAT.armes[0], 'en')).toMatchObject({ nom: 'Revolver', degats: '1d10+1', munitions: 6, max: 6, portee: 'proche', blessure: 'Gunshot', ref: 'revolver' });
     expect(armureDuCatalogue(CAT.armures[0], 'en')).toMatchObject({ nom: 'Vaccsuit', pa: 3, lourde: true, porte: false, detruite: false });
     expect(objetDuCatalogue(CAT.objets[1], 'fr')).toEqual({ nom: 'Automed', detail: 'x5', ref: 'automed' });
+  });
+  it('modifierCredits ajoute ou retire, sans passer sous 0', () => {
+    expect(modifierCredits(420, 1500)).toBe(1920);
+    expect(modifierCredits(420, -100)).toBe(320);
+    expect(modifierCredits(420, -1000)).toBe(0);
   });
   it('payer retire le coût, ou refuse sans assez de crédits', () => {
     expect(payer(1000, 750)).toBe(250);

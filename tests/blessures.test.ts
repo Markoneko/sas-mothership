@@ -51,6 +51,11 @@ describe('fichier « panique et blessures »', () => {
 
 describe('dégâts et armure', () => {
   it('sans armure', () => { expect(encaisser(fiche(), 5).modif).toMatchObject({ pv: 7, blessures: 0, aTirer: 0 }); });
+  it('« sans armure » (chute) : tout passe, l\'armure reste intacte', () => {
+    const r = encaisser(fiche({ armures: [armure(10, 3)] }), 5, 'sansArmure');
+    expect(r).toMatchObject({ arret: false, armureDetruite: false, perdus: 5, modif: { pv: 7 } });
+    expect(r.modif.armures).toBeUndefined();
+  });
   it('coup sous les PA : arrêté', () => { expect(encaisser(fiche({ armures: [armure(3)] }), 2)).toMatchObject({ arret: true, modif: {} }); });
   it('coup égal aux PA : armure détruite, aucun PV perdu', () => {
     const r = encaisser(fiche({ armures: [armure(3)] }), 3);
@@ -63,7 +68,7 @@ describe('dégâts et armure', () => {
     expect(r.modif.pv).toBe(10);
   });
   it('anti-armure : détruite et tout passe', () => {
-    const r = encaisser(fiche({ armures: [armure(3)] }), 5, true);
+    const r = encaisser(fiche({ armures: [armure(3)] }), 5, 'aa');
     expect(r.modif.pv).toBe(7);
     expect(r.modif.armures![0].detruite).toBe(true);
   });

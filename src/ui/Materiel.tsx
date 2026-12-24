@@ -71,6 +71,16 @@ function CasePayer({ l, credits, cout, coche, onCoche }: { l: Langue; credits: n
   );
 }
 
+/** Texte court qui passe à la ligne : la case grandit avec lui (retour de séance du 24 déc.). Entrée valide, sans saut de ligne. */
+function TexteLong({ valeur, onChange, onFin }: { valeur: string; onChange: (v: string) => void; onFin: () => void }) {
+  return (
+    <span className="texte-long" data-texte={valeur}>
+      <textarea rows={1} value={valeur} maxLength={80} onChange={(e) => onChange(e.target.value.replace(/\n/g, ' '))} onBlur={onFin}
+        onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); } }} />
+    </span>
+  );
+}
+
 type Section = '' | 'objet' | 'arme' | 'armure';
 
 /** Matériel et journal (capacités « fiche-personnage », « equipement ») : objets, armes, armures, trinket, patch, notes. */
@@ -250,10 +260,10 @@ export function Materiel({ f, l, lecture = false, onModif, onRetour }: {
 
       <div className="deux-cases">
         <label className="case-verte">{t(l, 'trinket')}
-          <input value={trinket} maxLength={80} onChange={(e) => setTrinket(e.target.value)} onBlur={() => trinket !== trinketVu && onModif({ trinket })} />
+          <TexteLong valeur={trinket} onChange={setTrinket} onFin={() => trinket !== trinketVu && onModif({ trinket })} />
         </label>
         <label className="case-verte">{t(l, 'patch')}
-          <input value={patch} maxLength={80} onChange={(e) => setPatch(e.target.value)} onBlur={() => patch !== patchVu && onModif({ patch })} />
+          <TexteLong valeur={patch} onChange={setPatch} onFin={() => patch !== patchVu && onModif({ patch })} />
         </label>
       </div>
 

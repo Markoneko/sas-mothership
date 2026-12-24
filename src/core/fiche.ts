@@ -99,6 +99,7 @@ export const NOTES_MAX = 60;
 export const ARMURES_MAX = 6;
 export const TEXTE_MAX = 300;
 export const RECU_MAX = 20;
+export const CREDITS_MAX = 9999999;
 
 export interface Fiche {
   nom: string;
@@ -258,7 +259,7 @@ export function normaliserFiche(d: Partial<Fiche> & Pick<Fiche, 'nom' | 'visage'
     highScore: borner(d.highScore ?? 0, 0, 999),
     titre: texte(d.titre),
     prenom: texte(d.prenom),
-    credits: borner(d.credits ?? 0, 0, 9999999),
+    credits: borner(d.credits ?? 0, 0, CREDITS_MAX),
     competences: nettoyerCompetences(d.competences),
     armes: liste<Arme>(d.armes, ARMES_MAX, lireArme, (a) => !!a.nom),
     ...lireEquipement(d),

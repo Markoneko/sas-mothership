@@ -42,7 +42,8 @@ export function PanneauDegats({ f, l, tables, fige, mort, onModif, onFermer }: {
 }) {
   const [soin, setSoin] = useState(false);
   const [n, setN] = useState(0);
-  const [aa, setAa] = useState(false);
+  // Coup normal, anti-armure (AA) ou qui ignore l'armure (chute) : l'un exclut l'autre.
+  const [type, setType] = useState<'normal' | 'aa' | 'sansArmure'>('normal');
   const [retour, setRetour] = useState<{ texte: string; avant: ModifFiche } | null>(null);
   const [mode, setMode] = useState<ModeBlessure>('normal');
   const [tire, setTire] = useState<{ jet: Jet; id: number } | null>(null);
@@ -57,7 +58,7 @@ export function PanneauDegats({ f, l, tables, fige, mort, onModif, onFermer }: {
       setRetour({ texte: t(l, 'blSoigne', { n: m.pv - f.pv }), avant });
       onModif(m);
     } else {
-      const c = encaisser(f, n, aa);
+      const c = encaisser(f, n, type);
       const texte = [
         c.rd > 0 && t(l, 'blReduction', { n: c.rd }),
         c.arret ? t(l, c.pa > 0 && n > c.rd ? 'blArrete' : 'blRien', { d: n - c.rd, pa: c.pa }) : '',
@@ -68,7 +69,7 @@ export function PanneauDegats({ f, l, tables, fige, mort, onModif, onFermer }: {
       setRetour({ texte, avant });
       if (!c.arret) onModif(c.modif);
     }
-    setN(0); setAa(false);
+    setN(0); setType('normal');
   }
   function tirer(type: TypeBlessure) {
     const m = tirerBlessure(f, tables!, type, mode);
@@ -143,7 +144,13 @@ export function PanneauDegats({ f, l, tables, fige, mort, onModif, onFermer }: {
       {!soin && (
         <div className="ligne-armure-coup">
           <span>{pa || rd ? `${t(l, 'armure')} · ${t(l, 'pa')} ${pa}${rd ? ` · ${t(l, 'rd')} ${rd}` : ''}` : t(l, 'blSansArmure')}</span>
-          <Touche on={aa} label={t(l, 'aaCourt')} onClick={() => setAa(!aa)}>AA</Touche>
+          <div>
+            {(pa > 0 || rd > 0) && (
+              <Touche className="sans-armure" on={type === 'sansArmure'} label={t(l, 'blIgnorerAide')}
+                onClick={() => setType(type === 'sansArmure' ? 'normal' : 'sansArmure')}>{type === 'sansArmure' ? '☑' : '☐'} {t(l, 'blIgnorer')}</Touche>
+            )}
+            <Touche on={type === 'aa'} label={t(l, 'aaCourt')} onClick={() => setType(type === 'aa' ? 'normal' : 'aa')}>AA</Touche>
+          </div>
         </div>
       )}
       {annuler}

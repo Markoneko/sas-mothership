@@ -1,28 +1,29 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import {
-  CLASSES, SAUVEGARDES, STATS, armuresPortees, borner, estStat, retirerStressEnTrop,
+  CLASSES, CREDITS_MAX, SAUVEGARDES, STATS, armuresPortees, borner, estStat, retirerStressEnTrop,
   type CaracCle, type ClasseCle, type Fiche,
 } from '../core/fiche';
 import { blessureAffichee, desavantageDe, type TablesBlessures } from '../core/blessures';
 import { bonusCompetence, COMPETENCES } from '../core/competences';
-import { armeAffichee, armureAffichee, jetDegats } from '../core/equipement';
+import { armeAffichee, armureAffichee, jetDegats, modifierCredits } from '../core/equipement';
 import { useTraductions } from './useCatalogue';
 import {
   TABLE_VIDE, conditionAffichee, effetAffiche, lancerPanique, lancerRepos, pireSauvegarde, type TablePanique,
 } from '../core/panique';
 import {
-  FACES_LIBRES, ajouterDe, chargeurVide, competenceDeLArme, formulePoignee, lancerJetPrepare, lancerPoignee, modeDuJet, nombreDes,
+  FACES_LIBRES, ajouterDe, chargeurVide, competenceDeLArme, formulePoignee, lancerJetPrepare, lancerPoignee, modeDuJet, modifierStress, nombreDes,
   paniqueAFaire, preparerJet, valeurCarac, type Jet, type Poignee, type Source,
 } from '../core/rules';
 import type { ModifFiche } from '../data/mission';
 import { nomConfirme } from '../core/mission';
 import { Arbre } from './Arbre';
 import {
-  dureeJet, MotifHex, PictoArbre, PictoCerveau, PictoTablette, Pupitre, Touche, verdict,
+  dureeJet, PictoArbre, PictoCerveau, PictoTablette, Pupitre, Touche, verdict,
 } from './Console';
 import { EtatPortrait } from './EtatPortrait';
 import { Materiel } from './Materiel';
 import { nomCarac, nomClasse, nomCompetence, nomPortee, t, traumaEn, useLangue, type Langue } from './langue';
+import { PanneauValeur } from './PanneauValeur';
 import { PanneauDegats, SuitesBlessure, decrireBlessure, type OutilsMort } from './Degats';
 import './fiche.css';
 
@@ -72,12 +73,12 @@ function LigneJet({ j, l, table, blessures }: { j: Jet; l: Langue; table: TableP
 }
 
 /** Jauge à segments : l'état du PJ se lit d'un coup d'œil. */
-export function Jauge({ nom, v, max, min = 0, alerte = false, rouge = false, onClick }: {
+export function Jauge({ nom, v, max, min = 0, alerte = false, rouge = false, onClick, aide }: {
   nom: string; v: number; max: number;
   /** Segments marqués comme plancher (stress minimum). */
   min?: number; alerte?: boolean; rouge?: boolean;
-  /** Rend la jauge touchable (noter des dégâts). */
-  onClick?: () => void;
+  /** Rend la jauge touchable (noter des dégâts, changer le stress) ; `aide` dit à quoi sert le toucher. */
+  onClick?: () => void; aide?: string;
 }) {
   const l = useLangue();
   const contenu = (
@@ -88,7 +89,7 @@ export function Jauge({ nom, v, max, min = 0, alerte = false, rouge = false, onC
   );
   const classe = `jauge${alerte ? ' alerte' : ''}${rouge ? ' rouge' : ''}${v === 0 ? ' zero' : ''}`;
   return onClick
-    ? <button type="button" className={classe} onClick={onClick} aria-label={t(l, 'jaugeDegats', { n: nom, v, max })}>{contenu}</button>
+    ? <button type="button" className={classe} onClick={onClick} aria-label={aide ?? t(l, 'jaugeDegats', { n: nom, v, max })}>{contenu}</button>
     : <div className={classe}>{contenu}</div>;
 }
 
@@ -121,6 +122,8 @@ export function FicheComplete({ f: vraie, table, blessures, portrait: vraiPortra
   const [poignee, setPoignee] = useState<Poignee>({});
 
   const [degatsOuvert, setDegatsOuvert] = useState(false);
+  /** Panneau « augmenter / baisser » ouvert à la place du pupitre. */
+  const [valeurOuverte, setValeurOuverte] = useState<'' | 'stress' | 'credits'>('');
   // Suspense : pendant l'animation d'un jet, la fiche montre encore l'état d'avant (stress, panique, derniers jets).
   // La base est déjà à jour ; seul l'affichage attend.
   const [gel, setGel] = useState<{ f: Fiche; portrait?: string } | null>(null);
@@ -177,7 +180,7 @@ export function FicheComplete({ f: vraie, table, blessures, portrait: vraiPortra
     setPoignee({}); setMonte(null);
     if (idChoix(c) === idChoix(choix)) { setChoix(null); setAvantage(false); setDesavantage(false); setComp(''); setLance(null); return; }
     setChoix(c);
-    setLance(null); setDegatsOuvert(false);
+    setLance(null); setDegatsOuvert(false); setValeurOuverte('');
     // Une blessure gardée sur la fiche enfonce [–] toute seule ; le joueur peut la relâcher.
     setDesavantage(c.type === 'carac' ? desavantageDe(blessures, f, c.cle) : c.type === 'arme' ? desavantageDe(blessures, f, 'combat') : false);
     setErreurDegats(false);
@@ -217,7 +220,14 @@ export function FicheComplete({ f: vraie, table, blessures, portrait: vraiPortra
     setLance({ jet: m.jets[0], id: Date.now() });
   }
 
-  const ouvrirDegats = () => { if (gel) return; setChoix(null); setLance(null); setMonte(null); setAvantage(false); setDesavantage(false); setComp(''); setDegatsOuvert(true); };
+  /** Range le pupitre pour laisser la place à un panneau ; refusé pendant la révélation d'un jet. */
+  function rangerPupitre(): boolean {
+    if (gel) return false;
+    setChoix(null); setLance(null); setMonte(null); setAvantage(false); setDesavantage(false); setComp(''); setDegatsOuvert(false); setValeurOuverte('');
+    return true;
+  }
+  const ouvrirDegats = () => { if (rangerPupitre()) setDegatsOuvert(true); };
+  const ouvrirValeur = (v: 'stress' | 'credits') => { if (rangerPupitre()) setValeurOuverte(v); };
 
   function entree() {
     if (!choix || !entreeOk || gel) return;
@@ -265,7 +275,6 @@ export function FicheComplete({ f: vraie, table, blessures, portrait: vraiPortra
 
   return (
     <section className={`fiche${enConsole ? ' en-console' : ''}${mort ? ' fiche-morte' : ''}${f.etat === 'panique' ? ' en-panique' : ''}`}>
-      <MotifHex />
       {mort && <div className="bandeau-mort">✝ {t(l, 'mortLe', { d: dateMort(l, f) })}</div>}
       <div className="entete">
         <div className="gauche">
@@ -289,7 +298,11 @@ export function FicheComplete({ f: vraie, table, blessures, portrait: vraiPortra
               {f.prenom && <div><small>{t(l, 'prenom')}</small><span className="moyen">{f.prenom}</span></div>}
               <div className="chiffres">
                 <div><small>{t(l, 'highScore')}</small><span className="moyen">{f.highScore}</span></div>
-                <div><small>{t(l, 'credits')}</small><span className="moyen">{f.credits}</span></div>
+                {mort ? <div><small>{t(l, 'credits')}</small><span className="moyen">{f.credits}</span></div> : (
+                  <button type="button" className="credits" onClick={() => ouvrirValeur('credits')} aria-label={t(l, 'creditsModifier', { n: f.credits })}>
+                    <small>{t(l, 'credits')}</small><span className="moyen">{f.credits}</span>
+                  </button>
+                )}
                 <button type="button" className="touche picto" onClick={() => setVue('materiel')} aria-label={t(l, 'materielJournal')} title={t(l, 'materielJournal')}>
                   <PictoTablette />
                 </button>
@@ -342,7 +355,8 @@ export function FicheComplete({ f: vraie, table, blessures, portrait: vraiPortra
         <div className="grille g3 jauges">
           <Jauge nom={t(l, 'pv')} v={f.pv} max={f.pvMax} alerte={f.pv <= f.pvMax / 3} onClick={mort ? undefined : ouvrirDegats} />
           <Jauge nom={t(l, 'blessures')} v={f.blessures} max={f.blessuresMax} rouge onClick={mort ? undefined : ouvrirDegats} />
-          <Jauge nom={t(l, 'stress')} v={f.stress} max={20} min={f.stressMin} alerte={f.stress >= 12} />
+          <Jauge nom={t(l, 'stress')} v={f.stress} max={20} min={f.stressMin} alerte={f.stress >= 12}
+            onClick={mort ? undefined : () => ouvrirValeur('stress')} aide={t(l, 'jaugeStress', { n: t(l, 'stress'), v: f.stress, max: 20 })} />
         </div>
         {!mort && <SuitesBlessure f={f} l={l} tables={blessures} mort={jetMort} onModif={onModif} onTirer={ouvrirDegats} />}
       </div>
@@ -412,6 +426,14 @@ export function FicheComplete({ f: vraie, table, blessures, portrait: vraiPortra
       </div>
       {degatsOuvert && !enConsole && !mort ? (
         <PanneauDegats f={vraie} l={l} tables={blessures} fige={!!gel} mort={jetMort} onModif={(m) => { ouvertDoffice.current = false; onModif(m); }} onFermer={() => { setDegatsOuvert(false); setLance(null); }} />
+      ) : valeurOuverte === 'stress' && !enConsole && !mort ? (
+        <PanneauValeur key="stress" l={l} titre={t(l, 'stress')} valeur={vraie.stress} pas={[1, 2, 5]} max={20}
+          calculer={(d) => { const m = modifierStress(vraie, d); return { modif: m, valeur: m.stress }; }}
+          avant={{ stress: vraie.stress, stressEnTrop: vraie.stressEnTrop }} onModif={onModif} onFermer={() => setValeurOuverte('')} />
+      ) : valeurOuverte === 'credits' && !enConsole && !mort ? (
+        <PanneauValeur key="credits" l={l} titre={t(l, 'credits')} valeur={vraie.credits} pas={[10, 100, 1000]} max={CREDITS_MAX}
+          calculer={(d) => { const c = modifierCredits(vraie.credits, d); return { modif: { credits: c }, valeur: c }; }}
+          avant={{ credits: vraie.credits }} onModif={onModif} onFermer={() => setValeurOuverte('')} />
       ) : (
       <div className={`console-fixe${enConsole || lance ? ' ouverte' : ''}`}>
       <Pupitre lance={lance} ligne={ligne} pret={enConsole} l={l} />

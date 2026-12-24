@@ -4,7 +4,7 @@
 import { d } from './dice';
 import { competence } from './competences';
 import {
-  ARMES_MAX, ARMURES_MAX, HISTORIQUE_MAX, OBJETS_MAX, PORTEES, paDansLeTexte,
+  ARMES_MAX, ARMURES_MAX, CREDITS_MAX, HISTORIQUE_MAX, OBJETS_MAX, PORTEES, borner, paDansLeTexte,
   type Arme, type Armure, type Fiche, type Objet, type Portee, type Texte2, type Trad,
 } from './fiche';
 import type { Jet } from './rules';
@@ -121,6 +121,9 @@ export const descriptionObjet = (c: Catalogue | null, o: Objet, l: Langue): stri
 
 /** Achat (option C) : nouveaux crédits, ou null si le PJ n'a pas assez. */
 export const payer = (credits: number, cout: number): number | null => (cout > credits ? null : credits - cout);
+
+/** Crédits trouvés ou perdus, notés à la main : jamais sous 0. */
+export const modifierCredits = (credits: number, delta: number): number => borner(credits + delta, 0, CREDITS_MAX);
 
 // ---------- Lots de départ reliés au catalogue (option D) ----------
 

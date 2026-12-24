@@ -72,16 +72,18 @@
 .pupitre .verdict.ok { color: var(--ok); }
 .pupitre .verdict.ko { color: var(--red); }
 .tube {
-  position: relative; display: block; width: 36px; height: 56px; border-radius: 18px 18px 6px 6px; overflow: hidden;
+  display: block; width: 36px; height: 56px; border-radius: 18px 18px 6px 6px; overflow: hidden;
   background: radial-gradient(ellipse at 50% 40%, #2a1606 0%, #0e0904 75%); border: 1px solid #4a3418;
 }
-.tube > span {
-  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-  font-family: 'Nixie One', serif; font-size: 44px; line-height: 1;
-  color: transparent; -webkit-text-stroke: 1px rgba(120, 84, 40, .45);
-}
-.tube > span.allume { color: #ffc778; -webkit-text-stroke: 1px #ffe2b0; text-shadow: 0 0 4px #ff9a3c, 0 0 12px #ff6a00, 0 0 22px #ff5000; }
-.tube svg { position: absolute; inset: 0; }
+/* Tracés pleins seulement : même rendu sur iPhone, Android et ordinateur. */
+.tube path { fill: none; stroke-linejoin: round; }
+.tube .eteints { stroke: rgba(120, 84, 40, .45); }
+.tube .halo { stroke: #ff6a00; }
+.tube .halo.large { stroke-width: 11; opacity: .13; }
+.tube .halo.moyen { stroke-width: 6.5; opacity: .2; }
+.tube .halo.pres { stroke-width: 3.2; stroke: #ff9a3c; opacity: .45; }
+.tube .filament { fill: #ffc778; stroke: #ffe2b0; }
+.tube .grille-hex { stroke: #6b4a22; stroke-width: .6; opacity: .8; }
 
 /* Armes */
 .armes { display: grid; gap: 8px; }
@@ -116,7 +118,6 @@
 .fiche label, .champ { display: grid; gap: 3px; font-size: 14px; color: var(--dim); letter-spacing: 1px; }
 .deux-cases { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .case-verte { border: 1px solid var(--com-dim); background: var(--com-bg); padding: 8px; }
-.fiche .case-verte input { background: transparent; border: 0; color: var(--com); padding: 2px 0; }
 .journal { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14px; }
 .journal li { border-left: 2px solid var(--amb2); padding: 4px 8px; overflow-wrap: anywhere; }
 .journal small { display: inline; }
@@ -161,7 +162,12 @@ button.grand-portrait:disabled { cursor: default; }
 .touche.competence.au-repos { cursor: default; }
 .titre-section { display: flex; justify-content: space-between; align-items: center; }
 .touche.plus { width: 36px; height: 32px; padding: 0; font-size: 18px; color: var(--amb); }
-.comlink-panel .fiche .case-verte input { background: transparent; border: 0; color: var(--com); }
+/* Trinket et patch : le double invisible (::after) donne sa hauteur à la case, qui grandit avec le texte. */
+.case-verte { min-width: 0; align-content: start; }
+.texte-long { display: grid; min-width: 0; }
+.texte-long::after, .fiche .texte-long textarea { grid-area: 1 / 1; min-width: 0; margin: 0; padding: 2px 0; border: 0; font: inherit; font-size: 16px; line-height: 1.35; letter-spacing: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.texte-long::after { content: attr(data-texte) ' '; visibility: hidden; }
+.fiche .texte-long textarea { background: transparent; color: var(--com); resize: none; overflow: hidden; height: 100%; }
 .confirmer { display: flex; gap: 6px; align-items: center; font-size: 14px; color: var(--red); flex: none; }
 .confirmer .oui { background: var(--red); color: var(--bg); border: 0; font: inherit; padding: 4px 8px; cursor: pointer; }
 .armures { display: grid; gap: 6px; }
@@ -272,7 +278,7 @@ fieldset.sans-cadre { border: 0; margin: 0; padding: 0; min-width: 0; display: g
 .jauge.alerte b, .jauge.rouge b { color: var(--red); } .jauge.alerte .plein, .jauge.rouge .plein { background: var(--red); } .jauge.alerte { border-color: #7a2a22 !important; }
 /* console toujours sous le pouce */
 .console-fixe { position: sticky; bottom: 0; z-index: 5; margin: 0 -10px -10px; padding: 10px 10px calc(12px + env(safe-area-inset-bottom)); display: grid; gap: 8px; background: #0b0d0af5; border-top: 1px solid var(--amb2); box-shadow: 0 -10px 24px #000; }
-.console-fixe:not(.ouverte) .pupitre { padding: 5px 10px; border: 0; background: none; } .console-fixe:not(.ouverte) .tube { width: 22px; height: 34px; border-radius: 11px 11px 4px 4px; } .console-fixe:not(.ouverte) .tube > span { font-size: 26px; } .console-fixe:not(.ouverte) .verdict { display: none; }
+.console-fixe:not(.ouverte) .pupitre { padding: 5px 10px; border: 0; background: none; } .console-fixe:not(.ouverte) .tube { width: 22px; height: 34px; border-radius: 11px 11px 4px 4px; } .console-fixe:not(.ouverte) .verdict { display: none; }
 .console-fixe:not(.ouverte) { grid-template-columns: 1fr 44px; align-items: center; } .console-fixe:not(.ouverte) .touche.entree { display: none; } .console-fixe:not(.ouverte) .bouton-des { flex: 1; height: 44px; }
 .pupitre .ligne-calcul { font-size: 15px; color: var(--txt); }
 /* panique : tout l'écran le dit */
