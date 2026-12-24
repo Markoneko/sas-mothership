@@ -82,10 +82,8 @@ button.jauge:not(.rouge)::after { content: '±'; position: absolute; top: 2px; r
 
 /* Stress et crédits : augmenter ou baisser */
 .panneau-degats.panneau-valeur { border-top-color: var(--amb2); } .panneau-valeur .tete-degats > b { color: var(--amb); }
-.saisie-degats .montant { display: flex; align-items: center; justify-content: center; min-width: 0; overflow: hidden; background: #000; border: 1px solid var(--amb2); color: var(--amb); font-weight: 700; font-size: 30px; letter-spacing: 0; cursor: text; }
-.fiche .montant input { background: none; border: 0; padding: 0; color: inherit; font: inherit; box-sizing: content-box; max-width: 100%; }
-.panneau-valeur .saisie-degats { grid-template-columns: 1fr 1.2fr; }
-.avant-apres { text-align: center; font-size: 18px; font-weight: 600; color: var(--dim); } .avant-apres b { font-size: 24px; color: var(--amb); }
+.panneau-valeur output { font-size: 34px; margin-left: 8px; color: var(--txt); }
+.panneau-valeur .grille .touche { font-size: 20px; font-weight: 700; min-height: 52px; }
 .identite .chiffres { flex-wrap: wrap; }
 .identite button.credits { background: var(--pan); border: 1px solid var(--ln); border-radius: 4px; color: inherit; font: inherit; text-align: left; padding: 4px 6px; min-height: 44px; min-width: 0; cursor: pointer; }
 

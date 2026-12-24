@@ -30,6 +30,10 @@ describe('stress changé à la main', () => {
   });
   it('au-delà de 20, le surplus reste à retirer à une stat ou sauvegarde', () => {
     expect(modifierStress(fiche({ stress: 19 }), 5)).toEqual({ stress: 20, stressEnTrop: 4 });
+    expect(modifierStress(fiche({ stress: 20, stressEnTrop: 4 }), 1)).toEqual({ stress: 20, stressEnTrop: 5 });
+  });
+  it('baisser reprend d\'abord le surplus : +5 puis −5 ne change rien', () => {
+    expect(modifierStress(fiche({ stress: 20, stressEnTrop: 4 }), -5)).toEqual({ stress: 19, stressEnTrop: 0 });
   });
 });
 

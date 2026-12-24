@@ -3,23 +3,23 @@
 ## ADDED Requirements
 
 ### Requirement: Augmenter ou baisser le stress et les crédits
-Toucher la jauge de stress ou les crédits SHALL ouvrir, à la place du pupitre, un panneau AUGMENTER / BAISSER, sur la fiche du joueur comme sur celle ouverte par le Warden. Le montant SHALL se composer avec des touches (+1, +2, +5 pour le stress ; +10, +100, +1000 pour les crédits) ou se taper. Le panneau MUST montrer la valeur avant et après, et ANNULER MUST défaire le dernier changement tant que la valeur n'a pas bougé depuis. Le stress MUST rester entre le stress minimum et 20 ; au-delà de 20, la fiche demande de retirer le surplus à une stat ou une sauvegarde, comme après un jet. Les crédits MUST NOT passer sous 0. La case « payer » du catalogue reste inchangée.
+Toucher la jauge de stress ou les crédits SHALL ouvrir, à la place du pupitre, un panneau de six touches qui changent la valeur tout de suite : +1, +5, +10, −1, −5, −10 pour le stress ; +5, +10, +100, −5, −10, −100 pour les crédits. Le Warden SHALL avoir le même sur la fiche d'un PJ. Le stress MUST rester entre son minimum et 20 ; au-delà, la fiche demande de retirer le surplus à une stat ou une sauvegarde, et baisser le stress reprend d'abord ce surplus. Les crédits MUST NOT passer sous 0.
 
 #### Scenario: Stress augmenté
-- **WHEN** le PJ a 7 de stress et le joueur touche la jauge, +2 puis VALIDER
-- **THEN** il a 9 de stress
+- **WHEN** le PJ a 7 de stress et le joueur touche la jauge puis +5
+- **THEN** il a 12 de stress
 
 #### Scenario: Stress baissé sous le minimum
-- **WHEN** le PJ a 7 de stress, un minimum de 3, et le joueur baisse de 10
+- **WHEN** le PJ a 7 de stress, un minimum de 3, et le joueur touche −10
 - **THEN** il a 3 de stress
 
-#### Scenario: Crédits trouvés
-- **WHEN** le PJ a 420 crédits et le joueur augmente de 1200
-- **THEN** il a 1620 crédits
+#### Scenario: Faute de frappe au-delà de 20
+- **WHEN** le PJ a 19 de stress et le joueur touche +5 puis −5
+- **THEN** il a de nouveau 19 de stress et rien à retirer
 
-#### Scenario: Erreur de saisie
-- **WHEN** le joueur touche ANNULER juste après
-- **THEN** il retrouve ses 420 crédits
+#### Scenario: Crédits trouvés
+- **WHEN** le PJ a 420 crédits et le joueur touche +100 deux fois
+- **THEN** il a 620 crédits
 
 ## MODIFIED Requirements
 
@@ -52,3 +52,10 @@ Un picto « tablette » à côté des crédits SHALL ouvrir un écran matériel 
 #### Scenario: Trinket long
 - **WHEN** le trinket du PJ fait 63 caractères sur un écran de 360 px
 - **THEN** il se lit en entier dans sa case, sur plusieurs lignes
+
+### Requirement: High Score
+La fiche SHALL afficher le High Score du PJ (nombre de séances survécues), modifiable à la main, à partir de 0. Sur la fiche, son libellé MUST être abrégé en « PH » (« HS » en anglais), pour tenir sur la même ligne que les crédits et le picto matériel.
+
+#### Scenario: Nouvelle séance survécue
+- **WHEN** le joueur passe son High Score de 3 à 4
+- **THEN** la fiche affiche 4 sur le téléphone et dans le Comlink
