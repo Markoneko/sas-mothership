@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import {
-  CLASSES, CREDITS_MAX, SAUVEGARDES, STATS, armuresPortees, borner, estStat, retirerStressEnTrop,
+  CLASSES, CREDITS_MAX, SAUVEGARDES, STATS, STRESS_MAX, armuresPortees, borner, estStat, retirerStressEnTrop,
   type CaracCle, type ClasseCle, type Fiche,
 } from '../core/fiche';
 import { blessureAffichee, desavantageDe, type TablesBlessures } from '../core/blessures';
@@ -297,7 +297,7 @@ export function FicheComplete({ f: vraie, table, blessures, portrait: vraiPortra
               <div><small>{t(l, 'nom')}</small><span className="gros">{f.nom}</span></div>
               {f.prenom && <div><small>{t(l, 'prenom')}</small><span className="moyen">{f.prenom}</span></div>}
               <div className="chiffres">
-                <div><small>{t(l, 'highScore')}</small><span className="moyen">{f.highScore}</span></div>
+                <div title={t(l, 'highScore')}><small>{t(l, 'highScoreCourt')}</small><span className="moyen">{f.highScore}</span></div>
                 {mort ? <div><small>{t(l, 'credits')}</small><span className="moyen">{f.credits}</span></div> : (
                   <button type="button" className="credits" onClick={() => ouvrirValeur('credits')} aria-label={t(l, 'creditsModifier', { n: f.credits })}>
                     <small>{t(l, 'credits')}</small><span className="moyen">{f.credits}</span>
@@ -427,13 +427,11 @@ export function FicheComplete({ f: vraie, table, blessures, portrait: vraiPortra
       {degatsOuvert && !enConsole && !mort ? (
         <PanneauDegats f={vraie} l={l} tables={blessures} fige={!!gel} mort={jetMort} onModif={(m) => { ouvertDoffice.current = false; onModif(m); }} onFermer={() => { setDegatsOuvert(false); setLance(null); }} />
       ) : valeurOuverte === 'stress' && !enConsole && !mort ? (
-        <PanneauValeur key="stress" l={l} titre={t(l, 'stress')} valeur={vraie.stress} pas={[1, 2, 5]} max={20}
-          calculer={(d) => { const m = modifierStress(vraie, d); return { modif: m, valeur: m.stress }; }}
-          avant={{ stress: vraie.stress, stressEnTrop: vraie.stressEnTrop }} onModif={onModif} onFermer={() => setValeurOuverte('')} />
+        <PanneauValeur l={l} titre={t(l, 'stress')} valeur={vraie.stress} pas={[1, 5, 10]} min={vraie.stressMin} max={STRESS_MAX}
+          onDelta={(d) => onModif(modifierStress(vraie, d))} onFermer={() => setValeurOuverte('')} />
       ) : valeurOuverte === 'credits' && !enConsole && !mort ? (
-        <PanneauValeur key="credits" l={l} titre={t(l, 'credits')} valeur={vraie.credits} pas={[10, 100, 1000]} max={CREDITS_MAX}
-          calculer={(d) => { const c = modifierCredits(vraie.credits, d); return { modif: { credits: c }, valeur: c }; }}
-          avant={{ credits: vraie.credits }} onModif={onModif} onFermer={() => setValeurOuverte('')} />
+        <PanneauValeur l={l} titre={t(l, 'credits')} valeur={vraie.credits} pas={[5, 10, 100]} min={0} max={CREDITS_MAX}
+          onDelta={(d) => onModif({ credits: modifierCredits(vraie.credits, d) })} onFermer={() => setValeurOuverte('')} />
       ) : (
       <div className={`console-fixe${enConsole || lance ? ' ouverte' : ''}`}>
       <Pupitre lance={lance} ligne={ligne} pret={enConsole} l={l} />
