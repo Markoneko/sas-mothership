@@ -14,7 +14,8 @@ import { lireTablesLivre } from '../data/tables';
 import { equiperDuLotBilingue } from '../core/equipement';
 import { useCatalogue } from './useCatalogue';
 import { nomCarac, nomClasse, nomCompetence, t, traumaEn, useLangue, type Langue } from './langue';
-import { MotifHex, PictoCerveau, Touche, TubeNixie } from './Console';
+import { PictoCerveau, Touche } from './Console';
+import { TubeNixie } from './Nixie';
 import { IDENTITE_VIDE, NouveauPJ, type Identite } from './NouveauPJ';
 import './fiche.css';
 import './creation.css';
@@ -237,7 +238,6 @@ export function Creation({ catalogue, joueur = null, mission = '', onCree, onAnn
 
   return (
     <section className="fiche creation">
-      <MotifHex />
       {entete}
 
       {etape === 0 && (

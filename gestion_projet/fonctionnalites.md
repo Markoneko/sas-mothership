@@ -102,6 +102,11 @@ Bonne taille d'une proposition : une chose testable en une séance. Le contexte 
 | 63 | Matériel du scénario donné aux PJ par le Warden, avec nom neutre et informations réservées au Warden | ✅ | Fait (22 déc., blessures-et-scenario) |
 | 64 | Habillage cathodique : plus SF, textes plus gros et plus contrastés, pupitre fixe, suspense du stress | ✅ | Fait (22 déc., blessures-et-scenario) |
 | 65 | Plein écran sur le téléphone (note libre de Marko, recette du 22 déc.) | ✅ | Fait (22 déc., plein-ecran) |
+| 66 | Tubes nixie lisibles sur iPhone (retour de séance, 24 déc.) | 🧪 | retours-seance, recette en cours |
+| 67 | Dégâts « sans armure » (chute) (retour de séance, 24 déc.) | 🧪 | retours-seance, recette en cours |
+| 68 | Trinket et patch longs sur plusieurs lignes (retour de séance, 24 déc.) | 🧪 | retours-seance, recette en cours |
+| 69 | Stress à augmenter ou baisser en touchant la jauge (retour de séance, 24 déc.) | 🧪 | retours-seance, recette en cours |
+| 70 | Crédits à augmenter ou baisser en touchant la case (retour de séance, 24 déc.) | 🧪 | retours-seance, recette en cours |
 
 ## Images (cadrage du 3 déc. 2026 : PJ d'abord, images dans le dépôt, seul le Warden en ajoute)
 

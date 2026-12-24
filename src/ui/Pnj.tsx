@@ -6,7 +6,7 @@ import {
   ajouterPnj, changerPnj, coupPnj, degatsPnj, depuisModele, horsCombat, jetPnj, perdrePnj, remettreEnForme, soignerPnj, tirerSigne,
   type CaracPnj, type Chapitre, type GenrePnj, type Pnj, type Scenario,
 } from '../core/scenario';
-import { MotifHex, Pupitre, Touche } from './Console';
+import { Pupitre, Touche } from './Console';
 import { Jauge } from './FicheComplete';
 import { t, useLangue } from './langue';
 import type { ModifierScenario } from './Scenario';
@@ -201,7 +201,6 @@ export function FichesPnj({ s, c, modifier }: { s: Scenario; c: Chapitre; modifi
 
   return (
     <>
-      <MotifHex />
       {form === 'nouveau'
         ? <FormPnj onFermer={() => setForm('')} onValider={ajouter} />
         : (

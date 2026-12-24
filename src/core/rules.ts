@@ -51,6 +51,12 @@ export function applyStress(stress: number, delta: number, min: number = STRESS_
   };
 }
 
+/** Stress augmenté ou baissé à la main : jamais sous le minimum ; au-delà de 20, le surplus se retire à une stat ou sauvegarde. */
+export function modifierStress(f: Pick<Fiche, 'stress' | 'stressMin' | 'stressEnTrop'>, delta: number): Pick<Fiche, 'stress' | 'stressEnTrop'> {
+  const s = applyStress(f.stress, delta, f.stressMin);
+  return { stress: s.stress, stressEnTrop: f.stressEnTrop + s.overflow };
+}
+
 /** Jet de panique : d20, panique si le résultat est inférieur ou égal au stress. */
 export const isPanic = (d20: number, stress: number): boolean => d20 <= stress;
 

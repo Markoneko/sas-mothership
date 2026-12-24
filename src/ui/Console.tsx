@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { gravite } from '../core/blessures';
 import type { Jet } from '../core/rules';
+import { TubeNixie } from './Nixie';
 import { t, type Langue } from './langue';
 
 /** Touche de console : en relief, enfoncée (`on`) ou éteinte (`disabled`). */
@@ -15,31 +16,6 @@ export function Touche({ on = false, disabled = false, rouge = false, className 
     </button>
   );
 }
-
-const ORDRE = ['1', '0', '2', '9', '3', '8', '4', '7', '5', '6'];
-
-/** Un tube nixie : les dix chiffres superposés derrière une grille hexagonale, un seul allumé. */
-export function TubeNixie({ chiffre, force = 1 }: { chiffre: string; force?: number }) {
-  return (
-    <span className="tube" aria-hidden="true">
-      {ORDRE.map((c) => (
-        <span key={c} className={c === chiffre ? 'allume' : ''} style={c === chiffre ? { opacity: force } : undefined}>{c}</span>
-      ))}
-      <svg width="100%" height="100%"><rect width="100%" height="100%" fill="url(#sas-hex)" /></svg>
-    </span>
-  );
-}
-
-/** Motif de la grille hexagonale, à poser une fois dans la page. */
-export const MotifHex = () => (
-  <svg aria-hidden="true" width="0" height="0" style={{ position: 'absolute' }}>
-    <defs>
-      <pattern id="sas-hex" width="9" height="15.6" patternUnits="userSpaceOnUse">
-        <path d="M4.5 0 L9 2.6 L9 7.8 L4.5 10.4 L0 7.8 L0 2.6 Z M4.5 10.4 L4.5 15.6" fill="none" stroke="#6b4a22" strokeWidth="0.6" opacity="0.8" />
-      </pattern>
-    </defs>
-  </svg>
-);
 
 const GRESILLEMENT = 1000;
 const PAR_TUBE = 180;

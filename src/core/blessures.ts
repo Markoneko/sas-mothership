@@ -116,8 +116,13 @@ export function perdrePV(f: Pick<Fiche, 'pv' | 'pvMax' | 'blessures' | 'blessure
 
 export interface Coup { modif: Partial<Fiche>; arret: boolean; armureDetruite: boolean; perdus: number; rd: number; pa: number }
 
-/** Un coup reçu : réduction d'abord ; sous les PA, rien ne passe ; sinon l'armure casse et le reste passe. AA : ignore et détruit. */
-export function encaisser(f: Fiche, degats: number, aa = false): Coup {
+/**
+ * Un coup reçu : réduction d'abord ; sous les PA, rien ne passe ; sinon l'armure casse et le reste passe. AA : ignore et détruit.
+ * Sans armure (chute, poison, asphyxie) : tout passe et l'armure reste intacte.
+ */
+export function encaisser(f: Fiche, degats: number, type: 'normal' | 'aa' | 'sansArmure' = 'normal'): Coup {
+  if (type === 'sansArmure') return { modif: perdrePV(f, degats), arret: degats <= 0, armureDetruite: false, perdus: Math.max(0, degats), rd: 0, pa: 0 };
+  const aa = type === 'aa';
   const { pa, rd } = protection(f);
   const recu = Math.max(0, degats - rd);
   if (recu === 0 || (!aa && recu < pa)) return { modif: {}, arret: true, armureDetruite: false, perdus: 0, rd, pa };

@@ -1,7 +1,7 @@
 // Tests des règles de jet : un test par scénario de la spec « jets ».
 import { describe, expect, it } from 'vitest';
 import { normaliserFiche, retirerStressEnTrop, type Fiche } from '../src/core/fiche';
-import { applyStress, evalRoll, isPanic, lancerJet, modeDuJet, pick } from '../src/core/rules';
+import { applyStress, evalRoll, isPanic, lancerJet, modeDuJet, modifierStress, pick } from '../src/core/rules';
 
 const fiche = (modif: Partial<Fiche> = {}): Fiche => ({
   ...normaliserFiche({ nom: 'Test', visage: 'sc-f-01' }),
@@ -20,6 +20,16 @@ describe('réussite et échec', () => {
   it('90-99 est toujours un échec', () => {
     expect(evalRoll(92, 105).ok).toBe(false);
     expect(evalRoll(89, 105).ok).toBe(true);
+  });
+});
+
+describe('stress changé à la main', () => {
+  it('monte et baisse, sans passer sous le minimum', () => {
+    expect(modifierStress(fiche({ stress: 7, stressMin: 3 }), 2)).toEqual({ stress: 9, stressEnTrop: 0 });
+    expect(modifierStress(fiche({ stress: 7, stressMin: 3 }), -10)).toEqual({ stress: 3, stressEnTrop: 0 });
+  });
+  it('au-delà de 20, le surplus reste à retirer à une stat ou sauvegarde', () => {
+    expect(modifierStress(fiche({ stress: 19 }), 5)).toEqual({ stress: 20, stressEnTrop: 4 });
   });
 });
 
