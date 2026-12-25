@@ -21,7 +21,7 @@ Le Comlink SHALL afficher, pour le personnage choisi, son lien privé et un QR c
 - **THEN** la fiche de ce personnage s'ouvre sur son téléphone
 
 ### Requirement: Changement d'état depuis le téléphone
-Le joueur SHALL pouvoir passer le portrait de l'état Normal à l'état Action et inversement depuis le téléphone. L'état Panique MUST venir seulement d'un jet de panique (capacité `panique`), et le stress ne MUST plus se changer par des boutons +1 / −1.
+Le joueur SHALL pouvoir passer le portrait de l'état Normal à l'état Action et inversement depuis le téléphone. L'état Panique MUST venir seulement d'un jet de panique (capacité `panique`).
 
 #### Scenario: Action depuis le téléphone
 - **WHEN** le joueur appuie sur Action sur son téléphone
@@ -29,7 +29,7 @@ Le joueur SHALL pouvoir passer le portrait de l'état Normal à l'état Action e
 
 #### Scenario: Pas de panique à la main
 - **WHEN** le joueur ouvre sa fiche sur le téléphone
-- **THEN** il ne trouve ni bouton Panique ni boutons +1 / −1 de stress
+- **THEN** il ne trouve pas de bouton pour passer son portrait en panique
 
 ### Requirement: Appli installable en plein écran
 La page du téléphone SHALL pouvoir être ajoutée à l'écran d'accueil et s'ouvrir alors sans les barres du navigateur. L'accueil et MES PJ SHALL expliquer comment faire, et ne plus le montrer une fois l'appli installée. Sans installation, l'appli MUST fonctionner comme avant.

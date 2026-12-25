@@ -1,6 +1,8 @@
 # Recette : retours de la séance
 
-Proposition : `openspec/changes/retours-seance/proposal.md`. À faire après la fusion et la publication (environ 2 minutes). Rien à republier dans Firebase.
+Proposition : `openspec/changes/archive/2026-12-25-retours-seance/proposal.md`. À faire après la fusion et la publication (environ 2 minutes). Rien à republier dans Firebase.
+
+**Validée par Marko le 25 déc. (« Merci, nickel »), sans détail ligne par ligne pour D2 et D4 à D7.**
 
 Adresse : https://markoneko.github.io/sas-mothership/dev/mobile.html
 
