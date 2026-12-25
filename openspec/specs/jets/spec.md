@@ -90,7 +90,7 @@ Toucher une source de jet (sauvegarde, stat, arme ou picto cerveau) SHALL griser
 - **THEN** le pupitre affiche « CIBLE 61 »
 
 ### Requirement: Tubes nixie
-Après ENTRÉE, les tubes nixie du pupitre SHALL grésiller environ 1,5 seconde, puis se figer sur le résultat avant d'afficher le verdict. Chaque tube MUST superposer ses dix chiffres derrière une grille hexagonale, un seul allumé. Avec avantage ou désavantage, deux paires de tubes SHALL tourner et la paire écartée MUST s'éteindre. Le résultat MUST être tiré et enregistré avant l'animation.
+Après ENTRÉE, les tubes nixie du pupitre SHALL grésiller environ 1,5 seconde, puis se figer sur le résultat avant d'afficher le verdict. Chaque tube MUST superposer ses dix chiffres derrière une grille hexagonale, un seul allumé. Avec avantage ou désavantage, deux paires de tubes SHALL tourner et la paire écartée MUST s'éteindre. Les chiffres MUST s'afficher de la même façon sur iPhone, Android et ordinateur, sans police à télécharger. Le résultat MUST être tiré et enregistré avant l'animation.
 
 #### Scenario: Le hasard ne dépend pas de l'animation
 - **WHEN** le joueur lance un jet puis ferme la page pendant le grésillement
